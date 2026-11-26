@@ -12,6 +12,10 @@ data class OwnershipEdge(
     val property: String,
     val share: Double? = null,
     val controlling: Boolean,
+    /** False when the statement is limited to places outside the territory (e.g. "applies to part: USA"). */
+    val inTerritory: Boolean = true,
+    /** Places the statement is limited to, as QIDs ("Q30"); empty means everywhere. */
+    val places: List<String> = emptyList(),
 )
 
 @Serializable
@@ -45,6 +49,7 @@ private val BUSINESS_WORDS =
 /** Resolves brand -> ownership chain from the local Wikidata snapshot. Data fixes go upstream, to Wikidata. */
 class OwnershipResolver(
     private val db: SnapshotDb,
+    private val territory: Territory = Territory.ITALY,
     private val maxDepth: Int = 6,
     private val maxNodes: Int = 30,
 ) {
@@ -93,8 +98,17 @@ class OwnershipResolver(
 
     /** Owners of [id], each marked as controlling or not by [classifyControl]. */
     private fun directOwners(id: Long): List<OwnershipEdge> =
-        classifyControl(db.edgesOf(id)).map { (e, controlling) ->
-            OwnershipEdge("Q${e.owned}", "Q${e.owner}", db.label(e.owner), e.property, e.share, controlling)
+        classifyControl(db.edgesOf(id), territory).map { (e, controlling, inTerritory) ->
+            OwnershipEdge(
+                from = "Q${e.owned}",
+                to = "Q${e.owner}",
+                toLabel = db.label(e.owner),
+                property = e.property,
+                share = e.share,
+                controlling = controlling,
+                inTerritory = inTerritory,
+                places = e.places.sorted().map { "Q$it" },
+            )
         }
 
     /** All entities whose (normalized) label or alias matches [name] exactly. */

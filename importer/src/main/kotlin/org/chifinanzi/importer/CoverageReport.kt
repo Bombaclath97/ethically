@@ -33,7 +33,8 @@ object CoverageReport {
                 val edges =
                     r.edges.joinToString("<br>") { e ->
                         val share = e.share?.let { " ${"%.0f".format(it * 100)}%" } ?: ""
-                        "${e.from} →${e.property}$share→ ${e.toLabel}"
+                        val scope = if (e.inTerritory) "" else " _(fuori territorio: ${e.places.joinToString()})_"
+                        "${e.from} →${e.property}$share→ ${e.toLabel}$scope"
                     }
                 appendLine(
                     "| ${brand.category} | ${brand.name} | $entity | ${r.ultimateOwners.joinToString("<br>")} | " +

@@ -12,10 +12,42 @@ data class RawEdge(
     val owner: Long,
     val property: String,
     val share: Double? = null,
+    /**
+     * Places the statement is limited to (qualifiers P518 "applies to part", P276, P3005, P1001),
+     * as numeric QIDs. Empty means "everywhere".
+     */
+    val places: Set<Long> = emptySet(),
 )
 
 /**
- * Decides which of the edges leaving one entity mean *control* (and are followed up the chain):
+ * Where the user shops. A statement limited to other places (e.g. Kellogg's owned by WK Kellogg Co
+ * "applies to part: United States, Canada") does not apply there.
+ */
+data class Territory(
+    val name: String,
+    /** The country and the areas that contain it, as numeric QIDs. */
+    val places: Set<Long>,
+) {
+    fun covers(edge: RawEdge): Boolean = edge.places.isEmpty() || edge.places.any { it in places }
+
+    companion object {
+        /** Italy (Q38), Europe (Q46), European Union (Q458), Southern Europe (Q27449), Earth (Q2), world (Q16502). */
+        val ITALY = Territory("Italia", setOf(38L, 46L, 458L, 27449L, 2L, 16502L))
+    }
+}
+
+data class ClassifiedEdge(
+    val edge: RawEdge,
+    /** Followed up the chain. */
+    val controlling: Boolean,
+    /** False when the statement is limited to places outside the [Territory]: shown, never followed. */
+    val inTerritory: Boolean,
+)
+
+/**
+ * Decides which of the edges leaving one entity mean *control* (and are followed up the chain).
+ * Edges limited to places outside [territory] are kept for display but never control, and do not
+ * count in the rules below. Among the others:
  * - an explicit share decides: >= [CONTROL_SHARE];
  * - P127 "owned by" without share is control only if it is the only P127 statement
  *   (listed companies often have several institutional shareholders without shares);
@@ -23,18 +55,24 @@ data class RawEdge(
  *   (otherwise it is usually a licensed bottler or co-packer, e.g. Pepsi bottled by Mattoni);
  * - P749 parent, P355 subsidiary-of, P1716 brand-of are control.
  */
-fun classifyControl(edges: List<RawEdge>): List<Pair<RawEdge, Boolean>> {
-    val soleOwnedBy = edges.count { it.property == "P127" } == 1
-    val hasOwnership = edges.any { it.property in OWNERSHIP_PROPERTIES }
+fun classifyControl(
+    edges: List<RawEdge>,
+    territory: Territory = Territory.ITALY,
+): List<ClassifiedEdge> {
+    val local = edges.filter(territory::covers)
+    val soleOwnedBy = local.count { it.property == "P127" } == 1
+    val hasOwnership = local.any { it.property in OWNERSHIP_PROPERTIES }
     return edges.map { edge ->
+        val inTerritory = territory.covers(edge)
         val controlling =
-            when {
-                edge.share != null -> edge.share >= CONTROL_SHARE
-                edge.property == "P127" -> soleOwnedBy
-                edge.property == "P176" -> !hasOwnership
-                else -> true
-            }
-        edge to controlling
+            inTerritory &&
+                when {
+                    edge.share != null -> edge.share >= CONTROL_SHARE
+                    edge.property == "P127" -> soleOwnedBy
+                    edge.property == "P176" -> !hasOwnership
+                    else -> true
+                }
+        ClassifiedEdge(edge, controlling, inTerritory)
     }
 }
 

@@ -14,8 +14,16 @@ class SnapshotDb(
 
     /** Wikidata edges leaving [owned] (self-loops dropped). */
     fun edgesOf(owned: Long): List<RawEdge> =
-        query("SELECT DISTINCT owner, prop, share FROM edge WHERE owned = ? AND owner != owned", owned) { rs ->
-            RawEdge(owned, rs.getLong(1), rs.getString(2), rs.getDouble(3).takeUnless { rs.wasNull() })
+        query("SELECT DISTINCT owner, prop, share, places FROM edge WHERE owned = ? AND owner != owned", owned) { rs ->
+            val share = rs.getDouble(3).takeUnless { rs.wasNull() }
+            val places =
+                rs
+                    .getString(4)
+                    ?.split(' ')
+                    ?.map(String::toLong)
+                    ?.toSet()
+                    .orEmpty()
+            RawEdge(owned, rs.getLong(1), rs.getString(2), share, places)
         }
 
     /** Main label (Italian first, then English), or null when the entity is not in the snapshot. */

@@ -82,6 +82,19 @@ private const val LANG_FILTER = "FILTER(LANG(?l) = \"it\" || LANG(?l) = \"en\")"
 private val ENTITY_SETS = mapOf("graph" to GRAPH_ENTITIES, "notable" to NOTABLE_ENTITIES)
 
 /**
+ * Qualifiers that limit a statement to a territory: P518 applies to part, P276 location,
+ * P3005 valid in place, P1001 applies to jurisdiction. Wikidata has no strong convention for
+ * ownership statements, so all four are read.
+ */
+private const val TERRITORY_QUALIFIERS = "pq:P518|pq:P276|pq:P3005|pq:P1001"
+
+/**
+ * Only qualifier values that are places count as territory (P518 is also used for non-places,
+ * e.g. a share class): country, sovereign state, continent, geographic region, supranational union, state.
+ */
+private const val PLACE_CLASSES = "wd:Q6256 wd:Q3624078 wd:Q5107 wd:Q82794 wd:Q1335818 wd:Q7275"
+
+/**
  * Ownership properties. Each edge is stored as (owned -> owner); `inverse` marks properties
  * where the subject is the owner (P355 has subsidiary, P1716 brand).
  */
@@ -99,12 +112,14 @@ private val QUERIES: Map<String, String> =
     OwnershipProperty.entries.associate { prop ->
         "edges-${prop.name}" to
             """
-            SELECT ?s ?o ?share WHERE {
+            SELECT ?s ?o (SAMPLE(?sh) AS ?share) (GROUP_CONCAT(DISTINCT STR(?place); SEPARATOR=" ") AS ?places)
+            WHERE {
               ?s p:${prop.name} ?st . ?st ps:${prop.name} ?o . FILTER(isIRI(?o))
               MINUS { ?st pq:P582 ?end }
               MINUS { ?st wikibase:rank wikibase:DeprecatedRank }
-              OPTIONAL { ?st pq:P1107 ?share }
-            }
+              OPTIONAL { ?st pq:P1107 ?sh }
+              OPTIONAL { ?st $TERRITORY_QUALIFIERS ?place . ?place wdt:P31 ?pt . VALUES ?pt { $PLACE_CLASSES } }
+            } GROUP BY ?st ?s ?o
             """.trimIndent()
     } +
         ENTITY_SETS.flatMap { (set, entities) ->
@@ -226,7 +241,7 @@ class Snapshot(
     }
 
     private fun loadEdges(db: Connection) {
-        db.prepareStatement("INSERT INTO edge(owned, prop, owner, share) VALUES (?, ?, ?, ?)").use { ps ->
+        db.prepareStatement("INSERT INTO edge(owned, prop, owner, share, places) VALUES (?, ?, ?, ?, ?)").use { ps ->
             for (prop in OwnershipProperty.entries) {
                 val n =
                     forEachRow("edges-${prop.name}", ps) { cols ->
@@ -237,6 +252,12 @@ class Snapshot(
                         ps.setLong(3, if (prop.inverse) s else o)
                         val share = normalizeShare(cols.getOrNull(2)?.let(::number))
                         if (share != null) ps.setDouble(4, share) else ps.setNull(4, java.sql.Types.REAL)
+                        val places =
+                            QID_IN_TEXT
+                                .findAll(
+                                    cols.getOrNull(3).orEmpty(),
+                                ).joinToString(" ") { it.groupValues[1] }
+                        if (places.isNotEmpty()) ps.setString(5, places) else ps.setNull(5, java.sql.Types.VARCHAR)
                         ps.addBatch()
                         true
                     }
@@ -316,7 +337,8 @@ class Snapshot(
 
 private val SCHEMA =
     listOf(
-        "CREATE TABLE edge (owned INTEGER NOT NULL, prop TEXT NOT NULL, owner INTEGER NOT NULL, share REAL)",
+        "CREATE TABLE edge (owned INTEGER NOT NULL, prop TEXT NOT NULL, owner INTEGER NOT NULL, share REAL, " +
+            "places TEXT)",
         "CREATE TABLE label (entity INTEGER NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL, " +
             "norm TEXT NOT NULL, alias INTEGER NOT NULL)",
         "CREATE TABLE description (entity INTEGER NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL)",
@@ -338,6 +360,8 @@ private val INDEXES =
         "CREATE INDEX description_entity ON description(entity)",
     )
 
+/** QIDs inside the GROUP_CONCAT of place IRIs, e.g. "http://www.wikidata.org/entity/Q30 .../Q16". */
+private val QID_IN_TEXT = Regex("""entity/Q(\d+)""")
 private val QID_IRI = Regex("""^<http://www\.wikidata\.org/entity/Q(\d+)>$""")
 private val LITERAL = Regex("""^"(.*)"@([a-zA-Z-]+)$""")
 private val NUMBER = Regex("""^"?([-+0-9.eE]+)"?(\^\^.*)?$""")

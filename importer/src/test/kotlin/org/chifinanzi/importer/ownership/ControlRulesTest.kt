@@ -6,10 +6,7 @@ import kotlin.test.assertNull
 
 class ControlRulesTest {
     private fun controlOf(vararg edges: RawEdge): Map<Long, Boolean> =
-        classifyControl(edges.toList()).associate { (e, c) ->
-            e.owner to
-                c
-        }
+        classifyControl(edges.toList()).associate { it.edge.owner to it.controlling }
 
     @Test
     fun `explicit share decides control`() {
@@ -56,5 +53,31 @@ class ControlRulesTest {
         assertNull(normalizeShare(250.0))
         assertNull(normalizeShare(-0.1))
         assertNull(normalizeShare(null))
+    }
+
+    @Test
+    fun `edges limited to other countries do not count`() {
+        // Kellogg's after the 2023 split: Kellanova everywhere, WK Kellogg Co only in USA (Q30) and Canada (Q16).
+        val kellanova = RawEdge(1, 10, "P127")
+        val wkKellogg = RawEdge(1, 11, "P127", places = setOf(30L, 16L))
+        val result = classifyControl(listOf(kellanova, wkKellogg), Territory.ITALY)
+        assertEquals(listOf(true, false), result.map { it.controlling })
+        assertEquals(listOf(true, false), result.map { it.inTerritory })
+    }
+
+    @Test
+    fun `edges limited to the territory or a region containing it count`() {
+        val italy = RawEdge(1, 10, "P749", places = setOf(38L))
+        val europe = RawEdge(2, 10, "P749", places = setOf(46L))
+        assertEquals(listOf(true), classifyControl(listOf(italy)).map { it.controlling })
+        assertEquals(listOf(true), classifyControl(listOf(europe)).map { it.controlling })
+    }
+
+    @Test
+    fun `out of territory edges do not make the local owned-by ambiguous`() {
+        // Without territory, two P127 without share would mean "no control" for both.
+        val local = RawEdge(1, 10, "P127")
+        val abroad = RawEdge(1, 11, "P127", places = setOf(30L))
+        assertEquals(mapOf(10L to true, 11L to false), controlOf(local, abroad))
     }
 }
