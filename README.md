@@ -17,7 +17,7 @@ La proprietà dei marchi viene da Wikidata. I dati sbagliati si correggono **su 
 Requisiti: JDK 21.
 
 ```sh
-./gradlew :importer:run --args="wikidata-snapshot"   # scarica il grafo di proprietà da QLever (~70 s, ~500 MB in ~/tmp/chifinanzi-cache)
+./gradlew :importer:run --args="wikidata-snapshot"   # scarica il grafo di proprietà da QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
 ./gradlew :importer:run --args="wikidata-coverage"   # copertura sui marchi in data/seed, offline (~1 s)
 ./gradlew :importer:test                              # test
 ./gradlew ktlintCheck detekt                          # lint

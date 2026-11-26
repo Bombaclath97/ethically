@@ -24,6 +24,11 @@ private const val BATCH_SIZE = 50_000
 private const val HTTP_OK = 200
 private const val BYTES_PER_MB = 1_000_000
 private const val MS_PER_S = 1000
+private const val MAX_ATTEMPTS = 5
+private const val BASE_BACKOFF_S = 30L
+private const val HTTP_TOO_MANY_REQUESTS = 429
+private const val HTTP_UNAVAILABLE = 503
+private val RETRYABLE = setOf(HTTP_TOO_MANY_REQUESTS, HTTP_UNAVAILABLE)
 
 private const val PREFIXES = """
 PREFIX wd: <http://www.wikidata.org/entity/>
@@ -37,7 +42,16 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX schema: <http://schema.org/>
 """
 
-/** Every entity that takes part in the ownership graph. */
+/**
+ * Business, company, enterprise, retail chain (and subclasses).
+ * Not Q43229 "organization": in Wikidata even cities descend from it.
+ */
+const val ORG_ROOTS = "wd:Q4830453 wd:Q783794 wd:Q6881511 wd:Q507619"
+
+/** Brand, trademark (and subclasses): what people find on the shelf. */
+const val BRAND_ROOTS = "wd:Q431289 wd:Q167270"
+
+/** Every node of the ownership graph. */
 private const val GRAPH_ENTITIES = """
 { SELECT DISTINCT ?e WHERE {
   { ?e wdt:P749|wdt:P355|wdt:P176|wdt:P1716 ?x } UNION { ?x wdt:P749|wdt:P355|wdt:P176|wdt:P1716 ?e }
@@ -47,13 +61,25 @@ private const val GRAPH_ENTITIES = """
 """
 
 /**
- * Business, company, enterprise (and subclasses).
- * Not Q43229 "organization": in Wikidata even cities descend from it.
+ * Notable companies and brands (at least one Wikipedia article), also when they have no owner:
+ * so that "not found" really means "not on Wikidata" and independent companies show up as such.
+ * Q43229 "organization" is taken only as a direct class: its subclass tree includes cities.
  */
-const val ORG_ROOTS = "wd:Q4830453 wd:Q783794 wd:Q6881511"
+private const val NOTABLE_ENTITIES = """
+{ SELECT DISTINCT ?e WHERE {
+  { VALUES ?root { $ORG_ROOTS $BRAND_ROOTS } ?rc wdt:P279* ?root . ?e wdt:P31 ?rc .
+    ?e wikibase:sitelinks ?sl . FILTER(?sl > 0) }
+  UNION { ?e wdt:P31 wd:Q43229 . ?e wikibase:sitelinks ?sl2 . FILTER(?sl2 > 0) }
+} }
+"""
 
-/** Brand, trademark (and subclasses): what people find on the shelf. */
-const val BRAND_ROOTS = "wd:Q431289 wd:Q167270"
+private const val LANG_FILTER = "FILTER(LANG(?l) = \"it\" || LANG(?l) = \"en\")"
+
+/**
+ * The two entity sets are queried separately: QLever refuses (429) a single query over their union.
+ * They overlap; duplicates are dropped when loading into SQLite.
+ */
+private val ENTITY_SETS = mapOf("graph" to GRAPH_ENTITIES, "notable" to NOTABLE_ENTITIES)
 
 /**
  * Ownership properties. Each edge is stored as (owned -> owner); `inverse` marks properties
@@ -81,17 +107,15 @@ private val QUERIES: Map<String, String> =
             }
             """.trimIndent()
     } +
+        ENTITY_SETS.flatMap { (set, entities) ->
+            listOf(
+                "labels-$set" to "SELECT ?e ?l WHERE { $entities ?e rdfs:label ?l . $LANG_FILTER }",
+                "aliases-$set" to "SELECT ?e ?l WHERE { $entities ?e skos:altLabel ?l . $LANG_FILTER }",
+                "descriptions-$set" to "SELECT ?e ?l WHERE { $entities ?e schema:description ?l . $LANG_FILTER }",
+                "classes-$set" to "SELECT ?e ?c WHERE { $entities ?e wdt:P31 ?c }",
+            )
+        } +
         mapOf(
-            "labels" to
-                "SELECT ?e ?l WHERE { $GRAPH_ENTITIES ?e rdfs:label ?l . " +
-                "FILTER(LANG(?l) = \"it\" || LANG(?l) = \"en\") }",
-            "aliases" to
-                "SELECT ?e ?l WHERE { $GRAPH_ENTITIES ?e skos:altLabel ?l . " +
-                "FILTER(LANG(?l) = \"it\" || LANG(?l) = \"en\") }",
-            "descriptions" to
-                "SELECT ?e ?l WHERE { $GRAPH_ENTITIES ?e schema:description ?l . " +
-                "FILTER(LANG(?l) = \"it\" || LANG(?l) = \"en\") }",
-            "classes" to "SELECT ?e ?c WHERE { $GRAPH_ENTITIES ?e wdt:P31 ?c }",
             "org-classes" to "SELECT DISTINCT ?c WHERE { VALUES ?root { $ORG_ROOTS } ?c wdt:P279* ?root }",
             "brand-classes" to "SELECT DISTINCT ?c WHERE { VALUES ?root { $BRAND_ROOTS } ?c wdt:P279* ?root }",
         )
@@ -129,13 +153,37 @@ class Snapshot(
                             "query=" + URLEncoder.encode(PREFIXES + query, Charsets.UTF_8),
                         ),
                     ).build()
-            val response = http.send(request, HttpResponse.BodyHandlers.ofFile(file))
-            check(response.statusCode() == HTTP_OK) {
-                file.deleteIfExists()
-                "QLever ha risposto ${response.statusCode()} per $name"
-            }
+            sendWithRetry(http, request, file, name)
             val seconds = (System.currentTimeMillis() - started) / MS_PER_S
             log("  $name: ${file.fileSize() / BYTES_PER_MB} MB in ${seconds}s")
+        }
+    }
+
+    /**
+     * QLever is a shared academic service: on 429 (rate limited) or 503 wait and retry,
+     * honouring Retry-After when present, otherwise backing off 30 s, 60 s, 120 s, ...
+     */
+    private fun sendWithRetry(
+        http: HttpClient,
+        request: HttpRequest,
+        file: Path,
+        name: String,
+    ) {
+        repeat(MAX_ATTEMPTS) { attempt ->
+            val response = http.send(request, HttpResponse.BodyHandlers.ofFile(file))
+            val status = response.statusCode()
+            if (status == HTTP_OK) return
+            file.deleteIfExists()
+            check(status in RETRYABLE && attempt < MAX_ATTEMPTS - 1) { "QLever ha risposto $status per $name" }
+            val wait =
+                response
+                    .headers()
+                    .firstValue("Retry-After")
+                    .map { it.toLongOrNull() }
+                    .orElse(null)
+                    ?: (BASE_BACKOFF_S shl attempt)
+            log("  $name: QLever $status, riprovo tra ${wait}s (tentativo ${attempt + 2}/$MAX_ATTEMPTS)")
+            Thread.sleep(wait * MS_PER_S)
         }
     }
 
@@ -149,10 +197,12 @@ class Snapshot(
             }
             db.autoCommit = false
             loadEdges(db)
-            loadTexts(db, "labels", "label", isAlias = false)
-            loadTexts(db, "aliases", "label", isAlias = true)
-            loadTexts(db, "descriptions", "description", isAlias = null)
-            loadPairs(db, "classes", "INSERT INTO class(entity, class) VALUES (?, ?)")
+            for (set in ENTITY_SETS.keys) {
+                loadTexts(db, "labels-$set", "label", isAlias = false)
+                loadTexts(db, "aliases-$set", "label", isAlias = true)
+                loadTexts(db, "descriptions-$set", "description", isAlias = null)
+                loadPairs(db, "classes-$set", "INSERT OR IGNORE INTO class(entity, class) VALUES (?, ?)")
+            }
             loadPairs(db, "org-classes", "INSERT OR IGNORE INTO org_class(class) VALUES (?)")
             loadPairs(db, "brand-classes", "INSERT OR IGNORE INTO brand_class(class) VALUES (?)")
             db.commit()
@@ -204,9 +254,9 @@ class Snapshot(
     ) {
         val sql =
             if (isAlias == null) {
-                "INSERT INTO description(entity, lang, text) VALUES (?, ?, ?)"
+                "INSERT OR IGNORE INTO description(entity, lang, text) VALUES (?, ?, ?)"
             } else {
-                "INSERT INTO label(entity, lang, text, norm, alias) VALUES (?, ?, ?, ?, ?)"
+                "INSERT OR IGNORE INTO label(entity, lang, text, norm, alias) VALUES (?, ?, ?, ?, ?)"
             }
         db.prepareStatement(sql).use { ps ->
             val n =
@@ -271,6 +321,10 @@ private val SCHEMA =
             "norm TEXT NOT NULL, alias INTEGER NOT NULL)",
         "CREATE TABLE description (entity INTEGER NOT NULL, lang TEXT NOT NULL, text TEXT NOT NULL)",
         "CREATE TABLE class (entity INTEGER NOT NULL, class INTEGER NOT NULL)",
+        // Unique keys: the two entity sets overlap, INSERT OR IGNORE drops the duplicates.
+        "CREATE UNIQUE INDEX label_unique ON label(entity, lang, text, alias)",
+        "CREATE UNIQUE INDEX description_unique ON description(entity, lang)",
+        "CREATE UNIQUE INDEX class_unique ON class(entity, class)",
         "CREATE TABLE org_class (class INTEGER PRIMARY KEY)",
         "CREATE TABLE brand_class (class INTEGER PRIMARY KEY)",
     )
@@ -282,7 +336,6 @@ private val INDEXES =
         "CREATE INDEX label_norm ON label(norm)",
         "CREATE INDEX label_entity ON label(entity)",
         "CREATE INDEX description_entity ON description(entity)",
-        "CREATE INDEX class_entity ON class(entity)",
     )
 
 private val QID_IRI = Regex("""^<http://www\.wikidata\.org/entity/Q(\d+)>$""")
