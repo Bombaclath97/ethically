@@ -1,0 +1,36 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
+    application
+}
+
+kotlin {
+    jvmToolchain(21)
+}
+
+dependencies {
+    implementation(libs.serialization.json)
+    implementation(libs.kaml)
+    implementation(libs.sqlite.jdbc)
+    implementation(libs.clikt)
+    testImplementation(kotlin("test"))
+}
+
+application {
+    mainClass.set("org.chifinanzi.importer.MainKt")
+}
+
+tasks.named<JavaExec>("run") {
+    workingDir = rootProject.projectDir
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.files("config/detekt.yml"))
+}
+
+tasks.test {
+    useJUnitPlatform()
+}

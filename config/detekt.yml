@@ -1,0 +1,7 @@
+# Only deviations from detekt's defaults (buildUponDefaultConfig = true).
+style:
+  MagicNumber:
+    # JDBC column/parameter indexes (1..5) and percent conversions.
+    ignoreNumbers: ['-1', '0', '1', '2', '3', '4', '5', '100']
+  MaxLineLength:
+    maxLineLength: 120 # same as .editorconfig / ktlint

@@ -1,0 +1,25 @@
+# chifinanzi
+
+Scansiona un prodotto, scopri chi finanzi davvero: guerre, occupazioni, test sugli animali, devastazione ambientale.
+
+App FOSS per Android e iOS (Kotlin Multiplatform) più un database aperto e comunitario di fatti documentati sulle aziende.
+
+## Struttura
+
+- `importer/`: CLI Kotlin che importa dati da fonti aperte (Wikidata, SIPRI, B Corp, ...)
+- `data/`: dati curati dalla comunità (seed, claim, criteri)
+- `docs/`: guide, tra cui [come contribuire a Wikidata](docs/contribuire-a-wikidata.md)
+
+La proprietà dei marchi viene da Wikidata. I dati sbagliati si correggono **su Wikidata**, non qui.
+
+## Sviluppo
+
+Requisiti: JDK 21.
+
+```sh
+./gradlew :importer:run --args="wikidata-snapshot"   # scarica il grafo di proprietà da QLever (~70 s, ~500 MB in ~/tmp/chifinanzi-cache)
+./gradlew :importer:run --args="wikidata-coverage"   # copertura sui marchi in data/seed, offline (~1 s)
+./gradlew :importer:test                              # test
+./gradlew ktlintCheck detekt                          # lint
+./gradlew ktlintFormat                                # formattazione automatica
+```

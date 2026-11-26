@@ -1,0 +1,10 @@
+.gradle/
+build/
+.kotlin/
+.idea/
+*.iml
+local.properties
+reports/
+
+# Proposte di correzione Wikidata: lavoro interno, non pubblicato
+data/wikidata-proposals/

@@ -1,0 +1,71 @@
+# Marchi comuni nei supermercati e negozi italiani, per misurare la copertura di Wikidata.
+# `hint`: testo atteso nella descrizione Wikidata, per disambiguare (es. "Dove" sapone vs colomba).
+
+# --- Cibo e bevande ---
+- { name: Barilla, category: cibo }
+- { name: Mulino Bianco, category: cibo }
+- { name: Nutella, category: cibo }
+- { name: Kinder, category: cibo, hint: Ferrero }
+- { name: Galbani, category: cibo }
+- { name: Parmalat, category: cibo }
+- { name: Granarolo, category: cibo }
+- { name: Lavazza, category: cibo }
+- { name: Illy, category: cibo }
+- { name: San Pellegrino, category: cibo }
+- { name: Levissima, category: cibo }
+- { name: Coca-Cola, category: cibo }
+- { name: Pepsi, category: cibo }
+- { name: Buitoni, category: cibo }
+- { name: Knorr, category: cibo }
+- { name: Findus, category: cibo }
+- { name: Rio Mare, category: cibo }
+- { name: Mutti, category: cibo }
+- { name: De Cecco, category: cibo }
+- { name: Algida, category: cibo }
+- { name: Activia, category: cibo }
+- { name: Kellogg's, category: cibo }
+- { name: Oreo, category: cibo }
+- { name: Pringles, category: cibo }
+- { name: Motta, category: cibo }
+- { name: Saiwa, category: cibo }
+- { name: Peroni, category: cibo }
+- { name: Lindt, category: cibo }
+- { name: Perugina, category: cibo }
+- { name: Sabra, category: cibo, hint: hummus }
+
+# --- Cosmetici e igiene ---
+- { name: L'Oréal Paris, category: cosmetici }
+- { name: Garnier, category: cosmetici }
+- { name: Nivea, category: cosmetici }
+- { name: Dove, category: cosmetici, hint: Unilever }
+- { name: Pantene, category: cosmetici }
+- { name: Head & Shoulders, category: cosmetici }
+- { name: Neutro Roberts, category: cosmetici }
+- { name: The Body Shop, category: cosmetici }
+- { name: Lush, category: cosmetici }
+- { name: KIKO Milano, category: cosmetici }
+- { name: Maybelline, category: cosmetici }
+- { name: Colgate, category: cosmetici }
+- { name: Mentadent, category: cosmetici }
+- { name: Gillette, category: cosmetici }
+- { name: Lancôme, category: cosmetici }
+- { name: Collistar, category: cosmetici }
+- { name: Ahava, category: cosmetici }
+
+# --- Abbigliamento ---
+- { name: Zara, category: vestiti }
+- { name: H&M, category: vestiti }
+- { name: United Colors of Benetton, category: vestiti }
+- { name: Calzedonia, category: vestiti }
+- { name: Intimissimi, category: vestiti }
+- { name: OVS, category: vestiti }
+- { name: Nike, category: vestiti }
+- { name: Adidas, category: vestiti }
+- { name: Decathlon, category: vestiti }
+- { name: Uniqlo, category: vestiti }
+- { name: Shein, category: vestiti }
+- { name: Primark, category: vestiti }
+- { name: Patagonia, category: vestiti }
+- { name: Diesel, category: vestiti }
+- { name: Levi's, category: vestiti }
+- { name: Puma, category: vestiti }
