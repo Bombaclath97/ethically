@@ -56,6 +56,7 @@ data class OhchrEdition(
 )
 
 const val DEFAULT_OHCHR_EDITION = 2025
+private const val EDITION_2026 = 2026
 
 val OHCHR_EDITIONS =
     mapOf(
@@ -66,6 +67,14 @@ val OHCHR_EDITIONS =
                 document = "A/HRC/60/19",
                 documentUrl = "https://www.un.org/unispal/wp-content/uploads/2025/09/a-hrc-60-19-aev.pdf",
                 published = "2025-09-26",
+            ),
+        EDITION_2026 to
+            OhchrEdition(
+                year = EDITION_2026,
+                section = "(2026)",
+                document = "A/HRC/63/20",
+                documentUrl = "https://docs.un.org/en/A/HRC/63/20",
+                published = "2026-09-25",
             ),
     )
 
@@ -88,8 +97,12 @@ class OhchrImport(
 ) {
     private val http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
 
-    fun run(edition: OhchrEdition): ImportResult {
-        val (revision, wikitext) = fetchArticle()
+    /** [localWikitext]: use this text instead of the live article (to check a table before publishing it). */
+    fun run(
+        edition: OhchrEdition,
+        localWikitext: String? = null,
+    ): ImportResult {
+        val (revision, wikitext) = localWikitext?.let { 0L to it } ?: fetchArticle()
         val rows = WikiTable.parse(wikitext, edition.section)
         val enQids = qidsFor("en", rows.mapNotNull { it.enwikiTitle })
         val heQids = qidsFor("he", rows.mapNotNull { it.hewikiTitle })
@@ -101,7 +114,15 @@ class OhchrImport(
                     subject = qid,
                     subjectName = row.name,
                     subjectMatch = how,
-                    fact = Fact("listed_in", "ohchr-settlements-db", edition.year, row.activities, row.homeState),
+                    fact =
+                        Fact(
+                            "listed_in",
+                            "ohchr-settlements-db",
+                            edition.year,
+                            row.activities,
+                            row.homeState,
+                            row.involvement,
+                        ),
                     evidence =
                         listOf(
                             ClaimEvidence(edition.documentUrl, note = "UN report ${edition.document}, annex I"),

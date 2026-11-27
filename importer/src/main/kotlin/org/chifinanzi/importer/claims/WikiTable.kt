@@ -13,6 +13,8 @@ data class OhchrRow(
     val qid: String? = null,
     val activities: List<String>,
     val homeState: String,
+    /** From the 2026 edition on: "Contribution" or "Direct linkage" (adverse impact on self-determination). */
+    val involvement: String? = null,
 )
 
 private val LINK = Regex("""\[\[([^|\]]+)(?:\|([^\]]+))?]]""")
@@ -51,7 +53,16 @@ object WikiTable {
                 .filter { it.startsWith("|") && !it.startsWith("|-") && !it.startsWith("|}") }
                 .map { it.removePrefix("|").trim() }
         val number = cells.firstOrNull()?.toIntOrNull()
-        return if (cells.size < CELLS_PER_ROW || number == null) null else toRow(number, cells[1], cells[2], cells[3])
+        return if (cells.size < CELLS_PER_ROW || number == null) {
+            null
+        } else {
+            toRow(number, cells[1], cells[2], cells[3]).copy(
+                involvement =
+                    cells.getOrNull(CELLS_PER_ROW)?.takeIf {
+                        it.isNotBlank()
+                    },
+            )
+        }
     }
 
     private fun toRow(

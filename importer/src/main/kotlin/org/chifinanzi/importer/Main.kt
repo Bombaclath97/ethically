@@ -141,6 +141,8 @@ class OhchrImportCommand : CliktCommand(name = "ohchr-import") {
     private val edition by option(help = "Edition (year)").int().default(DEFAULT_OHCHR_EDITION)
     private val out by option(help = "Output directory").path().default(Path("data/claims/occupation"))
     private val cache by option(help = "Cache directory").path().default(defaultCacheDir())
+    private val wikitext by option(help = "Read the article wikitext from this file instead of Wikipedia (dry run)")
+        .path(mustExist = true)
 
     override fun run() {
         val ed =
@@ -148,7 +150,7 @@ class OhchrImportCommand : CliktCommand(name = "ohchr-import") {
                 ?: return echo("Edition $edition is not configured: ${OHCHR_EDITIONS.keys}", err = true)
         val db = Snapshot(cache, ::echo).dbPath
         if (!db.exists()) return echo(MISSING_SNAPSHOT, err = true)
-        val result = SnapshotDb(db).use { OhchrImport(OwnershipResolver(it)).run(ed) }
+        val result = SnapshotDb(db).use { OhchrImport(OwnershipResolver(it)).run(ed, wikitext?.readText()) }
         out.createDirectories()
         val file = out.resolve("ohchr-$edition.yaml")
         val yaml = Yaml.default.encodeToString(claimListSerializer, result.claims)

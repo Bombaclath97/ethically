@@ -42,6 +42,11 @@ data class Fact(
     /** Codes of the listed activities, e.g. ["e", "g"]. */
     val activities: List<String> = emptyList(),
     @SerialName("home_state") val homeState: String? = null,
+    /**
+     * OHCHR, from 2026: type of involvement in adverse impact on the right to self-determination
+     * ("Contribution", "Direct linkage").
+     */
+    val involvement: String? = null,
 )
 
 @Serializable
