@@ -1,5 +1,8 @@
 package org.chifinanzi.importer
 
+import org.chifinanzi.importer.criteria.Criterion
+import org.chifinanzi.importer.criteria.Outcome
+import org.chifinanzi.importer.criteria.Verdict
 import org.chifinanzi.importer.ownership.Resolution
 
 object CoverageReport {
@@ -40,6 +43,27 @@ object CoverageReport {
                     "| ${brand.category} | ${brand.name} | $entity | ${r.ultimateOwners.joinToString("<br>")} | " +
                         "${r.depth} | $edges |",
                 )
+            }
+        }
+
+    /** Per criterion: how many brands it fires on, and why. */
+    fun criteria(
+        criteria: List<Criterion>,
+        verdicts: Map<String, List<Verdict>>,
+    ): String =
+        buildString {
+            appendLine("\n## Criteri\n")
+            for (c in criteria) {
+                val hits =
+                    verdicts.mapNotNull { (brand, vs) ->
+                        vs.firstOrNull { it.criterion == c.id && it.outcome == Outcome.NEGATIVE }?.let { brand to it }
+                    }
+                appendLine("### ${c.name}: ${hits.size} marchi su ${verdicts.size}\n")
+                for ((brand, v) in hits) {
+                    val why = v.findings.joinToString("; ") { "${it.entityLabel}: ${it.matchedLabel}" }
+                    appendLine("- **$brand**: $why")
+                }
+                appendLine()
             }
         }
 

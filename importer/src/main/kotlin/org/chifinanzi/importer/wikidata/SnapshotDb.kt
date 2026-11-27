@@ -42,6 +42,16 @@ class SnapshotDb(
             it.getString(1)
         }.firstOrNull()
 
+    /** P452 industries of [id]. */
+    fun industriesOf(id: Long): Set<Long> =
+        query("SELECT industry FROM industry WHERE entity = ?", id) { it.getLong(1) }.toSet()
+
+    /** Direct "subclass of" links between industries: class -> its direct superclasses. */
+    fun industrySuperclasses(): Map<Long, Set<Long>> =
+        query("SELECT class, superclass FROM industry_superclass") { it.getLong(1) to it.getLong(2) }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { it.value.toSet() }
+
     fun <T> query(
         sql: String,
         vararg args: Any,

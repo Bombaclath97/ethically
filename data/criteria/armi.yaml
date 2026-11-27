@@ -1,0 +1,19 @@
+# Criterio: armi.
+# Scatta se un'azienda della catena di controllo di un marchio (il marchio stesso o chi lo controlla)
+# ha come settore (Wikidata P452) l'industria degli armamenti o della difesa, o una loro sottoclasse.
+# Propagazione verso il basso: comprare un marchio finanzia il gruppo che lo controlla.
+#
+# I fatti vengono da Wikidata (CC0): se un'azienda manca o è classificata male, si corregge su Wikidata
+# (vedi docs/contribuire-a-wikidata.md). Le soglie e i valori qui sotto sono invece una scelta del progetto.
+id: armi
+name: Armi
+description: >-
+  Il gruppo che controlla questo marchio opera nell'industria degli armamenti o della difesa.
+rules:
+  - match: industry
+    values:
+      - Q392933 # industria degli armamenti (arms industry)
+      - Q16955053 # industria della difesa (defence industry)
+    subclasses: true
+    outcome: negative
+    reason: settore armamenti o difesa (Wikidata P452)

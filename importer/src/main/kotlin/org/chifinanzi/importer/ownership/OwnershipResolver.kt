@@ -28,6 +28,8 @@ data class Resolution(
     val ultimateOwners: List<String> = emptyList(),
     val depth: Int = 0,
     val candidates: Int = 0,
+    /** The brand and every company controlling it, nearest first (QIDs). Criteria are evaluated on these. */
+    val chain: List<String> = emptyList(),
 )
 
 private data class Candidate(
@@ -93,6 +95,7 @@ class OwnershipResolver(
             ultimateOwners = ultimate,
             depth = depthOf.values.maxOrNull() ?: 0,
             candidates = candidates.size,
+            chain = depthOf.keys.map { "Q$it" },
         )
     }
 

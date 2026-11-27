@@ -1,0 +1,101 @@
+package org.chifinanzi.importer.criteria
+
+import kotlinx.serialization.Serializable
+
+/** One fact that made a criterion fire, with where it comes from. */
+@Serializable
+data class Finding(
+    val criterion: String,
+    val outcome: Outcome,
+    /** The company in the control chain the fact is about (the brand itself or one of its controllers). */
+    val entity: String,
+    val entityLabel: String,
+    /** The matched value, e.g. the industry QID, and the rule value it falls under. */
+    val matched: String,
+    val matchedLabel: String,
+    val reason: String,
+    /** Where to check the fact: the Wikidata item holding the statement. */
+    val source: String,
+)
+
+@Serializable
+data class Verdict(
+    val criterion: String,
+    val outcome: Outcome?,
+    val findings: List<Finding>,
+)
+
+/**
+ * Evaluates criteria along a control chain (the brand and every company that controls it).
+ * Propagation is "down": a fact about a controlling company applies to all the brands it controls,
+ * because buying the brand finances the group.
+ *
+ * Data access is passed in as functions so the logic can be tested without a snapshot.
+ */
+class Evaluator(
+    private val industriesOf: (Long) -> Set<Long>,
+    private val superclassesOf: (Long) -> Set<Long>,
+    private val labelOf: (Long) -> String,
+) {
+    private val ancestorsCache = mutableMapOf<Long, Set<Long>>()
+
+    fun evaluate(
+        criterion: Criterion,
+        chain: List<Long>,
+    ): Verdict {
+        val findings =
+            chain.flatMap { node ->
+                criterion.rules.flatMap { rule -> findings(criterion, rule, node) }
+            }
+        val outcome =
+            when {
+                findings.any { it.outcome == Outcome.NEGATIVE } -> Outcome.NEGATIVE
+                findings.any { it.outcome == Outcome.POSITIVE } -> Outcome.POSITIVE
+                else -> null
+            }
+        return Verdict(criterion.id, outcome, findings)
+    }
+
+    private fun findings(
+        criterion: Criterion,
+        rule: Rule,
+        node: Long,
+    ): List<Finding> =
+        when (rule.match) {
+            Match.INDUSTRY ->
+                industriesOf(node).mapNotNull { industry ->
+                    val hit =
+                        rule.numericValues.firstOrNull { target ->
+                            industry == target || (rule.subclasses && target in ancestors(industry))
+                        } ?: return@mapNotNull null
+                    Finding(
+                        criterion = criterion.id,
+                        outcome = rule.outcome,
+                        entity = "Q$node",
+                        entityLabel = labelOf(node),
+                        matched = "Q$industry",
+                        matchedLabel = describeMatch(industry, hit),
+                        reason = rule.reason,
+                        source = "https://www.wikidata.org/wiki/Q$node#P452",
+                    )
+                }
+        }
+
+    /** "arms industry", or "firearms industry (⊂ arms industry)" when matched through a subclass. */
+    private fun describeMatch(
+        value: Long,
+        target: Long,
+    ): String = if (value == target) labelOf(value) else "${labelOf(value)} (⊂ ${labelOf(target)})"
+
+    /** All superclasses of [cls], transitively (cycles in Wikidata's class graph are tolerated). */
+    private fun ancestors(cls: Long): Set<Long> =
+        ancestorsCache.getOrPut(cls) {
+            val seen = mutableSetOf<Long>()
+            val queue = ArrayDeque(superclassesOf(cls))
+            while (queue.isNotEmpty()) {
+                val c = queue.removeFirst()
+                if (seen.add(c)) queue += superclassesOf(c)
+            }
+            seen
+        }
+}

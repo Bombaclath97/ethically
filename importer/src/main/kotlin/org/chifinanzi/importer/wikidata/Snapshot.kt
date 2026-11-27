@@ -145,12 +145,26 @@ private val QUERIES: Map<String, String> =
                     "aliases-$set-$lang" to "SELECT ?e ?l WHERE { $entities ?e skos:altLabel ?l . $filter }",
                     "descriptions-$set-$lang" to "SELECT ?e ?l WHERE { $entities ?e schema:description ?l . $filter }",
                 )
-            } + ("classes-$set" to "SELECT ?e ?c WHERE { $entities ?e wdt:P31 ?c }")
+            } +
+                listOf(
+                    "classes-$set" to "SELECT ?e ?c WHERE { $entities ?e wdt:P31 ?c }",
+                    // P452 industry: what criteria such as "armi" match on.
+                    "industries-$set" to "SELECT ?e ?i WHERE { $entities ?e wdt:P452 ?i }",
+                )
         } +
         mapOf(
             "org-classes" to "SELECT DISTINCT ?c WHERE { VALUES ?root { $ORG_ROOTS } ?c wdt:P279* ?root }",
             "brand-classes" to "SELECT DISTINCT ?c WHERE { VALUES ?root { $BRAND_ROOTS } ?c wdt:P279* ?root }",
-        )
+            // Direct "subclass of" links between industries, so criteria can match sub-industries
+            // (e.g. "firearms industry" under "arms industry"). The closure is computed when evaluating.
+            "industry-superclasses" to "SELECT DISTINCT ?c ?p WHERE { ?x wdt:P452 ?c . ?c wdt:P279 ?p }",
+        ) +
+        // Names of the industries themselves, to explain criteria ("settore: industria della difesa").
+        LANGS.associate { lang ->
+            "industry-labels-$lang" to
+                "SELECT ?e ?l WHERE { { SELECT DISTINCT ?e WHERE { ?x wdt:P452 ?e } } " +
+                "?e rdfs:label ?l . FILTER(LANG(?l) = \"$lang\") }"
+        }
 
 fun defaultCacheDir(): Path =
     System.getenv("CHIFINANZI_CACHE")?.let { Path(it) }
@@ -253,9 +267,16 @@ class Snapshot(
                     loadTexts(db, "descriptions-$set-$lang", "description", isAlias = null)
                 }
                 loadPairs(db, "classes-$set", "INSERT OR IGNORE INTO class(entity, class) VALUES (?, ?)")
+                loadPairs(db, "industries-$set", "INSERT OR IGNORE INTO industry(entity, industry) VALUES (?, ?)")
             }
             loadPairs(db, "org-classes", "INSERT OR IGNORE INTO org_class(class) VALUES (?)")
             loadPairs(db, "brand-classes", "INSERT OR IGNORE INTO brand_class(class) VALUES (?)")
+            loadPairs(
+                db,
+                "industry-superclasses",
+                "INSERT OR IGNORE INTO industry_superclass(class, superclass) VALUES (?, ?)",
+            )
+            LANGS.forEach { lang -> loadTexts(db, "industry-labels-$lang", "label", isAlias = false) }
             db.commit()
             db.createStatement().use { st ->
                 // A "brand" edge only means ownership when the subject is an organization,
@@ -385,6 +406,9 @@ private val SCHEMA =
         "CREATE UNIQUE INDEX class_unique ON class(entity, class)",
         "CREATE TABLE org_class (class INTEGER PRIMARY KEY)",
         "CREATE TABLE brand_class (class INTEGER PRIMARY KEY)",
+        "CREATE TABLE industry (entity INTEGER NOT NULL, industry INTEGER NOT NULL, PRIMARY KEY (entity, industry))",
+        "CREATE TABLE industry_superclass (class INTEGER NOT NULL, superclass INTEGER NOT NULL, " +
+            "PRIMARY KEY (class, superclass))",
     )
 
 private val INDEXES =

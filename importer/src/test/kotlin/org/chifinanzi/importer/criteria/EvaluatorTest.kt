@@ -1,0 +1,62 @@
+package org.chifinanzi.importer.criteria
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class EvaluatorTest {
+    private val arms = 392933L
+    private val firearms = 1000L // subclass of arms industry
+    private val food = 2000L
+
+    private val criterion =
+        Criterion(
+            id = "armi",
+            name = "Armi",
+            description = "",
+            rules = listOf(Rule(Match.INDUSTRY, listOf("Q$arms"), subclasses = true, Outcome.NEGATIVE, "settore armi")),
+        )
+
+    private fun evaluator(industries: Map<Long, Set<Long>>) =
+        Evaluator(
+            industriesOf = { industries[it].orEmpty() },
+            superclassesOf = { if (it == firearms) setOf(arms) else emptySet() },
+            labelOf = { "Q$it" },
+        )
+
+    @Test
+    fun `fires on a controlling company, not only on the brand`() {
+        // brand 1 (food) <- group 2 (arms): the brand is red because of its group.
+        val v = evaluator(mapOf(1L to setOf(food), 2L to setOf(arms))).evaluate(criterion, listOf(1, 2))
+        assertEquals(Outcome.NEGATIVE, v.outcome)
+        assertEquals(listOf("Q2"), v.findings.map { it.entity })
+    }
+
+    @Test
+    fun `matches subclasses of the target industry`() {
+        val v = evaluator(mapOf(1L to setOf(firearms))).evaluate(criterion, listOf(1))
+        assertEquals(Outcome.NEGATIVE, v.outcome)
+        assertEquals("Q$firearms (⊂ Q$arms)", v.findings.single().matchedLabel)
+    }
+
+    @Test
+    fun `no data means no verdict, not a green light`() {
+        val v = evaluator(mapOf(1L to setOf(food))).evaluate(criterion, listOf(1))
+        assertNull(v.outcome)
+        assertEquals(emptyList(), v.findings)
+    }
+
+    @Test
+    fun `subclass matching can be turned off`() {
+        val strict = criterion.copy(rules = criterion.rules.map { it.copy(subclasses = false) })
+        val v = evaluator(mapOf(1L to setOf(firearms))).evaluate(strict, listOf(1))
+        assertNull(v.outcome)
+    }
+
+    @Test
+    fun `tolerates cycles in the class graph`() {
+        // Wikidata has some P279 cycles: a <-> b. Must terminate and simply not match.
+        val e = Evaluator({ setOf(10L) }, { if (it == 10L) setOf(11L) else setOf(10L) }, { "Q$it" })
+        assertNull(e.evaluate(criterion, listOf(1)).outcome)
+    }
+}
