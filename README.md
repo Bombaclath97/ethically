@@ -10,7 +10,8 @@ App FOSS per Android e iOS (Kotlin Multiplatform) più un database aperto e comu
 - `data/`: dati curati dalla comunità: `seed/` (marchi di test), `criteria/` (criteri etici, uno per file YAML)
 - `docs/`: guide, tra cui [come contribuire a Wikidata](docs/contribuire-a-wikidata.md)
 
-La proprietà dei marchi viene da Wikidata. I dati sbagliati si correggono **su Wikidata**, non qui.
+La proprietà dei marchi viene da Wikidata; il collegamento barcode → marchio da Open Food Facts,
+Open Beauty Facts e Open Products Facts (ODbL). I dati sbagliati si correggono **alla fonte**, non qui.
 
 ## Sviluppo
 
@@ -20,6 +21,7 @@ Requisiti: JDK 21.
 ./gradlew :importer:run --args="wikidata-snapshot"   # scarica il grafo di proprietà da QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
 ./gradlew :importer:run --args="wikidata-coverage"   # copertura sui marchi in data/seed, offline (~1 s)
 ./gradlew :importer:run --args="verdict Nutella"     # chi controlla un marchio e quali criteri scattano, con il perché
+./gradlew :importer:run --args="verdict --barcode 3017620422003"  # lo stesso partendo dal codice a barre (Open Food/Beauty/Products Facts)
 ./gradlew :importer:test                              # test
 ./gradlew ktlintCheck detekt                          # lint
 ./gradlew ktlintFormat                                # formattazione automatica
