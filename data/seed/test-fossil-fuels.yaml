@@ -1,0 +1,21 @@
+# Test seed for the "fossil-fuels" criterion: groups and fuel brands we expect to fire (directly or
+# through their group) and control brands that should not.
+# It checks the mechanism; it is not a boycott list.
+
+# --- Expected: oil, gas or coal ---
+- { name: Eni, category: fossil-expected }
+- { name: Shell, category: fossil-expected, hint: oil }
+- { name: TotalEnergies, category: fossil-expected }
+- { name: ExxonMobil, category: fossil-expected }
+- { name: BP, category: fossil-expected, hint: oil }
+- { name: Saudi Aramco, category: fossil-expected }
+- { name: Glencore, category: fossil-expected }
+- { name: Esso, category: fossil-expected }
+- { name: Q8, category: fossil-expected, hint: petrol }
+- { name: Agip, category: fossil-expected }
+
+# --- Controls: should not fire ---
+- { name: Barilla, category: control }
+- { name: Patagonia, category: control }
+- { name: Lush, category: control }
+- { name: Ikea, category: control }

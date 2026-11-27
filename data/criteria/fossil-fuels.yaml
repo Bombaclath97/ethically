@@ -1,0 +1,40 @@
+# Criterion: fossil fuels.
+# Fires when a company in a brand's control chain (the brand itself or anyone controlling it) works in
+# the extraction, refining or distribution of fossil fuels, according to its industry on Wikidata (P452).
+# Propagates downwards: buying a brand finances the group that controls it.
+#
+# Wikidata models the same sector in several unconnected ways (sector items, EU NACE codes, the fuels
+# themselves used as an industry), so they are listed explicitly; subclasses are included too, and were
+# checked to stay narrow (offshore drilling, LNG, refining — no petrochemicals or plastics).
+id: fossil-fuels
+name: Fossil fuels
+description: >-
+  The group controlling this brand works in the extraction, refining or distribution of oil, gas or coal.
+rules:
+  - match: industry
+    values:
+      - Q862571 # petroleum industry
+      - Q1778629 # coal industry
+      - Q4318084 # petroleum-gas industry
+      - Q1349660 # extraction of petroleum
+      - Q12089268 # extraction of crude petroleum and natural gas (NACE)
+      - Q29584408 # mining of hard coal (NACE)
+      - Q12880211 # mining of coal
+      - Q214261 # oil refining
+      - Q12353044 # oil refinery
+      - Q29585145 # manufacture of refined petroleum products (NACE)
+      - Q4131771 # natural gas utility
+      - Q12748 # fossil fuel (used as an industry value)
+      - Q22656 # petroleum (used as an industry value)
+      - Q40858 # natural gas (used as an industry value)
+      - Q24489 # coal (used as an industry value)
+    subclasses: true
+    outcome: negative
+    reason: oil, gas or coal industry (Wikidata P452)
+translations:
+  it:
+    name: Combustibili fossili
+    description: >-
+      Il gruppo che controlla questo marchio lavora nell'estrazione, raffinazione o distribuzione di petrolio,
+      gas o carbone.
+    reason: settore petrolio, gas o carbone (Wikidata P452)
