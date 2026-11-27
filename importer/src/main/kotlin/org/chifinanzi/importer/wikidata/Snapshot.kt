@@ -159,7 +159,7 @@ private val QUERIES: Map<String, String> =
             // (e.g. "firearms industry" under "arms industry"). The closure is computed when evaluating.
             "industry-superclasses" to "SELECT DISTINCT ?c ?p WHERE { ?x wdt:P452 ?c . ?c wdt:P279 ?p }",
         ) +
-        // Names of the industries themselves, to explain criteria ("settore: industria della difesa").
+        // Names of the industries themselves, to explain criteria ("industry: defence industry").
         LANGS.associate { lang ->
             "industry-labels-$lang" to
                 "SELECT ?e ?l WHERE { { SELECT DISTINCT ?e WHERE { ?x wdt:P452 ?e } } " +
@@ -184,7 +184,7 @@ class Snapshot(
         for ((name, query) in QUERIES) {
             val file = rawDir.resolve("$name.tsv")
             if (file.exists() && !refresh) {
-                log("  $name: in cache")
+                log("  $name: cached")
                 continue
             }
             val started = System.currentTimeMillis()
@@ -221,8 +221,8 @@ class Snapshot(
             val truncated = status == HTTP_OK && isTruncated(file)
             if (status == HTTP_OK && !truncated) return
             file.deleteIfExists()
-            val problem = if (truncated) "risultato troncato (timeout lato QLever)" else "HTTP $status"
-            check((truncated || status in RETRYABLE) && attempt < MAX_ATTEMPTS - 1) { "QLever: $problem per $name" }
+            val problem = if (truncated) "truncated result (QLever-side timeout)" else "HTTP $status"
+            check((truncated || status in RETRYABLE) && attempt < MAX_ATTEMPTS - 1) { "QLever: $problem for $name" }
             val wait =
                 response
                     .headers()
@@ -230,7 +230,7 @@ class Snapshot(
                     .map { it.toLongOrNull() }
                     .orElse(null)
                     ?: (BASE_BACKOFF_S shl attempt)
-            log("  $name: QLever $problem, riprovo tra ${wait}s (tentativo ${attempt + 2}/$MAX_ATTEMPTS)")
+            log("  $name: QLever $problem, retrying in ${wait}s (attempt ${attempt + 2}/$MAX_ATTEMPTS)")
             Thread.sleep(wait * MS_PER_S)
         }
     }
@@ -289,7 +289,7 @@ class Snapshot(
                     """.trimIndent(),
                 )
                 db.commit()
-                log("  indici...")
+                log("  indexes...")
                 INDEXES.forEach(st::executeUpdate)
                 db.commit()
             }

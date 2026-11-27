@@ -1,0 +1,25 @@
+# Criterion: weapons.
+# Fires when a company in a brand's control chain (the brand itself or anyone controlling it) has
+# arms or defence as its industry (Wikidata P452), or a subclass of them.
+# Propagates downwards: buying a brand finances the group that controls it.
+#
+# The facts come from Wikidata (CC0): if a company is missing or misclassified, fix it on Wikidata
+# (see docs/contributing-to-wikidata.md). The values below are instead a choice of this project.
+id: weapons
+name: Weapons
+description: >-
+  The group controlling this brand operates in the arms or defence industry.
+rules:
+  - match: industry
+    values:
+      - Q392933 # arms industry
+      - Q16955053 # defence industry
+    subclasses: true
+    outcome: negative
+    reason: arms or defence industry (Wikidata P452)
+translations:
+  it:
+    name: Armi
+    description: >-
+      Il gruppo che controlla questo marchio opera nell'industria degli armamenti o della difesa.
+    reason: settore armamenti o difesa (Wikidata P452)

@@ -8,9 +8,9 @@ import org.chifinanzi.importer.ownership.Resolution
 object CoverageReport {
     fun summary(results: List<Pair<SeedBrand, Resolution>>): String =
         buildString {
-            appendLine("| Categoria | Marchi | Trovati | Con proprietario | Profondità media |")
+            appendLine("| Category | Brands | Found | With owner | Mean depth |")
             appendLine("|---|---|---|---|---|")
-            val groups = results.groupBy { it.first.category } + ("TOTALE" to results)
+            val groups = results.groupBy { it.first.category } + ("TOTAL" to results)
             for ((category, rows) in groups) {
                 val found = rows.count { it.second.qid != null }
                 val owned = rows.count { it.second.edges.isNotEmpty() }
@@ -24,19 +24,19 @@ object CoverageReport {
 
     fun markdown(results: List<Pair<SeedBrand, Resolution>>): String =
         buildString {
-            appendLine("# Copertura Wikidata: proprietà dei marchi\n")
+            appendLine("# Wikidata coverage: brand ownership\n")
             append(summary(results))
-            appendLine("\n## Dettaglio\n")
-            appendLine("| Categoria | Marchio | Entità scelta | Proprietari finali | Livelli | Archi |")
+            appendLine("\n## Details\n")
+            appendLine("| Category | Brand | Chosen item | Ultimate owners | Levels | Edges |")
             appendLine("|---|---|---|---|---|---|")
             for ((brand, r) in results) {
                 val entity =
                     r.qid?.let { "[${r.label}](https://www.wikidata.org/wiki/$it) — ${r.description ?: ""}" }
-                        ?: "**non trovato**"
+                        ?: "**not found**"
                 val edges =
                     r.edges.joinToString("<br>") { e ->
                         val share = e.share?.let { " ${"%.0f".format(it * 100)}%" } ?: ""
-                        val scope = if (e.inTerritory) "" else " _(fuori territorio: ${e.places.joinToString()})_"
+                        val scope = if (e.inTerritory) "" else " _(out of territory: ${e.places.joinToString()})_"
                         "${e.from} →${e.property}$share→ ${e.toLabel}$scope"
                     }
                 appendLine(
@@ -52,13 +52,13 @@ object CoverageReport {
         verdicts: Map<String, List<Verdict>>,
     ): String =
         buildString {
-            appendLine("\n## Criteri\n")
+            appendLine("\n## Criteria\n")
             for (c in criteria) {
                 val hits =
                     verdicts.mapNotNull { (brand, vs) ->
                         vs.firstOrNull { it.criterion == c.id && it.outcome == Outcome.NEGATIVE }?.let { brand to it }
                     }
-                appendLine("### ${c.name}: ${hits.size} marchi su ${verdicts.size}\n")
+                appendLine("### ${c.name}: ${hits.size} brands out of ${verdicts.size}\n")
                 for ((brand, v) in hits) {
                     val why = v.findings.joinToString("; ") { "${it.entityLabel}: ${it.matchedLabel}" }
                     appendLine("- **$brand**: $why")

@@ -98,15 +98,15 @@ class ClaimsTest {
             )
         val criterion =
             Criterion(
-                "occupazione",
-                "Occupazione",
+                "occupation",
+                "Occupation",
                 "",
                 listOf(
                     Rule(
                         Match.CLAIM,
                         listOf("ohchr-settlements-db"),
                         outcome = Outcome.NEGATIVE,
-                        reason = "nel database ONU",
+                        reason = "in the UN database",
                     ),
                 ),
             )

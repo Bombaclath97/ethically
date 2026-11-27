@@ -1,43 +1,53 @@
 # chifinanzi
 
-Scansiona un prodotto, scopri chi finanzi davvero: guerre, occupazioni, test sugli animali, devastazione ambientale.
+*Scan a product, find out who you are really funding*: wars, occupations, animal testing, environmental destruction.
 
-App FOSS per Android e iOS (Kotlin Multiplatform) più un database aperto e comunitario di fatti documentati sulle aziende.
+A FOSS app for Android and iOS (Kotlin Multiplatform), plus an open, community-maintained database of documented
+facts about companies. (*chi finanzi?* is Italian for "who are you funding?")
 
-## Struttura
+## How it works
 
-- `importer/`: CLI Kotlin che importa dati da fonti aperte (Wikidata, SIPRI, B Corp, ...)
-- `data/`: dati curati dalla comunità: `seed/` (marchi di test), `criteria/` (criteri etici, uno per file YAML), `claims/` (fatti con fonte non presenti su Wikidata)
-- `docs/`: guide, tra cui [come contribuire a Wikidata](docs/contribuire-a-wikidata.md)
+1. **Barcode → brand**: Open Food Facts, Open Beauty Facts, Open Products Facts.
+2. **Brand → control chain**: Wikidata (brand → company → group → ultimate owner), with explicit rules on what
+   counts as control (shares, territory, licensees vs owners).
+3. **Chain → traffic light**: ethical criteria in `data/criteria/`, each a YAML file stating what makes it fire,
+   evaluated on every company in the chain. Every verdict comes with the facts behind it and their sources.
 
-La proprietà dei marchi viene da Wikidata; il collegamento barcode → marchio da Open Food Facts,
-Open Beauty Facts e Open Products Facts (ODbL). I dati sbagliati si correggono **alla fonte**, non qui.
+Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food Facts), not here.
 
-## Sviluppo
+## Layout
 
-Requisiti: JDK 21.
+- `importer/`: Kotlin CLI that builds the data from open sources and explains verdicts
+- `data/`: community data
+  - `criteria/`: ethical criteria (`weapons`, `occupation`, ...), English with translations
+  - `claims/`: sourced facts not on Wikidata (e.g. the UN database of companies in settlements)
+  - `seed/`: test brands
+- `docs/`: guides, e.g. [contributing to Wikidata](docs/contributing-to-wikidata.md)
+
+## Development
+
+Requirements: JDK 21.
 
 ```sh
-./gradlew :importer:run --args="wikidata-snapshot"   # scarica il grafo di proprietà da QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
-./gradlew :importer:run --args="wikidata-coverage"   # copertura sui marchi in data/seed, offline (~1 s)
-./gradlew :importer:run --args="verdict Nutella"     # chi controlla un marchio e quali criteri scattano, con il perché
-./gradlew :importer:run --args="verdict --barcode 3017620422003"  # lo stesso partendo dal codice a barre (Open Food/Beauty/Products Facts)
-./gradlew :importer:run --args="ohchr-import"        # rigenera data/claims/occupazione/ dal database ONU (via Wikipedia)
-./gradlew :importer:test                              # test
+./gradlew :importer:run --args="wikidata-snapshot"   # download the ownership graph from QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
+./gradlew :importer:run --args="wikidata-coverage"   # coverage of the brands in data/seed, offline (~1 s)
+./gradlew :importer:run --args="verdict Nutella"     # who controls a brand and which criteria fire, with the why
+./gradlew :importer:run --args="verdict --barcode 3017620422003 --lang it"  # same from a barcode, texts in Italian
+./gradlew :importer:run --args="ohchr-import"        # regenerate data/claims/occupation/ from the UN database (via Wikipedia)
+./gradlew :importer:test                              # tests
 ./gradlew ktlintCheck detekt                          # lint
-./gradlew ktlintFormat                                # formattazione automatica
+./gradlew ktlintFormat                                # auto-format
 ```
 
-## Licenze
+## Licenses
 
-Tutto è copyleft forte.
+Strong copyleft everywhere.
 
-- **Codice**: [GNU AGPL-3.0](LICENSE). Anche chi usa il codice per offrire un servizio in rete deve pubblicarne i sorgenti.
-- **Dati** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribuzione e condivisione allo stesso modo.
+- **Code**: [GNU AGPL-3.0](LICENSE). Whoever uses the code to provide a network service must publish its source too.
+- **Data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribution and share-alike.
 
-Fonti a monte:
-- Wikidata: CC0, confluisce liberamente nei nostri dati;
-- Wikipedia: CC BY-SA 4.0, stessa licenza, con attribuzione alla revisione usata;
-- Open Food Facts / Open Beauty Facts / Open Products Facts: ODbL. Oggi vengono solo interrogati; una loro copia
-  inclusa nell'app resterà sotto ODbL.
-
+Upstream sources:
+- Wikidata: CC0, flows freely into our data;
+- Wikipedia: CC BY-SA 4.0, same license, attributed to the revision used;
+- Open Food Facts / Open Beauty Facts / Open Products Facts: ODbL. Today they are only queried; a copy bundled in the
+  app will stay under ODbL.

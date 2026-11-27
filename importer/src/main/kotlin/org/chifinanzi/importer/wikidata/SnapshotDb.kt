@@ -65,6 +65,10 @@ class SnapshotDb(
 
     fun label(id: Long): String = labelOrNull(id) ?: "Q$id"
 
+    /** Descriptions in every language of the snapshot (it, en, mul). */
+    fun descriptions(id: Long): List<String> =
+        query("SELECT text FROM description WHERE entity = ?", id) { it.getString(1) }
+
     fun description(id: Long): String? =
         query("SELECT text FROM description WHERE entity = ? ORDER BY $LANG_PREFERENCE LIMIT 1", id) {
             it.getString(1)

@@ -32,10 +32,10 @@ object WikiTable {
         sectionMarker: String,
     ): List<OhchrRow> {
         val start = wikitext.indexOf(sectionMarker)
-        require(start >= 0) { "Sezione \"$sectionMarker\" non trovata" }
+        require(start >= 0) { "Section \"$sectionMarker\" not found" }
         val tableStart = wikitext.indexOf("{|", start)
         val tableEnd = wikitext.indexOf("\n|}", tableStart)
-        require(tableStart >= 0 && tableEnd > tableStart) { "Tabella non trovata dopo \"$sectionMarker\"" }
+        require(tableStart >= 0 && tableEnd > tableStart) { "Table not found after \"$sectionMarker\"" }
         return wikitext
             .substring(tableStart, tableEnd)
             .split("\n|-")

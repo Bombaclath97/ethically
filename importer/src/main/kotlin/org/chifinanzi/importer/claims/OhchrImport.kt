@@ -104,11 +104,11 @@ class OhchrImport(
                     fact = Fact("listed_in", "ohchr-settlements-db", edition.year, row.activities, row.homeState),
                     evidence =
                         listOf(
-                            ClaimEvidence(edition.documentUrl, note = "Rapporto ONU ${edition.document}, allegato I"),
-                            ClaimEvidence(OHCHR_DATABASE_PAGE, OHCHR_DATABASE_ARCHIVE, "Pagina OHCHR del database"),
+                            ClaimEvidence(edition.documentUrl, note = "UN report ${edition.document}, annex I"),
+                            ClaimEvidence(OHCHR_DATABASE_PAGE, OHCHR_DATABASE_ARCHIVE, "OHCHR database page"),
                             ClaimEvidence(
                                 "https://en.wikipedia.org/w/index.php?oldid=$revision",
-                                note = "Trascrizione Wikipedia \"$ARTICLE\" (CC BY-SA 4.0), riga ${row.number}",
+                                note = "Wikipedia transcription \"$ARTICLE\" (CC BY-SA 4.0), row ${row.number}",
                             ),
                         ),
                     observed = edition.published,

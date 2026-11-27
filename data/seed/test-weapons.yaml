@@ -1,0 +1,21 @@
+# Test seed for the "weapons" criterion: brands we expect in the arms/defence industry (directly or
+# through their group) and control brands that should not fire.
+# It checks the mechanism; it is not a boycott list.
+
+# --- Expected: arms or defence industry ---
+- { name: Beretta, category: weapons-expected, hint: arms }
+- { name: Benelli Armi, category: weapons-expected }
+- { name: Glock, category: weapons-expected }
+- { name: Leonardo, category: weapons-expected, hint: aerospace }
+- { name: Rheinmetall, category: weapons-expected }
+- { name: Airbus, category: weapons-expected }
+- { name: Thales, category: weapons-expected }
+- { name: Saab, category: weapons-expected, hint: defence }
+- { name: Fincantieri, category: weapons-expected }
+- { name: Honeywell, category: weapons-expected }
+
+# --- Controls: should not fire ---
+- { name: Barilla, category: control }
+- { name: Lush, category: control }
+- { name: Patagonia, category: control }
+- { name: Victorinox, category: control }

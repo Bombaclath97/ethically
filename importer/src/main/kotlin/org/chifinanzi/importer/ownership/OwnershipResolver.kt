@@ -40,7 +40,10 @@ private data class Candidate(
     val businessDescription: Boolean,
 )
 
-/** Fallback when Wikidata classes are odd: the description says it is a company or a brand. */
+/**
+ * Fallback when Wikidata classes are odd: the description says it is a company or a brand.
+ * Italian and English words, because descriptions are read in both.
+ */
 private val BUSINESS_WORDS =
     Regex(
         """\b(azienda|impresa|società|marchio|marca|multinazionale|gruppo|company|brand|corporation|""" +
@@ -159,7 +162,7 @@ class OwnershipResolver(
         hint: String,
     ): Boolean {
         val needle = normalize(hint)
-        if (normalize(db.description(id).orEmpty()).contains(needle)) return true
+        if (db.descriptions(id).any { normalize(it).contains(needle) }) return true
         return db.edgesOf(id).any { normalize(db.label(it.owner)).contains(needle) }
     }
 }

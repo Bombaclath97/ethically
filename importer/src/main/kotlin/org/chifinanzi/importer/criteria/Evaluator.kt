@@ -94,7 +94,7 @@ class Evaluator(
                             entityLabel = labelOf(node),
                             matched = claim.id,
                             matchedLabel =
-                                "edizione ${claim.fact.edition}, attività " +
+                                "${claim.fact.list} ${claim.fact.edition}: " +
                                     claim.fact.activities.joinToString { "($it)" } + " — \"${claim.subjectName}\"",
                             reason = rule.reason,
                             source = claim.evidence.first().url,

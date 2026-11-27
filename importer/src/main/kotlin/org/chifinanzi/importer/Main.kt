@@ -36,11 +36,16 @@ import org.chifinanzi.importer.products.ProductClient
 import org.chifinanzi.importer.wikidata.Snapshot
 import org.chifinanzi.importer.wikidata.SnapshotDb
 import org.chifinanzi.importer.wikidata.defaultCacheDir
+import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
+
+private const val MISSING_SNAPSHOT = "Snapshot missing: run `wikidata-snapshot` first."
+private val DEFAULT_CRITERIA = Path("data/criteria")
+private val DEFAULT_CLAIMS = Path("data/claims")
 
 @Serializable
 data class SeedBrand(
@@ -67,9 +72,9 @@ class WikidataSnapshot : CliktCommand(name = "wikidata-snapshot") {
 
     override fun run() {
         val snapshot = Snapshot(cache, ::echo)
-        echo("Download da QLever...")
+        echo("Downloading from QLever...")
         snapshot.download(refresh)
-        echo("Costruzione SQLite...")
+        echo("Building SQLite...")
         snapshot.build()
     }
 }
@@ -81,21 +86,17 @@ class WikidataCoverage : CliktCommand(name = "wikidata-coverage") {
     private val out by option(help = "Output directory").path().default(Path("reports"))
     private val cache by option(help = "Cache directory").path().default(defaultCacheDir())
     private val limit by option(help = "Process only the first N brands").int()
-    private val criteriaDir by option("--criteria", help = "Criteria directory")
-        .path()
-        .default(Path("data/criteria"))
+    private val criteriaDir by option("--criteria", help = "Criteria directory").path().default(DEFAULT_CRITERIA)
+    private val lang by option(help = "Language for criteria texts (e.g. en, it)").default("en")
 
     override fun run() {
         val db = Snapshot(cache, ::echo).dbPath
-        if (!db.exists()) {
-            echo("Snapshot mancante: lancia prima `wikidata-snapshot`.", err = true)
-            return
-        }
+        if (!db.exists()) return echo(MISSING_SNAPSHOT, err = true)
         val seed =
             Yaml.default
                 .decodeFromString(ListSerializer(SeedBrand.serializer()), brands.readText())
                 .let { all -> limit?.let { all.take(it) } ?: all }
-        val criteria = CriterionLoader.load(criteriaDir)
+        val criteria = CriterionLoader.load(criteriaDir).map { it.localized(lang) }
         lateinit var verdicts: Map<String, List<Verdict>>
         val results =
             SnapshotDb(db).use { snapshot ->
@@ -106,8 +107,8 @@ class WikidataCoverage : CliktCommand(name = "wikidata-coverage") {
                         val r = resolver.resolve(brand.name, brand.hint)
                         val status =
                             when {
-                                r.qid == null -> "NON TROVATO"
-                                r.ultimateOwners.isEmpty() -> "nessun proprietario (${r.label}: ${r.description})"
+                                r.qid == null -> "NOT FOUND"
+                                r.ultimateOwners.isEmpty() -> "no owner (${r.label}: ${r.description})"
                                 else -> r.ultimateOwners.joinToString()
                             }
                         echo("[${i + 1}/${seed.size}] ${brand.name}: $status")
@@ -134,38 +135,32 @@ class WikidataCoverage : CliktCommand(name = "wikidata-coverage") {
 
 /**
  * Imports the OHCHR database of business enterprises involved in Israeli settlements, from its
- * Wikipedia transcription (CC BY-SA 4.0), into data/claims/occupazione/ohchr-<year>.yaml.
+ * Wikipedia transcription (CC BY-SA 4.0), into data/claims/occupation/ohchr-<year>.yaml.
  */
 class OhchrImportCommand : CliktCommand(name = "ohchr-import") {
     private val edition by option(help = "Edition (year)").int().default(DEFAULT_OHCHR_EDITION)
-    private val out by option(help = "Output directory").path().default(Path("data/claims/occupazione"))
+    private val out by option(help = "Output directory").path().default(Path("data/claims/occupation"))
     private val cache by option(help = "Cache directory").path().default(defaultCacheDir())
 
     override fun run() {
         val ed =
             OHCHR_EDITIONS[edition]
-                ?: return echo("Edizione $edition non configurata: ${OHCHR_EDITIONS.keys}", err = true)
+                ?: return echo("Edition $edition is not configured: ${OHCHR_EDITIONS.keys}", err = true)
         val db = Snapshot(cache, ::echo).dbPath
-        if (!db.exists()) return echo("Snapshot mancante: lancia prima `wikidata-snapshot`.", err = true)
+        if (!db.exists()) return echo(MISSING_SNAPSHOT, err = true)
         val result = SnapshotDb(db).use { OhchrImport(OwnershipResolver(it)).run(ed) }
         out.createDirectories()
         val file = out.resolve("ohchr-$edition.yaml")
-        file.writeText(
-            ohchrHeader(
-                ed,
-                result.wikipediaRevision,
-            ) + Yaml.default.encodeToString(claimListSerializer, result.claims) +
-                "\n",
-        )
+        val yaml = Yaml.default.encodeToString(claimListSerializer, result.claims)
+        file.writeText(ohchrHeader(ed, result.wikipediaRevision) + yaml + "\n")
         val byMatch = result.claims.groupingBy { it.subjectMatch }.eachCount()
-        echo("${result.claims.size} aziende → $file")
+        echo("${result.claims.size} enterprises → $file")
         echo(
-            "Collegamento a Wikidata: " +
-                SubjectMatch.entries.joinToString { "${it.name.lowercase()}=${byMatch[it] ?: 0}" },
+            "Linked to Wikidata: " + SubjectMatch.entries.joinToString { "${it.name.lowercase()}=${byMatch[it] ?: 0}" },
         )
         val sure = setOf(SubjectMatch.QID_IN_SOURCE, SubjectMatch.ENWIKI_LINK, SubjectMatch.HEWIKI_LINK)
         val toReview = result.claims.filter { it.subjectMatch !in sure }
-        echo("\nDa rivedere (${toReview.size}):")
+        echo("\nTo review (${toReview.size}):")
         toReview.forEach {
             echo(
                 "  ${it.id} [${it.subjectMatch.name.lowercase()}] ${it.subjectName} → ${it.subject ?: "?"}",
@@ -178,15 +173,15 @@ private fun ohchrHeader(
     ed: OhchrEdition,
     revision: Long,
 ) = """
-    |# Database ONU (OHCHR) delle imprese coinvolte nelle attività elencate negli insediamenti israeliani
-    |# nel Territorio palestinese occupato — edizione ${ed.year}, documento ${ed.document} (${ed.published}).
+    |# UN (OHCHR) database of business enterprises involved in the listed activities in Israeli settlements
+    |# in the Occupied Palestinian Territory — ${ed.year} edition, document ${ed.document} (${ed.published}).
     |#
-    |# GENERATO da `importer ohchr-import --edition ${ed.year}`: non modificare a mano, rigenerare.
-    |# Fonte della trascrizione: Wikipedia, "List of companies operating in West Bank settlements",
-    |# revisione $revision (https://en.wikipedia.org/w/index.php?oldid=$revision), CC BY-SA 4.0.
-    |# Questi dati sono distribuiti sotto CC BY-SA 4.0 (vedi data/LICENSE), con la stessa attribuzione.
+    |# GENERATED by `importer ohchr-import --edition ${ed.year}`: do not edit by hand, regenerate.
+    |# Transcription source: Wikipedia, "List of companies operating in West Bank settlements",
+    |# revision $revision (https://en.wikipedia.org/w/index.php?oldid=$revision), CC BY-SA 4.0.
+    |# This data is distributed under CC BY-SA 4.0 (see data/LICENSE), with the same attribution.
     |#
-    |# Per correggere un'azienda o il suo collegamento a Wikidata: correggere Wikipedia o Wikidata e rigenerare.
+    |# To fix an enterprise or its Wikidata link: fix Wikipedia or Wikidata, then regenerate.
     |
     """.trimMargin()
 
@@ -196,22 +191,18 @@ class VerdictCommand : CliktCommand(name = "verdict") {
     private val barcode by option(help = "Product barcode (EAN/UPC), looked up on Open Food/Beauty/Products Facts")
     private val hint by option(help = "Text expected in the Wikidata description, to disambiguate")
     private val cache by option(help = "Cache directory").path().default(defaultCacheDir())
-    private val criteriaDir by option("--criteria", help = "Criteria directory")
-        .path()
-        .default(Path("data/criteria"))
+    private val criteriaDir by option("--criteria", help = "Criteria directory").path().default(DEFAULT_CRITERIA)
+    private val lang by option(help = "Language for criteria texts (e.g. en, it)").default("en")
 
     override fun run() {
         val db = Snapshot(cache, ::echo).dbPath
-        if (!db.exists()) {
-            echo("Snapshot mancante: lancia prima `wikidata-snapshot`.", err = true)
-            return
-        }
+        if (!db.exists()) return echo(MISSING_SNAPSHOT, err = true)
         SnapshotDb(db).use { snapshot ->
             val resolver = OwnershipResolver(snapshot)
             val r =
                 (barcode?.let { resolveBarcode(it, resolver) } ?: brand?.let { resolveBrand(it, resolver) }) ?: return
             echo("${r.label} (${r.qid}) — ${r.description.orEmpty()}")
-            echo("Catena di controllo: " + r.chain.joinToString(" → ") { "${snapshot.label(numericQid(it))} ($it)" })
+            echo("Control chain: " + r.chain.joinToString(" → ") { "${snapshot.label(numericQid(it))} ($it)" })
             printCriteria(evaluatorFor(snapshot), r)
         }
     }
@@ -220,62 +211,57 @@ class VerdictCommand : CliktCommand(name = "verdict") {
         name: String,
         resolver: OwnershipResolver,
     ): Resolution? =
-        resolver.resolve(name, hint).takeIf { it.qid != null }
-            ?: null.also { echo("$name: non trovato su Wikidata.") }
+        resolver.resolve(name, hint).takeIf { it.qid != null } ?: null.also { echo("$name: not found on Wikidata.") }
 
     private fun resolveBarcode(
         code: String,
         resolver: OwnershipResolver,
     ): Resolution? {
         val product = findProduct(code) ?: return null
-        echo("Prodotto: ${product.name ?: "(senza nome)"} — ${product.url}")
-        echo("Marchi indicati: ${product.brands.ifEmpty { listOf("nessuno") }.joinToString()}")
+        echo("Product: ${product.name ?: "(no name)"} — ${product.url}")
+        echo("Listed brands: ${product.brands.ifEmpty { listOf("none") }.joinToString()}")
         val picked = BrandPicker.pick(product) { resolver.resolve(it, hint) }
         if (picked == null) {
-            echo("Nessuno dei marchi è su Wikidata: " + BrandPicker.guesses(product).joinToString { it.name })
+            echo("None of the brands is on Wikidata: " + BrandPicker.guesses(product).joinToString { it.name })
         } else {
-            val how = if (picked.guess.inferred) " (dedotto dal nome del prodotto)" else ""
-            echo("Marchio usato: ${picked.guess.name}$how\n")
+            val how = if (picked.guess.inferred) " (inferred from the product name)" else ""
+            echo("Brand used: ${picked.guess.name}$how\n")
         }
         return picked?.resolution
     }
 
     private fun findProduct(code: String): Product? =
         if (!Barcode.isValid(code)) {
-            null.also { echo("$code non è un barcode valido (cifra di controllo errata?).", err = true) }
+            null.also { echo("$code is not a valid barcode (wrong check digit?).", err = true) }
         } else {
             ProductClient(cache).lookup(code)
-                ?: null.also {
-                    echo(
-                        "$code: non trovato su Open Food Facts / Open Beauty Facts / Open Products Facts.",
-                    )
-                }
+                ?: null.also { echo("$code: not found on Open Food Facts / Open Beauty Facts / Open Products Facts.") }
         }
 
     private fun printFinding(
         f: Finding,
         criterion: Criterion,
     ) {
-        echo("  perché: ${f.entityLabel} (${f.entity}) — ${f.reason}: ${f.matchedLabel}")
+        echo("  why:    ${f.entityLabel} (${f.entity}) — ${f.reason}: ${f.matchedLabel}")
         f.activities.forEach { code -> criterion.glossary[code]?.let { echo("          ($code) $it") } }
-        echo("  fonte:  ${f.source}")
+        echo("  source: ${f.source}")
     }
 
     private fun printCriteria(
         evaluator: Evaluator,
         r: Resolution,
     ) {
-        for (criterion in CriterionLoader.load(criteriaDir)) {
+        for (criterion in CriterionLoader.load(criteriaDir).map { it.localized(lang) }) {
             val v = evaluator.evaluate(criterion, r.chain.map(::numericQid))
             val light =
                 when (v.outcome) {
                     Outcome.NEGATIVE -> "🔴"
                     Outcome.POSITIVE -> "🟢"
-                    null -> "⚪ nessun dato"
+                    null -> "⚪ no data"
                 }
             echo("\n${criterion.name}: $light")
             v.findings.forEach { printFinding(it, criterion) }
-            if (v.findings.isNotEmpty()) criterion.note?.let { echo("  nota:   $it") }
+            if (v.findings.isNotEmpty()) criterion.note?.let { echo("  note:   $it") }
         }
     }
 }
@@ -284,7 +270,7 @@ private fun numericQid(qid: String): Long = qid.removePrefix("Q").toLong()
 
 private fun evaluatorFor(
     snapshot: SnapshotDb,
-    claimsDir: java.nio.file.Path = Path("data/claims"),
+    claimsDir: Path = DEFAULT_CLAIMS,
 ): Evaluator {
     val superclasses = snapshot.industrySuperclasses()
     val claims = ClaimLoader.bySubject(ClaimLoader.load(claimsDir))

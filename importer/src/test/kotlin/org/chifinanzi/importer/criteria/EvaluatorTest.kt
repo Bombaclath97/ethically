@@ -11,10 +11,13 @@ class EvaluatorTest {
 
     private val criterion =
         Criterion(
-            id = "armi",
-            name = "Armi",
+            id = "weapons",
+            name = "Weapons",
             description = "",
-            rules = listOf(Rule(Match.INDUSTRY, listOf("Q$arms"), subclasses = true, Outcome.NEGATIVE, "settore armi")),
+            rules =
+                listOf(
+                    Rule(Match.INDUSTRY, listOf("Q$arms"), subclasses = true, Outcome.NEGATIVE, "arms industry"),
+                ),
         )
 
     private fun evaluator(industries: Map<Long, Set<Long>>) =
