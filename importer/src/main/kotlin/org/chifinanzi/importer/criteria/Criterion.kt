@@ -20,13 +20,17 @@ data class Criterion(
     val name: String,
     val description: String,
     val rules: List<Rule>,
+    /** Meaning of codes found in the facts, e.g. OHCHR activity "e" -> "servizi agli insediamenti". */
+    val glossary: Map<String, String> = emptyMap(),
+    /** Shown with every verdict of this criterion (e.g. the source's own caveat). */
+    val note: String? = null,
 )
 
 @Serializable
 data class Rule(
     /** What the rule looks at. */
     val match: Match,
-    /** Wikidata QIDs to look for, e.g. Q392933 "arms industry". */
+    /** For [Match.INDUSTRY]: Wikidata QIDs, e.g. Q392933 "arms industry". For [Match.CLAIM]: list ids. */
     val values: List<String>,
     /** Also match subclasses of [values] (e.g. "firearms industry" under "arms industry"). */
     val subclasses: Boolean = true,
@@ -42,6 +46,10 @@ enum class Match {
     /** Wikidata P452 "industry". */
     @SerialName("industry")
     INDUSTRY,
+
+    /** A sourced claim in `data/claims/` saying the company is listed in one of [Rule.values]. */
+    @SerialName("claim")
+    CLAIM,
 }
 
 @Serializable

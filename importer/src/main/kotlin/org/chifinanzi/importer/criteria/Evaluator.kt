@@ -1,6 +1,7 @@
 package org.chifinanzi.importer.criteria
 
 import kotlinx.serialization.Serializable
+import org.chifinanzi.importer.claims.Claim
 
 /** One fact that made a criterion fire, with where it comes from. */
 @Serializable
@@ -14,8 +15,10 @@ data class Finding(
     val matched: String,
     val matchedLabel: String,
     val reason: String,
-    /** Where to check the fact: the Wikidata item holding the statement. */
+    /** Where to check the fact: the Wikidata item holding the statement, or the claim's first source. */
     val source: String,
+    /** Codes from the fact (e.g. OHCHR activities), explained by the criterion's glossary. */
+    val activities: List<String> = emptyList(),
 )
 
 @Serializable
@@ -36,6 +39,7 @@ class Evaluator(
     private val industriesOf: (Long) -> Set<Long>,
     private val superclassesOf: (Long) -> Set<Long>,
     private val labelOf: (Long) -> String,
+    private val claimsOf: (Long) -> List<Claim> = { emptyList() },
 ) {
     private val ancestorsCache = mutableMapOf<Long, Set<Long>>()
 
@@ -79,6 +83,24 @@ class Evaluator(
                         source = "https://www.wikidata.org/wiki/Q$node#P452",
                     )
                 }
+            Match.CLAIM ->
+                claimsOf(node)
+                    .filter { it.fact.type == "listed_in" && it.fact.list in rule.values }
+                    .map { claim ->
+                        Finding(
+                            criterion = criterion.id,
+                            outcome = rule.outcome,
+                            entity = "Q$node",
+                            entityLabel = labelOf(node),
+                            matched = claim.id,
+                            matchedLabel =
+                                "edizione ${claim.fact.edition}, attività " +
+                                    claim.fact.activities.joinToString { "($it)" } + " — \"${claim.subjectName}\"",
+                            reason = rule.reason,
+                            source = claim.evidence.first().url,
+                            activities = claim.fact.activities,
+                        )
+                    }
         }
 
     /** "arms industry", or "firearms industry (⊂ arms industry)" when matched through a subclass. */

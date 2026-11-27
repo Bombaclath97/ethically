@@ -14,8 +14,17 @@ import com.github.ajalt.clikt.parameters.types.path
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import org.chifinanzi.importer.claims.ClaimLoader
+import org.chifinanzi.importer.claims.DEFAULT_OHCHR_EDITION
+import org.chifinanzi.importer.claims.OHCHR_EDITIONS
+import org.chifinanzi.importer.claims.OhchrEdition
+import org.chifinanzi.importer.claims.OhchrImport
+import org.chifinanzi.importer.claims.SubjectMatch
+import org.chifinanzi.importer.claims.claimListSerializer
+import org.chifinanzi.importer.criteria.Criterion
 import org.chifinanzi.importer.criteria.CriterionLoader
 import org.chifinanzi.importer.criteria.Evaluator
+import org.chifinanzi.importer.criteria.Finding
 import org.chifinanzi.importer.criteria.Outcome
 import org.chifinanzi.importer.criteria.Verdict
 import org.chifinanzi.importer.ownership.OwnershipResolver
@@ -123,6 +132,64 @@ class WikidataCoverage : CliktCommand(name = "wikidata-coverage") {
     }
 }
 
+/**
+ * Imports the OHCHR database of business enterprises involved in Israeli settlements, from its
+ * Wikipedia transcription (CC BY-SA 4.0), into data/claims/occupazione/ohchr-<year>.yaml.
+ */
+class OhchrImportCommand : CliktCommand(name = "ohchr-import") {
+    private val edition by option(help = "Edition (year)").int().default(DEFAULT_OHCHR_EDITION)
+    private val out by option(help = "Output directory").path().default(Path("data/claims/occupazione"))
+    private val cache by option(help = "Cache directory").path().default(defaultCacheDir())
+
+    override fun run() {
+        val ed =
+            OHCHR_EDITIONS[edition]
+                ?: return echo("Edizione $edition non configurata: ${OHCHR_EDITIONS.keys}", err = true)
+        val db = Snapshot(cache, ::echo).dbPath
+        if (!db.exists()) return echo("Snapshot mancante: lancia prima `wikidata-snapshot`.", err = true)
+        val result = SnapshotDb(db).use { OhchrImport(OwnershipResolver(it)).run(ed) }
+        out.createDirectories()
+        val file = out.resolve("ohchr-$edition.yaml")
+        file.writeText(
+            ohchrHeader(
+                ed,
+                result.wikipediaRevision,
+            ) + Yaml.default.encodeToString(claimListSerializer, result.claims) +
+                "\n",
+        )
+        val byMatch = result.claims.groupingBy { it.subjectMatch }.eachCount()
+        echo("${result.claims.size} aziende → $file")
+        echo(
+            "Collegamento a Wikidata: " +
+                SubjectMatch.entries.joinToString { "${it.name.lowercase()}=${byMatch[it] ?: 0}" },
+        )
+        val sure = setOf(SubjectMatch.QID_IN_SOURCE, SubjectMatch.ENWIKI_LINK, SubjectMatch.HEWIKI_LINK)
+        val toReview = result.claims.filter { it.subjectMatch !in sure }
+        echo("\nDa rivedere (${toReview.size}):")
+        toReview.forEach {
+            echo(
+                "  ${it.id} [${it.subjectMatch.name.lowercase()}] ${it.subjectName} → ${it.subject ?: "?"}",
+            )
+        }
+    }
+}
+
+private fun ohchrHeader(
+    ed: OhchrEdition,
+    revision: Long,
+) = """
+    |# Database ONU (OHCHR) delle imprese coinvolte nelle attività elencate negli insediamenti israeliani
+    |# nel Territorio palestinese occupato — edizione ${ed.year}, documento ${ed.document} (${ed.published}).
+    |#
+    |# GENERATO da `importer ohchr-import --edition ${ed.year}`: non modificare a mano, rigenerare.
+    |# Fonte della trascrizione: Wikipedia, "List of companies operating in West Bank settlements",
+    |# revisione $revision (https://en.wikipedia.org/w/index.php?oldid=$revision), CC BY-SA 4.0.
+    |# Questi dati sono distribuiti sotto CC BY-SA 4.0 (vedi data/LICENSE), con la stessa attribuzione.
+    |#
+    |# Per correggere un'azienda o il suo collegamento a Wikidata: correggere Wikipedia o Wikidata e rigenerare.
+    |
+    """.trimMargin()
+
 /** Explains, for one brand, who controls it and which criteria fire, with the facts behind them. */
 class VerdictCommand : CliktCommand(name = "verdict") {
     private val brand by argument(help = "Brand name, e.g. \"Nutella\" (or use --barcode)").optional()
@@ -185,6 +252,15 @@ class VerdictCommand : CliktCommand(name = "verdict") {
                 }
         }
 
+    private fun printFinding(
+        f: Finding,
+        criterion: Criterion,
+    ) {
+        echo("  perché: ${f.entityLabel} (${f.entity}) — ${f.reason}: ${f.matchedLabel}")
+        f.activities.forEach { code -> criterion.glossary[code]?.let { echo("          ($code) $it") } }
+        echo("  fonte:  ${f.source}")
+    }
+
     private fun printCriteria(
         evaluator: Evaluator,
         r: Resolution,
@@ -198,19 +274,22 @@ class VerdictCommand : CliktCommand(name = "verdict") {
                     null -> "⚪ nessun dato"
                 }
             echo("\n${criterion.name}: $light")
-            v.findings.forEach { f ->
-                echo("  perché: ${f.entityLabel} (${f.entity}) — ${f.reason}: ${f.matchedLabel}")
-                echo("  fonte:  ${f.source}")
-            }
+            v.findings.forEach { printFinding(it, criterion) }
+            if (v.findings.isNotEmpty()) criterion.note?.let { echo("  nota:   $it") }
         }
     }
 }
 
 private fun numericQid(qid: String): Long = qid.removePrefix("Q").toLong()
 
-private fun evaluatorFor(snapshot: SnapshotDb): Evaluator {
+private fun evaluatorFor(
+    snapshot: SnapshotDb,
+    claimsDir: java.nio.file.Path = Path("data/claims"),
+): Evaluator {
     val superclasses = snapshot.industrySuperclasses()
-    return Evaluator(snapshot::industriesOf, { superclasses[it].orEmpty() }, snapshot::label)
+    val claims = ClaimLoader.bySubject(ClaimLoader.load(claimsDir))
+    return Evaluator(snapshot::industriesOf, { superclasses[it].orEmpty() }, snapshot::label, { claims[it].orEmpty() })
 }
 
-fun main(args: Array<String>) = Root().subcommands(WikidataSnapshot(), WikidataCoverage(), VerdictCommand()).main(args)
+fun main(args: Array<String>) =
+    Root().subcommands(WikidataSnapshot(), WikidataCoverage(), VerdictCommand(), OhchrImportCommand()).main(args)
