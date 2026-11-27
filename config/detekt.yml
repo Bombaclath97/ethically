@@ -5,3 +5,7 @@ style:
     ignoreNumbers: ['-1', '0', '1', '2', '3', '4', '5', '100']
   MaxLineLength:
     maxLineLength: 120 # same as .editorconfig / ktlint
+complexity:
+  TooManyFunctions:
+    # Data-access classes (e.g. SnapshotDb) are many small, focused queries: that is fine.
+    thresholdInClasses: 20

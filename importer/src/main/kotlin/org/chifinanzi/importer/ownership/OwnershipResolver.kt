@@ -104,7 +104,7 @@ class OwnershipResolver(
 
     /** Owners of [id], each marked as controlling or not by [classifyControl]. */
     private fun directOwners(id: Long): List<OwnershipEdge> =
-        classifyControl(db.edgesOf(id), territory).map { (e, controlling, inTerritory) ->
+        classifyControl(db.edgesOf(id), territory, db.isCompany(id)).map { (e, controlling, inTerritory) ->
             OwnershipEdge(
                 from = "Q${e.owned}",
                 to = "Q${e.owner}",

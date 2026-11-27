@@ -74,6 +74,11 @@ class SnapshotDb(
             it.getString(1)
         }.firstOrNull()
 
+    /** True if [id] is an instance of a business/company/enterprise/retail chain class (see ORG_ROOTS). */
+    fun isCompany(id: Long): Boolean =
+        query("SELECT 1 FROM class c JOIN org_class o ON o.class = c.class WHERE c.entity = ? LIMIT 1", id) { true }
+            .isNotEmpty()
+
     /** P452 industries of [id]. */
     fun industriesOf(id: Long): Set<Long> =
         query("SELECT industry FROM industry WHERE entity = ?", id) { it.getLong(1) }.toSet()

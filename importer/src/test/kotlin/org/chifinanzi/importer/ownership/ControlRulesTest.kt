@@ -80,4 +80,18 @@ class ControlRulesTest {
         val abroad = RawEdge(1, 11, "P127", places = setOf(30L))
         assertEquals(mapOf(10L to true, 11L to false), controlOf(local, abroad))
     }
+
+    @Test
+    fun `brand-of means ownership for a pure brand`() {
+        // Ferrero lists Nutella among its brands: Nutella (a brand item) is controlled by Ferrero.
+        val result = classifyControl(listOf(RawEdge(1, 10, "P1716")), ownedIsCompany = false)
+        assertEquals(listOf(true), result.map { it.controlling })
+    }
+
+    @Test
+    fun `brand-of does not make a retailer the owner of a company`() {
+        // A fuel distributor listing Shell as its brand does not control Royal Dutch Shell (a company).
+        val result = classifyControl(listOf(RawEdge(1, 10, "P1716")), ownedIsCompany = true)
+        assertEquals(listOf(false), result.map { it.controlling })
+    }
 }

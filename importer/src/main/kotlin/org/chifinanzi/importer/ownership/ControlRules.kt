@@ -53,11 +53,14 @@ data class ClassifiedEdge(
  *   (listed companies often have several institutional shareholders without shares);
  * - P176 "manufacturer" is control only when there is no ownership edge at all
  *   (otherwise it is usually a licensed bottler or co-packer, e.g. Pepsi bottled by Mattoni);
- * - P749 parent, P355 subsidiary-of, P1716 brand-of are control.
+ * - P1716 brand-of is control only when the owned item is a brand, not a company ([ownedIsCompany]):
+ *   retailers and licensees also list the brands they carry;
+ * - P749 parent and P355 subsidiary-of are control.
  */
 fun classifyControl(
     edges: List<RawEdge>,
     territory: Territory = Territory.ITALY,
+    ownedIsCompany: Boolean = false,
 ): List<ClassifiedEdge> {
     val local = edges.filter(territory::covers)
     val soleOwnedBy = local.count { it.property == "P127" } == 1
@@ -70,6 +73,9 @@ fun classifyControl(
                     edge.share != null -> edge.share >= CONTROL_SHARE
                     edge.property == "P127" -> soleOwnedBy
                     edge.property == "P176" -> !hasOwnership
+                    // "X has brand Y" also comes from retailers and licensees (a fuel distributor listing
+                    // Shell, a single IKEA store listing IKEA): it means ownership only for pure brands.
+                    edge.property == "P1716" -> !ownedIsCompany
                     else -> true
                 }
         ClassifiedEdge(edge, controlling, inTerritory)
