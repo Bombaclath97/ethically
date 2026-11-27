@@ -6,6 +6,9 @@ import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.ResultSet
 
+/** Italian first, then English, then the language-neutral "mul" label. */
+private const val LANG_PREFERENCE = "CASE lang WHEN 'it' THEN 0 WHEN 'en' THEN 1 ELSE 2 END"
+
 /** Read access to the SQLite snapshot built by [Snapshot]. */
 class SnapshotDb(
     path: Path,
@@ -26,16 +29,16 @@ class SnapshotDb(
             RawEdge(owned, rs.getLong(1), rs.getString(2), share, places)
         }
 
-    /** Main label (Italian first, then English), or null when the entity is not in the snapshot. */
+    /** Main label (Italian, then English, then "mul"), or null when the entity is not in the snapshot. */
     fun labelOrNull(id: Long): String? =
-        query("SELECT text FROM label WHERE entity = ? AND alias = 0 ORDER BY lang = 'it' DESC LIMIT 1", id) {
+        query("SELECT text FROM label WHERE entity = ? AND alias = 0 ORDER BY $LANG_PREFERENCE LIMIT 1", id) {
             it.getString(1)
         }.firstOrNull()
 
     fun label(id: Long): String = labelOrNull(id) ?: "Q$id"
 
     fun description(id: Long): String? =
-        query("SELECT text FROM description WHERE entity = ? ORDER BY lang = 'it' DESC LIMIT 1", id) {
+        query("SELECT text FROM description WHERE entity = ? ORDER BY $LANG_PREFERENCE LIMIT 1", id) {
             it.getString(1)
         }.firstOrNull()
 

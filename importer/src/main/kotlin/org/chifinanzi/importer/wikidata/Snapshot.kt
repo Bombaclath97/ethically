@@ -25,10 +25,20 @@ private const val HTTP_OK = 200
 private const val BYTES_PER_MB = 1_000_000
 private const val MS_PER_S = 1000
 private const val MAX_ATTEMPTS = 5
+
+/** Appended by QLever to a 200 response whose export failed midway. */
+private const val QLEVER_ERROR_MARKER = "An error has occurred while exporting the query result"
+private const val TAIL_BYTES = 4096
 private const val BASE_BACKOFF_S = 30L
 private const val HTTP_TOO_MANY_REQUESTS = 429
+private const val HTTP_SERVER_ERROR = 500
+private const val HTTP_BAD_GATEWAY = 502
 private const val HTTP_UNAVAILABLE = 503
-private val RETRYABLE = setOf(HTTP_TOO_MANY_REQUESTS, HTTP_UNAVAILABLE)
+private const val HTTP_GATEWAY_TIMEOUT = 504
+
+/** Rate limiting and transient server errors (QLever occasionally answers 500 under load). */
+private val RETRYABLE =
+    setOf(HTTP_TOO_MANY_REQUESTS, HTTP_SERVER_ERROR, HTTP_BAD_GATEWAY, HTTP_UNAVAILABLE, HTTP_GATEWAY_TIMEOUT)
 
 private const val PREFIXES = """
 PREFIX wd: <http://www.wikidata.org/entity/>
@@ -73,7 +83,12 @@ private const val NOTABLE_ENTITIES = """
 } }
 """
 
-private const val LANG_FILTER = "FILTER(LANG(?l) = \"it\" || LANG(?l) = \"en\")"
+/**
+ * Italian, English and "mul" (Wikidata's default label valid in every language, increasingly used
+ * instead of per-language copies). One query per language: the public QLever instance cuts exports
+ * at 30 s, and a single query over all three languages gets close to it.
+ */
+private val LANGS = listOf("it", "en", "mul")
 
 /**
  * The two entity sets are queried separately: QLever refuses (429) a single query over their union.
@@ -123,12 +138,14 @@ private val QUERIES: Map<String, String> =
             """.trimIndent()
     } +
         ENTITY_SETS.flatMap { (set, entities) ->
-            listOf(
-                "labels-$set" to "SELECT ?e ?l WHERE { $entities ?e rdfs:label ?l . $LANG_FILTER }",
-                "aliases-$set" to "SELECT ?e ?l WHERE { $entities ?e skos:altLabel ?l . $LANG_FILTER }",
-                "descriptions-$set" to "SELECT ?e ?l WHERE { $entities ?e schema:description ?l . $LANG_FILTER }",
-                "classes-$set" to "SELECT ?e ?c WHERE { $entities ?e wdt:P31 ?c }",
-            )
+            LANGS.flatMap { lang ->
+                val filter = "FILTER(LANG(?l) = \"$lang\")"
+                listOf(
+                    "labels-$set-$lang" to "SELECT ?e ?l WHERE { $entities ?e rdfs:label ?l . $filter }",
+                    "aliases-$set-$lang" to "SELECT ?e ?l WHERE { $entities ?e skos:altLabel ?l . $filter }",
+                    "descriptions-$set-$lang" to "SELECT ?e ?l WHERE { $entities ?e schema:description ?l . $filter }",
+                )
+            } + ("classes-$set" to "SELECT ?e ?c WHERE { $entities ?e wdt:P31 ?c }")
         } +
         mapOf(
             "org-classes" to "SELECT DISTINCT ?c WHERE { VALUES ?root { $ORG_ROOTS } ?c wdt:P279* ?root }",
@@ -175,7 +192,7 @@ class Snapshot(
     }
 
     /**
-     * QLever is a shared academic service: on 429 (rate limited) or 503 wait and retry,
+     * QLever is a shared academic service: on 429 (rate limited), 5xx or a truncated export wait and retry,
      * honouring Retry-After when present, otherwise backing off 30 s, 60 s, 120 s, ...
      */
     private fun sendWithRetry(
@@ -187,9 +204,11 @@ class Snapshot(
         repeat(MAX_ATTEMPTS) { attempt ->
             val response = http.send(request, HttpResponse.BodyHandlers.ofFile(file))
             val status = response.statusCode()
-            if (status == HTTP_OK) return
+            val truncated = status == HTTP_OK && isTruncated(file)
+            if (status == HTTP_OK && !truncated) return
             file.deleteIfExists()
-            check(status in RETRYABLE && attempt < MAX_ATTEMPTS - 1) { "QLever ha risposto $status per $name" }
+            val problem = if (truncated) "risultato troncato (timeout lato QLever)" else "HTTP $status"
+            check((truncated || status in RETRYABLE) && attempt < MAX_ATTEMPTS - 1) { "QLever: $problem per $name" }
             val wait =
                 response
                     .headers()
@@ -197,8 +216,23 @@ class Snapshot(
                     .map { it.toLongOrNull() }
                     .orElse(null)
                     ?: (BASE_BACKOFF_S shl attempt)
-            log("  $name: QLever $status, riprovo tra ${wait}s (tentativo ${attempt + 2}/$MAX_ATTEMPTS)")
+            log("  $name: QLever $problem, riprovo tra ${wait}s (tentativo ${attempt + 2}/$MAX_ATTEMPTS)")
             Thread.sleep(wait * MS_PER_S)
+        }
+    }
+
+    /**
+     * QLever streams results: when a query fails midway (e.g. timeout) it can only append an error
+     * marker to the already-sent body, still with HTTP 200. Such a file must never be loaded.
+     */
+    private fun isTruncated(file: Path): Boolean {
+        val size = file.fileSize()
+        if (size == 0L) return true
+        java.io.RandomAccessFile(file.toFile(), "r").use { raf ->
+            val tail = ByteArray(minOf(size, TAIL_BYTES.toLong()).toInt())
+            raf.seek(size - tail.size)
+            raf.readFully(tail)
+            return QLEVER_ERROR_MARKER in String(tail, Charsets.UTF_8)
         }
     }
 
@@ -213,9 +247,11 @@ class Snapshot(
             db.autoCommit = false
             loadEdges(db)
             for (set in ENTITY_SETS.keys) {
-                loadTexts(db, "labels-$set", "label", isAlias = false)
-                loadTexts(db, "aliases-$set", "label", isAlias = true)
-                loadTexts(db, "descriptions-$set", "description", isAlias = null)
+                for (lang in LANGS) {
+                    loadTexts(db, "labels-$set-$lang", "label", isAlias = false)
+                    loadTexts(db, "aliases-$set-$lang", "label", isAlias = true)
+                    loadTexts(db, "descriptions-$set-$lang", "description", isAlias = null)
+                }
                 loadPairs(db, "classes-$set", "INSERT OR IGNORE INTO class(entity, class) VALUES (?, ?)")
             }
             loadPairs(db, "org-classes", "INSERT OR IGNORE INTO org_class(class) VALUES (?)")
