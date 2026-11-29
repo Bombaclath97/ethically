@@ -2,13 +2,13 @@
 <resources>
     <string name="app_name">chifinanzi</string>
     <string name="tagline">Chi finanzi davvero?</string>
-    <string name="query_label">Codice a barre o marchio</string>
+    <string name="query_label">Marchio</string>
     <string name="check">Verifica</string>
     <string name="scan">Scansiona</string>
     <string name="scan_soon">La scansione con la fotocamera arriva presto.</string>
     <string name="try_examples">Prova un esempio:</string>
-    <string name="not_found">Ancora nessun dato per “%1$s”.</string>
-    <string name="sample_banner">Dati di esempio, presi da un risultato reale: l’app non legge ancora il database vero.</string>
+    <string name="not_found">Ancora niente su “%1$s”: non è su Wikidata, oppure non è controllato da un’altra azienda e non ha segnalazioni.</string>
+    <string name="sample_banner">Dati di esempio, presi da un risultato reale: questa build non ha il database (vedi importer app-db).</string>
     <string name="controlled_by">Catena di controllo</string>
     <string name="no_controller">Non controllato da un’altra azienda</string>
     <string name="light_red">Problema trovato</string>
@@ -17,4 +17,6 @@
     <string name="why">Perché</string>
     <string name="source">Fonte</string>
     <string name="back">Indietro</string>
+    <string name="barcode_soon">La ricerca per codice a barre arriva con lo scanner: per ora scrivi il marchio.</string>
+    <string name="data_credits">Dati: Wikidata (CC0) e la comunità di chifinanzi, CC BY-SA 4.0. Aggiornati al %1$s.</string>
 </resources>

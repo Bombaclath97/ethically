@@ -1,5 +1,7 @@
 package org.chifinanzi.shared
 
+import kotlinx.coroutines.test.runTest
+import org.chifinanzi.shared.data.EXAMPLES
 import org.chifinanzi.shared.data.SampleVerdicts
 import org.chifinanzi.shared.model.Light
 import org.chifinanzi.shared.model.LocalizedText
@@ -10,33 +12,37 @@ import kotlin.test.assertNull
 
 class SampleVerdictsTest {
     @Test
-    fun `finds a sample by barcode or by brand, case and spaces ignored`() {
-        assertEquals("Nutella", SampleVerdicts.find("3017620422003")?.brand?.name)
-        assertEquals("Booking.com", SampleVerdicts.find("  BOOKING.com ")?.brand?.name)
-        assertNull(SampleVerdicts.find("unknown brand"))
-    }
-
-    @Test
-    fun `every example on the home screen resolves`() {
-        SampleVerdicts.examples.forEach { assertNotNull(SampleVerdicts.find(it), it) }
-    }
-
-    @Test
-    fun `samples are marked as such and cover every criterion`() {
-        SampleVerdicts.examples.mapNotNull(SampleVerdicts::find).forEach { v ->
-            assertEquals(true, v.isSample)
-            assertEquals(setOf("weapons", "occupation", "fossil-fuels"), v.criteria.map { it.id }.toSet())
+    fun `finds a sample by barcode or by brand, case and spaces ignored`() =
+        runTest {
+            assertEquals("Nutella", SampleVerdicts.find("3017620422003")?.brand?.name)
+            assertEquals("Booking.com", SampleVerdicts.find("  BOOKING.com ")?.brand?.name)
+            assertNull(SampleVerdicts.find("unknown brand"))
         }
-    }
 
     @Test
-    fun `a red light always comes with at least one finding`() {
-        SampleVerdicts.examples
-            .mapNotNull(SampleVerdicts::find)
-            .flatMap { it.criteria }
-            .filter { it.light == Light.RED }
-            .forEach { assertEquals(true, it.findings.isNotEmpty(), it.id) }
-    }
+    fun `every example on the home screen resolves`() =
+        runTest {
+            EXAMPLES.forEach { assertNotNull(SampleVerdicts.find(it), it) }
+        }
+
+    @Test
+    fun `samples are marked as such and cover every criterion`() =
+        runTest {
+            EXAMPLES.mapNotNull { SampleVerdicts.find(it) }.forEach { v ->
+                assertEquals(true, v.isSample)
+                assertEquals(setOf("weapons", "occupation", "fossil-fuels"), v.criteria.map { it.id }.toSet())
+            }
+        }
+
+    @Test
+    fun `a red light always comes with at least one finding`() =
+        runTest {
+            EXAMPLES
+                .mapNotNull { SampleVerdicts.find(it) }
+                .flatMap { it.criteria }
+                .filter { it.light == Light.RED }
+                .forEach { assertEquals(true, it.findings.isNotEmpty(), it.id) }
+        }
 
     @Test
     fun `localized text falls back to English`() {

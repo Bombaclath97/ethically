@@ -1,5 +1,6 @@
 package org.chifinanzi.importer.wikidata
 
+import org.chifinanzi.core.normalizeName
 import org.chifinanzi.importer.ownership.normalizeShare
 import java.net.URI
 import java.net.URLEncoder
@@ -10,7 +11,6 @@ import java.nio.file.Path
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.PreparedStatement
-import java.text.Normalizer
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteIfExists
@@ -425,8 +425,6 @@ private val QID_IN_TEXT = Regex("""entity/Q(\d+)""")
 private val QID_IRI = Regex("""^<http://www\.wikidata\.org/entity/Q(\d+)>$""")
 private val LITERAL = Regex("""^"(.*)"@([a-zA-Z-]+)$""")
 private val NUMBER = Regex("""^"?([-+0-9.eE]+)"?(\^\^.*)?$""")
-private val DIACRITICS = Regex("""\p{M}+""")
-private val NON_ALNUM = Regex("""[^a-z0-9]+""")
 
 fun qid(iri: String): Long? =
     QID_IRI
@@ -454,11 +452,5 @@ private fun literal(cell: String): Pair<String, String>? {
     return text to m.groupValues[2]
 }
 
-/** Lowercase, no accents, punctuation collapsed: "L'Oréal Paris" -> "l oreal paris". */
-fun normalize(text: String): String =
-    Normalizer
-        .normalize(text, Normalizer.Form.NFD)
-        .replace(DIACRITICS, "")
-        .lowercase()
-        .replace(NON_ALNUM, " ")
-        .trim()
+/** Lowercase, no accents, punctuation collapsed: "L'Oréal Paris" -> "l oreal paris". Same as the app's. */
+fun normalize(text: String): String = normalizeName(text)

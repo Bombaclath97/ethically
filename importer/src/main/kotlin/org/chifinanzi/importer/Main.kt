@@ -14,6 +14,8 @@ import com.github.ajalt.clikt.parameters.types.path
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import org.chifinanzi.core.AppDatabase
+import org.chifinanzi.importer.appdb.AppDbExport
 import org.chifinanzi.importer.claims.ClaimLoader
 import org.chifinanzi.importer.claims.DEFAULT_OHCHR_EDITION
 import org.chifinanzi.importer.claims.OHCHR_EDITIONS
@@ -40,6 +42,7 @@ import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
+import kotlin.io.path.fileSize
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
@@ -268,6 +271,26 @@ class VerdictCommand : CliktCommand(name = "verdict") {
     }
 }
 
+/** Builds the database the app ships with (see org.chifinanzi.core.AppDatabase). */
+class AppDbCommand : CliktCommand(name = "app-db") {
+    private val out by option(help = "Output file (gitignored; the app bundles it)")
+        .path()
+        .default(Path("shared/src/commonMain/composeResources/files/${AppDatabase.FILE_NAME}"))
+    private val cache by option(help = "Cache directory").path().default(defaultCacheDir())
+    private val criteriaDir by option("--criteria", help = "Criteria directory").path().default(DEFAULT_CRITERIA)
+
+    override fun run() {
+        val db = Snapshot(cache, ::echo).dbPath
+        if (!db.exists()) return echo(MISSING_SNAPSHOT, err = true)
+        val criteria = CriterionLoader.load(criteriaDir)
+        val claims = ClaimLoader.bySubject(ClaimLoader.load(DEFAULT_CLAIMS))
+        val stats = SnapshotDb(db).use { AppDbExport(it, criteria, claims, log = ::echo).run(out) }
+        echo("$stats\n→ $out (${out.fileSize() / BYTES_PER_MB} MB)")
+    }
+}
+
+private const val BYTES_PER_MB = 1_048_576
+
 private fun numericQid(qid: String): Long = qid.removePrefix("Q").toLong()
 
 private fun evaluatorFor(
@@ -280,4 +303,6 @@ private fun evaluatorFor(
 }
 
 fun main(args: Array<String>) =
-    Root().subcommands(WikidataSnapshot(), WikidataCoverage(), VerdictCommand(), OhchrImportCommand()).main(args)
+    Root()
+        .subcommands(WikidataSnapshot(), WikidataCoverage(), VerdictCommand(), OhchrImportCommand(), AppDbCommand())
+        .main(args)

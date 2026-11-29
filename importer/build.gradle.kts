@@ -11,6 +11,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.serialization.json)
     implementation(libs.kaml)
     implementation(libs.sqlite.jdbc)

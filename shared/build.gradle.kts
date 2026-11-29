@@ -32,6 +32,8 @@ kotlin {
         target.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            // The system SQLite, used by NativeSQLiteDriver.
+            linkerOpts("-lsqlite3")
         }
     }
 
@@ -45,9 +47,19 @@ kotlin {
             api(libs.compose.ui)
             api(libs.compose.material3)
             implementation(libs.compose.resources)
+            implementation(project(":core"))
+            implementation(libs.androidx.sqlite)
+            implementation(libs.kotlinx.io)
+            implementation(libs.coroutines.core)
         }
+        // The platform's own SQLite: no native library to ship.
+        androidMain.dependencies { implementation(libs.androidx.sqlite.framework) }
+        iosMain.dependencies { implementation(libs.androidx.sqlite.framework) }
+        // The JVM has none: tests use SQLite bundled as a native library.
+        jvmMain.dependencies { implementation(libs.androidx.sqlite.bundled) }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
         }
     }
 }
@@ -59,5 +71,11 @@ compose.resources {
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.files("config/detekt.yml"))
-    source.setFrom("src/commonMain/kotlin", "src/commonTest/kotlin")
+    source.setFrom(
+        "src/commonMain/kotlin",
+        "src/commonTest/kotlin",
+        "src/androidMain/kotlin",
+        "src/iosMain/kotlin",
+        "src/jvmMain/kotlin",
+    )
 }

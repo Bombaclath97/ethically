@@ -2,13 +2,13 @@
 <resources>
     <string name="app_name">chifinanzi</string>
     <string name="tagline">Who are you really funding?</string>
-    <string name="query_label">Barcode or brand</string>
+    <string name="query_label">Brand</string>
     <string name="check">Check</string>
     <string name="scan">Scan</string>
     <string name="scan_soon">Camera scanning is coming soon.</string>
     <string name="try_examples">Try an example:</string>
-    <string name="not_found">No data for “%1$s” yet.</string>
-    <string name="sample_banner">Example data, frozen from a real result: the app does not read the live database yet.</string>
+    <string name="not_found">Nothing on “%1$s” yet: not on Wikidata, or not controlled by another company and with no findings.</string>
+    <string name="sample_banner">Example data, frozen from a real result: this build has no database (see importer app-db).</string>
     <string name="controlled_by">Control chain</string>
     <string name="no_controller">Not controlled by another company</string>
     <string name="light_red">Concern found</string>
@@ -17,4 +17,6 @@
     <string name="why">Why</string>
     <string name="source">Source</string>
     <string name="back">Back</string>
+    <string name="barcode_soon">Barcode lookup comes with the scanner: type the brand for now.</string>
+    <string name="data_credits">Data: Wikidata (CC0) and the chifinanzi community, CC BY-SA 4.0. Updated %1$s.</string>
 </resources>

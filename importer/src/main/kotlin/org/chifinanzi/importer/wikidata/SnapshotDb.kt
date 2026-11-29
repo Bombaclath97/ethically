@@ -89,6 +89,37 @@ class SnapshotDb(
             .groupBy({ it.first }, { it.second })
             .mapValues { it.value.toSet() }
 
+    /** Every entity that is a kind of thing (see [isNotAnOwner]), for bulk work. */
+    fun notOwners(): Set<Long> =
+        query("SELECT DISTINCT entity FROM class WHERE class IN ($NOT_OWNER_SQL)") { it.getLong(1) }.toSet()
+
+    /** Every entity [isCompany] is true for, for bulk work. */
+    fun companies(): Set<Long> =
+        query("SELECT DISTINCT c.entity FROM class c JOIN org_class o ON o.class = c.class") { it.getLong(1) }.toSet()
+
+    /** Every entity that is a company or a brand (the resolver's "organization-like"), for bulk work. */
+    fun companiesAndBrands(): Set<Long> =
+        companies() +
+            query("SELECT DISTINCT c.entity FROM class c JOIN brand_class b ON b.class = c.class") { it.getLong(1) }
+
+    /** Main label of [id] in [lang], then English, then "mul"; null when it has none. */
+    fun labelIn(
+        id: Long,
+        lang: String,
+    ): String? =
+        query(
+            "SELECT text FROM label WHERE entity = ? AND alias = 0 " +
+                "ORDER BY CASE lang WHEN ? THEN 0 WHEN 'en' THEN 1 ELSE 2 END LIMIT 1",
+            id,
+            lang,
+        ) { it.getString(1) }.firstOrNull()
+
+    /** Streams the rows of [sql] without collecting them: for full-table scans. */
+    fun scan(
+        sql: String,
+        row: (ResultSet) -> Unit,
+    ) = db.createStatement().use { st -> st.executeQuery(sql).use { rs -> while (rs.next()) row(rs) } }
+
     fun <T> query(
         sql: String,
         vararg args: Any,

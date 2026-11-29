@@ -20,7 +20,8 @@ Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food
 - `shared/`: the app's shared code (Kotlin Multiplatform + Compose Multiplatform): model, UI, strings
   (`composeResources/values/` English, `values-it/` Italian, ...)
 - `androidApp/`: the Android app (a thin shell around `shared`)
-- `importer/`: Kotlin CLI that builds the data from open sources and explains verdicts
+- `core/`: pure Kotlin shared by importer and app: name matching and the app database schema
+- `importer/`: Kotlin CLI that builds the data from open sources, explains verdicts and builds the app database
 - `data/`: community data
   - `criteria/`: ethical criteria (`weapons`, `occupation`, ...), English with translations
   - `claims/`: sourced facts not on Wikidata (e.g. the UN database of companies in settlements)
@@ -36,13 +37,16 @@ need macOS with Xcode.
 App:
 
 ```sh
+./gradlew :importer:run --args="app-db"              # build the app database (needs the snapshot, see below; ~20 s, ~20 MB)
 ./gradlew :androidApp:installDebug                    # build and install on a running emulator/device
-./gradlew :shared:jvmTest                             # shared tests (no device needed)
+./gradlew :shared:jvmTest :core:jvmTest               # app and core tests (no device needed)
 ```
 
-The app currently shows **example data** (frozen real results for Nutella, Booking.com, Shell), clearly marked
-as such; reading the database built by the importer is the next step. UI texts live in `composeResources`:
-to add a language, add a `values-<lang>/strings.xml` and list it in `androidApp/src/main/res/xml/locales_config.xml`.
+The app works **offline**: it ships a SQLite database (`chifinanzi.db`, gitignored) built by `importer app-db`
+with the same control rules and criteria as `verdict`, applied once in bulk. Built without it (a fresh clone),
+the app falls back to a few **example results**, clearly marked as such. For now the app searches by brand name;
+barcodes come with the scanner. UI texts live in `composeResources`: to add a language, add a
+`values-<lang>/strings.xml` and list it in `androidApp/src/main/res/xml/locales_config.xml`.
 
 Importer and data:
 
@@ -52,6 +56,7 @@ Importer and data:
 ./gradlew :importer:run --args="verdict Nutella"     # who controls a brand and which criteria fire, with the why
 ./gradlew :importer:run --args="verdict --barcode 3017620422003 --lang it"  # same from a barcode, texts in Italian
 ./gradlew :importer:run --args="ohchr-import"        # regenerate data/claims/occupation/ from the UN database (via Wikipedia)
+./gradlew :importer:run --args="app-db"              # the database the app ships with
 ./gradlew :importer:test                              # importer tests
 ./gradlew ktlintCheck detekt                          # lint
 ./gradlew ktlintFormat                                # auto-format

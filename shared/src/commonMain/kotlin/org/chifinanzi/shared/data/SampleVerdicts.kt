@@ -7,10 +7,13 @@ import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
 import org.chifinanzi.shared.model.LocalizedText
 
-/** Where verdicts come from. Today: built-in samples; next: the database built by the importer. */
+/** Where verdicts come from: the database built by the importer, or built-in samples when it is missing. */
 interface VerdictRepository {
-    /** [query] is a barcode or a brand name; null when unknown. */
-    fun find(query: String): BrandVerdict?
+    /** [query] is a brand name (or, for the samples, a barcode); null when unknown. */
+    suspend fun find(query: String): BrandVerdict?
+
+    /** When the data was built (ISO instant), for the credits; null for the samples. */
+    val builtAt: String? get() = null
 }
 
 private val weapons = LocalizedText.of("Weapons", it = "Armi")
@@ -44,8 +47,8 @@ private fun noData(
 ) = CriterionResult(id, name, Light.NO_DATA)
 
 /**
- * Real results of `importer verdict` (November 2026), frozen as examples so the UI can be built
- * before the app reads the database. Marked [BrandVerdict.isSample] and shown as such.
+ * Real results of `importer verdict` (November 2026), frozen as examples: used when the app was built
+ * without the database (a fresh clone, before `importer app-db`). Marked [BrandVerdict.isSample] and shown as such.
  */
 object SampleVerdicts : VerdictRepository {
     private val nutella = Company("Nutella", "Q212193")
@@ -120,8 +123,5 @@ object SampleVerdicts : VerdictRepository {
                 ),
         ).flatMap { (keys, verdict) -> keys.map { it to verdict } }.toMap()
 
-    /** Example queries shown on the home screen. */
-    val examples: List<String> = listOf("3017620422003", "Booking.com", "Shell")
-
-    override fun find(query: String): BrandVerdict? = samples[query.trim().lowercase()]
+    override suspend fun find(query: String): BrandVerdict? = samples[query.trim().lowercase()]
 }

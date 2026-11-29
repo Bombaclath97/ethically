@@ -44,7 +44,7 @@ private data class Candidate(
  * Fallback when Wikidata classes are odd: the description says it is a company or a brand.
  * Italian and English words, because descriptions are read in both.
  */
-private val BUSINESS_WORDS =
+internal val BUSINESS_WORDS =
     Regex(
         """\b(azienda|impresa|società|marchio|marca|multinazionale|gruppo|company|brand|corporation|""" +
             """manufacturer|retailer|label|conglomerate|holding)\b""",
