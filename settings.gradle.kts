@@ -2,6 +2,7 @@ rootProject.name = "chifinanzi"
 
 pluginManagement {
     repositories {
+        google()
         gradlePluginPortal()
         mavenCentral()
     }
@@ -9,8 +10,11 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        google()
         mavenCentral()
     }
 }
 
 include(":importer")
+include(":shared")
+include(":androidApp")

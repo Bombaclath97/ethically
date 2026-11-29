@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages the app is translated into: lets users pick the app language in system settings (Android 13+).
+     Keep in sync with shared/src/commonMain/composeResources/values-*. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="it" />
+</locale-config>

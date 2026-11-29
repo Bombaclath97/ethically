@@ -1,8 +1,14 @@
 # Only deviations from detekt's defaults (buildUponDefaultConfig = true).
+naming:
+  FunctionNaming:
+    # Composable functions are PascalCase by convention.
+    ignoreAnnotated: ['Composable']
 style:
   MagicNumber:
     # JDBC column/parameter indexes (1..5) and percent conversions.
     ignoreNumbers: ['-1', '0', '1', '2', '3', '4', '5', '100']
+    # A number in a property declaration is already a named constant (e.g. `val Red = Color(0xFFC62828)`).
+    ignorePropertyDeclaration: true
   MaxLineLength:
     maxLineLength: 120 # same as .editorconfig / ktlint
 complexity:

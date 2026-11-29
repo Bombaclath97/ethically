@@ -17,6 +17,9 @@ Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food
 
 ## Layout
 
+- `shared/`: the app's shared code (Kotlin Multiplatform + Compose Multiplatform): model, UI, strings
+  (`composeResources/values/` English, `values-it/` Italian, ...)
+- `androidApp/`: the Android app (a thin shell around `shared`)
 - `importer/`: Kotlin CLI that builds the data from open sources and explains verdicts
 - `data/`: community data
   - `criteria/`: ethical criteria (`weapons`, `occupation`, ...), English with translations
@@ -26,7 +29,22 @@ Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food
 
 ## Development
 
-Requirements: JDK 21.
+Requirements: JDK 21 (Gradle's daemon is pinned to it in `gradle/gradle-daemon-jvm.properties`). For the app:
+the Android SDK (`ANDROID_HOME`), easiest through Android Studio with the Kotlin Multiplatform plugin. iOS builds
+need macOS with Xcode.
+
+App:
+
+```sh
+./gradlew :androidApp:installDebug                    # build and install on a running emulator/device
+./gradlew :shared:jvmTest                             # shared tests (no device needed)
+```
+
+The app currently shows **example data** (frozen real results for Nutella, Booking.com, Shell), clearly marked
+as such; reading the database built by the importer is the next step. UI texts live in `composeResources`:
+to add a language, add a `values-<lang>/strings.xml` and list it in `androidApp/src/main/res/xml/locales_config.xml`.
+
+Importer and data:
 
 ```sh
 ./gradlew :importer:run --args="wikidata-snapshot"   # download the ownership graph from QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
@@ -34,7 +52,7 @@ Requirements: JDK 21.
 ./gradlew :importer:run --args="verdict Nutella"     # who controls a brand and which criteria fire, with the why
 ./gradlew :importer:run --args="verdict --barcode 3017620422003 --lang it"  # same from a barcode, texts in Italian
 ./gradlew :importer:run --args="ohchr-import"        # regenerate data/claims/occupation/ from the UN database (via Wikipedia)
-./gradlew :importer:test                              # tests
+./gradlew :importer:test                              # importer tests
 ./gradlew ktlintCheck detekt                          # lint
 ./gradlew ktlintFormat                                # auto-format
 ```

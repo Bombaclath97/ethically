@@ -1,0 +1,60 @@
+package org.chifinanzi.shared.model
+
+/**
+ * A text in several languages, falling back to English: criteria and their explanations come from
+ * data (the YAML files in `data/criteria/`, with `translations`), not from the app's string resources.
+ */
+data class LocalizedText(
+    val byLanguage: Map<String, String>,
+) {
+    fun get(language: String): String = byLanguage[language] ?: byLanguage.getValue(DEFAULT_LANGUAGE)
+
+    companion object {
+        const val DEFAULT_LANGUAGE = "en"
+
+        fun of(
+            en: String,
+            it: String? = null,
+        ) = LocalizedText(
+            buildMap {
+                put("en", en)
+                it?.let { put("it", it) }
+            },
+        )
+    }
+}
+
+enum class Light { RED, GREEN, NO_DATA }
+
+/** A company in the control chain, from the brand up to its ultimate owner. */
+data class Company(
+    val name: String,
+    /** Wikidata QID, e.g. "Q212193". */
+    val qid: String,
+)
+
+/** One fact that made a criterion fire, and where to check it. */
+data class Finding(
+    val company: Company,
+    val reason: LocalizedText,
+    val detail: LocalizedText,
+    val sourceUrl: String,
+)
+
+data class CriterionResult(
+    val id: String,
+    val name: LocalizedText,
+    val light: Light,
+    val findings: List<Finding> = emptyList(),
+    /** E.g. the source's own caveat, shown with the findings. */
+    val note: LocalizedText? = null,
+)
+
+data class BrandVerdict(
+    val brand: Company,
+    /** The brand first, then each company controlling the previous one. */
+    val chain: List<Company>,
+    val criteria: List<CriterionResult>,
+    /** True for built-in examples, until the app reads the real database. */
+    val isSample: Boolean,
+)

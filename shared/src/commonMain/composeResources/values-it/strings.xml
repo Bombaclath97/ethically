@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">chifinanzi</string>
+    <string name="tagline">Chi finanzi davvero?</string>
+    <string name="query_label">Codice a barre o marchio</string>
+    <string name="check">Verifica</string>
+    <string name="scan">Scansiona</string>
+    <string name="scan_soon">La scansione con la fotocamera arriva presto.</string>
+    <string name="try_examples">Prova un esempio:</string>
+    <string name="not_found">Ancora nessun dato per “%1$s”.</string>
+    <string name="sample_banner">Dati di esempio, presi da un risultato reale: l’app non legge ancora il database vero.</string>
+    <string name="controlled_by">Catena di controllo</string>
+    <string name="no_controller">Non controllato da un’altra azienda</string>
+    <string name="light_red">Problema trovato</string>
+    <string name="light_green">Positivo</string>
+    <string name="light_no_data">Nessun dato</string>
+    <string name="why">Perché</string>
+    <string name="source">Fonte</string>
+    <string name="back">Indietro</string>
+</resources>
