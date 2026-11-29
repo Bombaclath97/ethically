@@ -28,4 +28,8 @@
     <string name="scan_hint">Inquadra il codice a barre</string>
     <string name="camera_denied">Senza il permesso della fotocamera puoi comunque cercare il marchio o scrivere il codice.</string>
     <string name="close">Chiudi</string>
+    <string name="section_product">Questo prodotto</string>
+    <string name="section_group">Chi finanzi</string>
+    <string name="light_none_found">Niente trovato</string>
+    <string name="checked_label">Controllato: %1$s</string>
 </resources>

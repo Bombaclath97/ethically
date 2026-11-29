@@ -63,13 +63,19 @@ class BarcodeLookup(
             BrandPicker.pick(product, { it.chain.size }) { repository.find(it) }
                 ?: return BarcodeResult.UnknownBrands(product)
         val info = ProductInfo(product.name, picked.guess.name, picked.guess.inferred, product.source, product.url)
-        return BarcodeResult.Found(picked.resolution.copy(product = info))
+        val verdict = picked.resolution
+        return BarcodeResult.Found(
+            verdict.copy(product = info, criteria = repository.productCriteria(product) + verdict.criteria),
+        )
     }
 
     /** The first database that has it; null when none does. Throws [IOException] on network trouble. */
     private suspend fun fetch(barcode: String): Product? {
         for ((db, base) in OpenFacts.DATABASES) {
-            val response = http.get(OpenFacts.url(base, barcode)) { header(HttpHeaders.UserAgent, USER_AGENT) }
+            val response =
+                http.get(OpenFacts.url(base, barcode, repository.productFields)) {
+                    header(HttpHeaders.UserAgent, USER_AGENT)
+                }
             if (response.status.value !in OpenFacts.ANSWER_STATUSES) throw IOException("HTTP ${response.status}")
             OpenFacts.parse(db, barcode, response.bodyAsText())?.let { return it }
         }

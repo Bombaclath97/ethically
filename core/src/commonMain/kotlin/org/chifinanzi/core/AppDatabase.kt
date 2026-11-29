@@ -14,7 +14,7 @@ package org.chifinanzi.core
  */
 object AppDatabase {
     /** Bump on any incompatible change; the app refuses a database with another version. */
-    const val SCHEMA_VERSION = 1
+    const val SCHEMA_VERSION = 2
     const val FILE_NAME = "chifinanzi.db"
 
     const val META = "meta"
@@ -25,6 +25,8 @@ object AppDatabase {
     const val CRITERION_TEXT = "criterion_text"
     const val FINDING = "finding"
     const val FINDING_TEXT = "finding_text"
+    const val PRODUCT_RULE = "product_rule"
+    const val PRODUCT_RULE_TEXT = "product_rule_text"
 
     /** Keys of [META]. */
     object Meta {
@@ -35,7 +37,11 @@ object AppDatabase {
         const val SOURCES = "sources"
     }
 
-    /** Values of `finding.outcome`. */
+    /** Values of `criterion.scope`. */
+    const val SCOPE_GROUP = "group"
+    const val SCOPE_PRODUCT = "product"
+
+    /** Values of `finding.outcome` and `product_rule.outcome`. */
     const val NEGATIVE = "negative"
     const val POSITIVE = "positive"
 
@@ -49,16 +55,23 @@ object AppDatabase {
                 "PRIMARY KEY (norm, entity)) WITHOUT ROWID",
             "CREATE TABLE $CONTROLLER (entity INTEGER NOT NULL, controller INTEGER NOT NULL, " +
                 "PRIMARY KEY (entity, controller)) WITHOUT ROWID",
-            // position: display order.
-            "CREATE TABLE $CRITERION (id TEXT PRIMARY KEY, position INTEGER NOT NULL)",
+            // position: display order; scope: SCOPE_GROUP (findings below) or SCOPE_PRODUCT (product rules).
+            "CREATE TABLE $CRITERION (id TEXT PRIMARY KEY, position INTEGER NOT NULL, scope TEXT NOT NULL)",
+            // checked: the sources looked at, shown when nothing is found.
             "CREATE TABLE $CRITERION_TEXT (criterion TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, " +
-                "note TEXT, PRIMARY KEY (criterion, lang)) WITHOUT ROWID",
+                "note TEXT, checked TEXT, PRIMARY KEY (criterion, lang)) WITHOUT ROWID",
             "CREATE TABLE $FINDING (id INTEGER PRIMARY KEY, entity INTEGER NOT NULL, criterion TEXT NOT NULL, " +
                 "outcome TEXT NOT NULL, source TEXT NOT NULL)",
             "CREATE INDEX finding_entity ON $FINDING(entity)",
             // reason: the rule that fired ("arms or defence industry"); detail: the fact ("firearms industry").
             "CREATE TABLE $FINDING_TEXT (finding INTEGER NOT NULL, lang TEXT NOT NULL, reason TEXT NOT NULL, " +
                 "detail TEXT NOT NULL, PRIMARY KEY (finding, lang)) WITHOUT ROWID",
+            // Judged by the app on the scanned product: field (Open Food Facts) has one of the values
+            // (space-separated).
+            "CREATE TABLE $PRODUCT_RULE (id INTEGER PRIMARY KEY, criterion TEXT NOT NULL, field TEXT NOT NULL, " +
+                "vals TEXT NOT NULL, outcome TEXT NOT NULL)",
+            "CREATE TABLE $PRODUCT_RULE_TEXT (rule INTEGER NOT NULL, lang TEXT NOT NULL, reason TEXT NOT NULL, " +
+                "PRIMARY KEY (rule, lang)) WITHOUT ROWID",
         )
 }
 

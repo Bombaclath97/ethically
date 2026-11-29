@@ -23,8 +23,11 @@ Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food
 - `core/`: pure Kotlin shared by importer and app: name matching and the app database schema
 - `importer/`: Kotlin CLI that builds the data from open sources, explains verdicts and builds the app database
 - `data/`: community data
-  - `criteria/`: ethical criteria (`weapons`, `occupation`, ...), English with translations
-  - `claims/`: sourced facts not on Wikidata (e.g. the UN database of companies in settlements)
+  - `criteria/`: ethical criteria, English with translations. On the group controlling the brand: `weapons`,
+    `fossil-fuels`, `tobacco`, `occupation`, `human-rights`, `boycott-calls`; on the scanned product
+    (`criteria/product/`, from Open Food Facts): environmental impact (Green-Score), palm oil, certifications
+  - `claims/`: sourced facts not on Wikidata: the UN database of companies in settlements, and samples of the
+    NBIM exclusions and of the BDS boycott targets
   - `seed/`: test brands
 - `docs/`: guides, e.g. [contributing to Wikidata](docs/contributing-to-wikidata.md)
 

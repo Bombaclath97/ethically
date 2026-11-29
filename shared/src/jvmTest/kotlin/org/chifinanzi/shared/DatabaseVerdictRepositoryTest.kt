@@ -4,9 +4,11 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.test.runTest
 import org.chifinanzi.core.AppDatabase
+import org.chifinanzi.core.products.Product
 import org.chifinanzi.shared.data.DatabaseVerdictRepository
 import org.chifinanzi.shared.data.IncompatibleDatabaseException
 import org.chifinanzi.shared.model.Light
+import org.chifinanzi.shared.model.Scope
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -31,9 +33,17 @@ class DatabaseVerdictRepositoryTest {
             "INSERT INTO entity VALUES (1, 'Booking.com'), (2, 'Booking Holdings'), (3, 'Booking (film)')",
             "INSERT INTO name VALUES ('booking com', 1, 0), ('booking', 1, 0), ('booking', 3, 1)",
             "INSERT INTO controller VALUES (1, 2), (2, 1)", // a cycle in the data must not loop
-            "INSERT INTO criterion VALUES ('weapons', 0), ('occupation', 1)",
-            "INSERT INTO criterion_text VALUES ('weapons', 'en', 'Weapons', NULL), ('weapons', 'it', 'Armi', NULL), " +
-                "('occupation', 'en', 'Occupation', 'UN caveat'), ('occupation', 'it', 'Occupazione', 'Avvertenza ONU')",
+            "INSERT INTO criterion VALUES ('weapons', 0, 'group'), ('occupation', 1, 'group'), " +
+                "('palm-oil', 2, 'product')",
+            "INSERT INTO criterion_text VALUES ('weapons', 'en', 'Weapons', NULL, 'Wikidata'), " +
+                "('weapons', 'it', 'Armi', NULL, 'Wikidata'), " +
+                "('occupation', 'en', 'Occupation', 'UN caveat', 'UN database'), " +
+                "('occupation', 'it', 'Occupazione', 'Avvertenza ONU', 'database ONU'), " +
+                "('palm-oil', 'en', 'Palm oil', NULL, 'ingredients')",
+            "INSERT INTO product_rule VALUES " +
+                "(0, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil', 'negative'), " +
+                "(1, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil-free', 'positive')",
+            "INSERT INTO product_rule_text VALUES (0, 'en', 'contains palm oil'), (1, 'en', 'palm oil free')",
             "INSERT INTO finding VALUES (0, 2, 'occupation', 'negative', 'https://example.org/report')",
             "INSERT INTO finding_text VALUES (0, 'en', 'in the UN database', '(e) services'), " +
                 "(0, 'it', 'nel database ONU', '(e) servizi')",
@@ -60,8 +70,9 @@ class DatabaseVerdictRepositoryTest {
     fun `a finding on a controller colors the brand, with texts in every language`() =
         runTest {
             val v = build().use { it.find("booking.com") }!!
-            assertEquals(listOf("weapons", "occupation"), v.criteria.map { it.id })
+            assertEquals(listOf("weapons", "occupation"), v.criteria.map { it.id }) // product criteria: only scanning
             assertEquals(Light.NO_DATA, v.criteria[0].light)
+            assertEquals("Wikidata", v.criteria[0].checked?.get("en")) // looked, nothing found
             val occupation = v.criteria[1]
             assertEquals(Light.RED, occupation.light)
             val f = occupation.findings.single()
@@ -69,6 +80,46 @@ class DatabaseVerdictRepositoryTest {
             assertEquals("nel database ONU", f.reason.get("it"))
             assertEquals("(e) services", f.detail.get("de"))
             assertEquals("Avvertenza ONU", occupation.note?.get("it"))
+        }
+
+    @Test
+    fun `product rules judge the scanned product`() =
+        runTest {
+            build().use { repo ->
+                assertEquals(setOf("ingredients_analysis_tags"), repo.productFields)
+                val nutella =
+                    Product(
+                        "1",
+                        "Nutella",
+                        emptyList(),
+                        "openfoodfacts",
+                        mapOf(
+                            "ingredients_analysis_tags" to listOf("en:palm-oil"),
+                        ),
+                    )
+                val palm = repo.productCriteria(nutella).single()
+                assertEquals(Light.RED, palm.light)
+                assertEquals(Scope.PRODUCT, palm.scope)
+                assertEquals(
+                    "contains palm oil",
+                    palm.findings
+                        .single()
+                        .reason
+                        .get("it"),
+                )
+                // The reason says it all: no detail for a rule with a single value.
+                assertEquals(
+                    "",
+                    palm.findings
+                        .single()
+                        .detail
+                        .get("en"),
+                )
+                // No ingredient analysis on the product: "no data", not "nothing found".
+                val bare = repo.productCriteria(nutella.copy(facts = emptyMap())).single()
+                assertEquals(Light.NO_DATA, bare.light)
+                assertNull(bare.checked)
+            }
         }
 
     @Test

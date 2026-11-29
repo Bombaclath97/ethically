@@ -1,0 +1,163 @@
+# SAMPLE of the boycott targets of the BDS movement (Palestinian BDS National Committee, BNC), as listed on
+# "What to boycott", published 2024-12-06: https://bdsmovement.net/get-involved/what-to-boycott
+#
+# A small, hand-picked sample (11 targets): the ones people meet when shopping. Facts only ("the BDS
+# movement calls for a boycott of X"), with the page as evidence. Used while we ask the BNC about reusing
+# the full list. Codes in `activities`: "consumer" (BNC consumer boycott priority target), "organic"
+# (grassroots boycott the BNC supports).
+# This data is distributed under CC BY-SA 4.0 (see data/LICENSE).
+
+- id: "bds-2024-001"
+  subject: "Q3295867"
+  subject_name: "Coca Cola"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "organic"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-002"
+  subject: "Q38076"
+  subject_name: "McDonald's"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "organic"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-003"
+  subject: "Q177054"
+  subject_name: "Burger King"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "organic"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-004"
+  subject: "Q839466"
+  subject_name: "Domino's Pizza"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "organic"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-005"
+  subject: "Q191615"
+  subject_name: "Pizza Hut"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "organic"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-006"
+  subject: "Q3117359"
+  subject_name: "Carrefour"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "consumer"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-007"
+  subject: "Q466183"
+  subject_name: "Reebok"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "consumer"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-008"
+  subject: "Q683006"
+  subject_name: "SodaStream"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "consumer"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-009"
+  subject: "Q7414"
+  subject_name: "Disney+"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "consumer"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-010"
+  subject: "Q21404084"
+  subject_name: "Hewlett Packard (HP)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "consumer"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"
+- id: "bds-2024-011"
+  subject: "Q2283"
+  subject_name: "Microsoft"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "bds-boycott-targets"
+    edition: 2024
+    activities:
+    - "consumer"
+  evidence:
+  - url: "https://bdsmovement.net/get-involved/what-to-boycott"
+    note: "BDS movement, What to boycott"
+  observed: "2024-12-06"

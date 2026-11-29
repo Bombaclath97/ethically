@@ -11,12 +11,17 @@ import org.chifinanzi.core.Outcome
 import org.chifinanzi.core.controlChain
 import org.chifinanzi.core.lightOf
 import org.chifinanzi.core.normalizeName
+import org.chifinanzi.core.products.Product
+import org.chifinanzi.core.products.ProductRule
+import org.chifinanzi.core.products.displayValue
+import org.chifinanzi.core.products.matchProductRules
 import org.chifinanzi.shared.model.BrandVerdict
 import org.chifinanzi.shared.model.Company
 import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
 import org.chifinanzi.shared.model.LocalizedText
+import org.chifinanzi.shared.model.Scope
 
 /** Thrown when the database was built for another version of the app. */
 class IncompatibleDatabaseException(
@@ -25,8 +30,10 @@ class IncompatibleDatabaseException(
 
 private class CriterionInfo(
     val id: String,
+    val scope: Scope,
     val name: LocalizedText,
     val note: LocalizedText?,
+    val checked: LocalizedText?,
 )
 
 private class FindingRow(
@@ -63,6 +70,41 @@ class DatabaseVerdictRepository(
 
     private val criteria: List<CriterionInfo> = loadCriteria()
 
+    private val productRules: List<ProductRule> = loadProductRules()
+
+    /** rule id -> its reason. */
+    private val productReasons: Map<Long, LocalizedText> = loadProductReasons()
+
+    override val productFields: Set<String> = productRules.map { it.field }.toSet()
+
+    override suspend fun productCriteria(product: Product): List<CriterionResult> {
+        val subject = Company(product.name ?: product.barcode, "")
+        return criteria.filter { it.scope == Scope.PRODUCT }.map { c ->
+            val rules = productRules.filter { it.criterion == c.id }
+            val matches = matchProductRules(rules, product)
+            val looked = rules.any { product.facts[it.field].orEmpty().isNotEmpty() }
+            CriterionResult(
+                id = c.id,
+                name = c.name,
+                light = light(matches.map { it.rule.outcome }),
+                findings =
+                    matches.map { m ->
+                        Finding(
+                            company = subject,
+                            reason = productReasons.getValue(m.rule.id),
+                            // Which value matched, when a rule has several (a grade, one of many labels).
+                            detail = LocalizedText.of(if (m.rule.values.size > 1) displayValue(m.value) else ""),
+                            sourceUrl = product.url,
+                        )
+                    },
+                note = c.note,
+                scope = Scope.PRODUCT,
+                // No value for these fields on the product: nothing was looked at, so "no data".
+                checked = c.checked?.takeIf { looked },
+            )
+        }
+    }
+
     override suspend fun find(query: String): BrandVerdict? = withContext(dispatcher) { lookup(query) }
 
     private fun lookup(query: String): BrandVerdict? = brandNamed(query)?.let(::verdictFor)
@@ -85,17 +127,12 @@ class DatabaseVerdictRepository(
             brand = companies.first(),
             chain = companies,
             criteria =
-                criteria.map { c ->
+                criteria.filter { it.scope == Scope.GROUP }.map { c ->
                     val mine = findings.filter { it.criterion == c.id }
                     CriterionResult(
                         id = c.id,
                         name = c.name,
-                        light =
-                            when (lightOf(mine.map { it.outcome })) {
-                                Outcome.NEGATIVE -> Light.RED
-                                Outcome.POSITIVE -> Light.GREEN
-                                null -> Light.NO_DATA
-                            },
+                        light = light(mine.map { it.outcome }),
                         findings =
                             mine.map { f ->
                                 val t = texts[f.id].orEmpty()
@@ -107,6 +144,7 @@ class DatabaseVerdictRepository(
                                 )
                             },
                         note = c.note,
+                        checked = c.checked,
                     )
                 },
             isSample = false,
@@ -116,15 +154,44 @@ class DatabaseVerdictRepository(
     private fun loadCriteria(): List<CriterionInfo> {
         val names = mutableMapOf<String, MutableMap<String, String>>()
         val notes = mutableMapOf<String, MutableMap<String, String>>()
-        query("SELECT criterion, lang, name, note FROM ${AppDatabase.CRITERION_TEXT}") { row ->
+        val checked = mutableMapOf<String, MutableMap<String, String>>()
+        query("SELECT criterion, lang, name, note, checked FROM ${AppDatabase.CRITERION_TEXT}") { row ->
             val id = row.getText(0)
             val lang = row.getText(1)
             names.getOrPut(id) { mutableMapOf() }[lang] = row.getText(2)
             if (!row.isNull(3)) notes.getOrPut(id) { mutableMapOf() }[lang] = row.getText(3)
+            if (!row.isNull(4)) checked.getOrPut(id) { mutableMapOf() }[lang] = row.getText(4)
         }
-        return query("SELECT id FROM ${AppDatabase.CRITERION} ORDER BY position") { it.getText(0) }.map { id ->
-            CriterionInfo(id, LocalizedText(names[id].orEmpty()), notes[id]?.let(::LocalizedText))
+        return query("SELECT id, scope FROM ${AppDatabase.CRITERION} ORDER BY position") {
+            it.getText(0) to it.getText(1)
+        }.map { (id, scope) ->
+            CriterionInfo(
+                id = id,
+                scope = if (scope == AppDatabase.SCOPE_PRODUCT) Scope.PRODUCT else Scope.GROUP,
+                name = LocalizedText(names[id].orEmpty()),
+                note = notes[id]?.let(::LocalizedText),
+                checked = checked[id]?.let(::LocalizedText),
+            )
         }
+    }
+
+    private fun loadProductRules(): List<ProductRule> =
+        query("SELECT id, criterion, field, vals, outcome FROM ${AppDatabase.PRODUCT_RULE} ORDER BY id") {
+            ProductRule(
+                id = it.getLong(0),
+                criterion = it.getText(1),
+                field = it.getText(2),
+                values = it.getText(3).split(' ').toSet(),
+                outcome = if (it.getText(4) == AppDatabase.NEGATIVE) Outcome.NEGATIVE else Outcome.POSITIVE,
+            )
+        }
+
+    private fun loadProductReasons(): Map<Long, LocalizedText> {
+        val texts = mutableMapOf<Long, MutableMap<String, String>>()
+        query("SELECT rule, lang, reason FROM ${AppDatabase.PRODUCT_RULE_TEXT}") {
+            texts.getOrPut(it.getLong(0)) { mutableMapOf() }[it.getText(1)] = it.getText(2)
+        }
+        return texts.mapValues { LocalizedText(it.value) }
     }
 
     private fun labels(ids: List<Long>): Map<Long, String> =
@@ -176,6 +243,13 @@ class DatabaseVerdictRepository(
         }
 
     override fun close() = db.close()
+
+    private fun light(outcomes: List<Outcome>): Light =
+        when (lightOf(outcomes)) {
+            Outcome.NEGATIVE -> Light.RED
+            Outcome.POSITIVE -> Light.GREEN
+            null -> Light.NO_DATA
+        }
 
     private companion object {
         const val CONTROLLERS = "SELECT controller FROM ${AppDatabase.CONTROLLER} WHERE entity = ?"

@@ -32,6 +32,9 @@ note: >-
   According to the UN, the listing "does not purport to constitute a judicial or quasi-judicial process of any
   kind, nor does it provide any legal characterization" of the listed activities or of the enterprises'
   involvement therein (A/HRC/60/19).
+checked: >-
+  The UN (OHCHR) database of business enterprises involved in settlements (2025 edition), for the brand and
+  every company controlling it.
 translations:
   it:
     name: Occupazione
@@ -53,3 +56,6 @@ translations:
     note: >-
       Secondo l'ONU l'elenco "non costituisce un processo giudiziario o quasi-giudiziario di alcun tipo, né fornisce
       una qualificazione giuridica" delle attività o del coinvolgimento delle imprese (A/HRC/60/19).
+    checked: >-
+      Il database ONU (OHCHR) delle imprese coinvolte negli insediamenti (edizione 2025), per il marchio e ogni
+      azienda che lo controlla.

@@ -1,9 +1,13 @@
 package org.chifinanzi.core.products
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 data class Product(
     val barcode: String,
@@ -12,6 +16,8 @@ data class Product(
     val brands: List<String>,
     /** Which Open *Facts database had it, e.g. "openfoodfacts". */
     val source: String,
+    /** The other fields asked for (see [OpenFacts.url]), as lists of strings: "ecoscore_grade" -> ["d"]. */
+    val facts: Map<String, List<String>> = emptyMap(),
 ) {
     val url: String get() = "https://world.$source.org/product/$barcode"
 }
@@ -33,12 +39,17 @@ object OpenFacts {
 
     private const val FIELDS = "code,product_name,brands"
 
+    /** Values Open Food Facts uses for "not computed": the same as no value. */
+    private val NO_VALUE = setOf("", "unknown", "not-applicable")
+
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** The API URL for [barcode], asking for name, brands and [extraFields] (e.g. the fields product rules read). */
     fun url(
         base: String,
         barcode: String,
-    ) = "$base/api/v2/product/$barcode.json?fields=$FIELDS"
+        extraFields: Set<String> = emptySet(),
+    ) = "$base/api/v2/product/$barcode.json?fields=" + (listOf(FIELDS) + extraFields.sorted()).joinToString(",")
 
     /** The product in an API answer, or null when the answer says "not found" (or is not JSON at all). */
     fun parse(
@@ -55,22 +66,29 @@ object OpenFacts {
             } catch (_: IllegalArgumentException) {
                 null
             }
-        return response?.product?.takeIf { response.status == 1 }?.let {
-            Product(barcode, it.name?.takeIf(String::isNotBlank), splitBrands(it.brands), db)
-        }
+        val product = response?.takeIf { it.status == 1 }?.product ?: return null
+        val name = (product["product_name"] as? JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank)
+        val brands = splitBrands((product["brands"] as? JsonPrimitive)?.contentOrNull)
+        val facts =
+            (product - setOf("product_name", "brands"))
+                .mapValues { (_, v) -> strings(v).filterNot { it in NO_VALUE } }
+                .filterValues { it.isNotEmpty() }
+        return Product(barcode, name, brands, db, facts)
     }
+
+    /** A JSON value as strings: "d" -> [d], ["en:vegan", "en:organic"] -> both, anything else -> none. */
+    private fun strings(value: JsonElement): List<String> =
+        when (value) {
+            is JsonPrimitive -> listOfNotNull(value.contentOrNull)
+            is JsonArray -> value.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+            else -> emptyList()
+        }
 }
 
 @Serializable
 private data class ApiResponse(
     val status: Int = 0,
-    val product: ApiProduct? = null,
-)
-
-@Serializable
-private data class ApiProduct(
-    @SerialName("product_name") val name: String? = null,
-    val brands: String? = null,
+    val product: JsonObject? = null,
 )
 
 /** "Ferrero, Nutella" -> [Ferrero, Nutella]; blanks and case-insensitive duplicates dropped. */

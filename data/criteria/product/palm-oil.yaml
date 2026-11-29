@@ -1,0 +1,30 @@
+# Criterion (product): palm oil.
+# Judged by the app on the scanned product: Open Food Facts' analysis of its ingredients.
+id: palm-oil
+name: Palm oil
+scope: product
+description: >-
+  Whether this product contains palm oil, a major driver of tropical deforestation.
+rules:
+  - match: product
+    field: ingredients_analysis_tags
+    values: [en:palm-oil]
+    outcome: negative
+    reason: contains palm oil (Open Food Facts ingredient analysis)
+  - match: product
+    field: ingredients_analysis_tags
+    values: [en:palm-oil-free]
+    outcome: positive
+    reason: palm oil free (Open Food Facts ingredient analysis)
+checked: >-
+  The ingredients of this product on Open Food Facts.
+translations:
+  it:
+    name: Olio di palma
+    description: >-
+      Se questo prodotto contiene olio di palma, tra le prime cause della deforestazione tropicale.
+    reasons:
+      - contiene olio di palma (analisi degli ingredienti di Open Food Facts)
+      - senza olio di palma (analisi degli ingredienti di Open Food Facts)
+    checked: >-
+      Gli ingredienti di questo prodotto su Open Food Facts.

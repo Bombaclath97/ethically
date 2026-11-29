@@ -1,0 +1,36 @@
+# Criterion: human rights.
+# Fires when a company in a brand's control chain is excluded by the Norwegian sovereign wealth fund (NBIM)
+# for human rights violations, or for serious violations of individuals' rights in war or conflict
+# (sample, data/claims/exclusions/). NBIM's exclusions follow recommendations of its independent Council on Ethics.
+# Propagates downwards: buying a brand finances the group that controls it.
+id: human-rights
+name: Human rights
+description: >-
+  The group controlling this brand was excluded by a major investor for human rights violations.
+rules:
+  - match: claim
+    values:
+      - nbim-exclusions
+    activities:
+      - human-rights
+      - war-conflict
+    outcome: negative
+    reason: excluded by the Norwegian sovereign wealth fund (NBIM) over human rights
+glossary:
+  human-rights: NBIM exclusion criterion "violation of human rights"
+  war-conflict: NBIM exclusion criterion "serious violations of individuals' rights in situations of war or conflict"
+checked: >-
+  Exclusions of the Norwegian sovereign wealth fund (NBIM, sample), for the brand and every company
+  controlling it.
+translations:
+  it:
+    name: Diritti umani
+    description: >-
+      Il gruppo che controlla questo marchio è stato escluso da un grande investitore per violazioni dei diritti
+      umani.
+    reason: escluso dal fondo sovrano norvegese (NBIM) per i diritti umani
+    glossary:
+      human-rights: criterio di esclusione NBIM "violazione dei diritti umani"
+      war-conflict: criterio di esclusione NBIM "gravi violazioni dei diritti delle persone in situazioni di guerra o conflitto"
+    checked: >-
+      Esclusioni del fondo sovrano norvegese (NBIM, campione), per il marchio e ogni azienda che lo controlla.

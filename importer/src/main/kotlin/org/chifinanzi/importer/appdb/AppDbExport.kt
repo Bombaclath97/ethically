@@ -5,7 +5,9 @@ import org.chifinanzi.core.normalizeName
 import org.chifinanzi.importer.claims.Claim
 import org.chifinanzi.importer.criteria.Criterion
 import org.chifinanzi.importer.criteria.Evaluator
+import org.chifinanzi.importer.criteria.Match
 import org.chifinanzi.importer.criteria.Outcome
+import org.chifinanzi.importer.criteria.Scope
 import org.chifinanzi.importer.ownership.BUSINESS_WORDS
 import org.chifinanzi.importer.ownership.RawEdge
 import org.chifinanzi.importer.ownership.Territory
@@ -182,7 +184,7 @@ class AppDbExport(
                     found.forEachIndexed { i, f ->
                         val detail =
                             f.activities
-                                .joinToString("\n") { code -> "($code) ${localized.glossary[code].orEmpty()}".trim() }
+                                .joinToString("\n") { code -> glossaryLine(code, localized.glossary[code]) }
                                 .ifEmpty { f.matchedLabel }
                         exported[i].texts[lang] = f.reason to detail
                     }
@@ -252,7 +254,9 @@ class AppDbExport(
             insert(db, AppDatabase.CONTROLLER, 2, controllers.flatMap { (e, cs) -> cs.map { e to it } }) {
                 listOf(it.first, it.second)
             }
-            insert(db, AppDatabase.CRITERION, 2, criteria.withIndex().toList()) { listOf(it.value.id, it.index) }
+            insert(db, AppDatabase.CRITERION, 3, criteria.withIndex().toList()) { (i, c) ->
+                listOf(c.id, i, if (c.scope == Scope.PRODUCT) AppDatabase.SCOPE_PRODUCT else AppDatabase.SCOPE_GROUP)
+            }
             val criterionTexts =
                 criteria.flatMap { c ->
                     (listOf(EN) + c.translations.keys).map { lang -> lang to c.localized(lang) }
@@ -260,9 +264,10 @@ class AppDbExport(
             insert(
                 db,
                 AppDatabase.CRITERION_TEXT,
-                4,
+                5,
                 criterionTexts,
-            ) { (lang, c) -> listOf(c.id, lang, c.name, c.note) }
+            ) { (lang, c) -> listOf(c.id, lang, c.name, c.note, c.checked) }
+            writeProductRules(db)
             val numbered = findings.withIndex().toList()
             insert(db, AppDatabase.FINDING, 5, numbered) { (i, f) ->
                 val outcome = if (f.outcome == Outcome.NEGATIVE) AppDatabase.NEGATIVE else AppDatabase.POSITIVE
@@ -277,6 +282,40 @@ class AppDbExport(
         // Read by the app to know when its installed copy is out of date, without opening the database.
         out.resolveSibling("${out.fileName}.version").writeText(builtAt + "\n")
     }
+
+    /** Product rules, judged by the app on the scanned product; reasons in every language of the criterion. */
+    private fun writeProductRules(db: Connection) {
+        val rules =
+            criteria.flatMap { c ->
+                c.rules
+                    .withIndex()
+                    .filter { it.value.match == Match.PRODUCT }
+                    .map { (i, r) -> Triple(c, i, r) }
+            }
+        val numbered = rules.withIndex().toList()
+        insert(db, AppDatabase.PRODUCT_RULE, 5, numbered) { (id, rule) ->
+            val (c, _, r) = rule
+            val outcome = if (r.outcome == Outcome.NEGATIVE) AppDatabase.NEGATIVE else AppDatabase.POSITIVE
+            listOf(id, c.id, r.field, r.values.joinToString(" "), outcome)
+        }
+        val texts =
+            numbered.flatMap { (id, rule) ->
+                val (c, i, _) = rule
+                (listOf(EN) + c.translations.keys).map { lang -> listOf(id, lang, c.localized(lang).rules[i].reason) }
+            }
+        insert(db, AppDatabase.PRODUCT_RULE_TEXT, 3, texts) { it }
+    }
+
+    /** "(e) services to settlements" for letter codes (as the UN report cites them), the bare text otherwise. */
+    private fun glossaryLine(
+        code: String,
+        text: String?,
+    ): String =
+        when {
+            text == null -> code
+            code.length == 1 -> "($code) $text"
+            else -> text
+        }
 
     private fun meta(builtAt: String) =
         mapOf(

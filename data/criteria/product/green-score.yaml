@@ -1,0 +1,31 @@
+# Criterion (product): environmental impact.
+# Judged by the app on the scanned product: its Green-Score (formerly Eco-Score), the life-cycle environmental
+# grade computed by Open Food Facts (A+ best ... F worst). C is neither green nor red.
+id: green-score
+name: Environmental impact
+scope: product
+description: >-
+  The environmental impact of this product over its life cycle, as graded by Open Food Facts.
+rules:
+  - match: product
+    field: ecoscore_grade
+    values: [a-plus, a, b]
+    outcome: positive
+    reason: low environmental impact (Open Food Facts Green-Score)
+  - match: product
+    field: ecoscore_grade
+    values: [d, e, f]
+    outcome: negative
+    reason: high environmental impact (Open Food Facts Green-Score)
+checked: >-
+  The Green-Score of this product on Open Food Facts.
+translations:
+  it:
+    name: Impatto ambientale
+    description: >-
+      L'impatto ambientale di questo prodotto lungo il suo ciclo di vita, secondo Open Food Facts.
+    reasons:
+      - basso impatto ambientale (Green-Score di Open Food Facts)
+      - alto impatto ambientale (Green-Score di Open Food Facts)
+    checked: >-
+      Il Green-Score di questo prodotto su Open Food Facts.

@@ -49,4 +49,27 @@ class CriterionTest {
     fun `unknown language means English`() {
         assertSame(criterion, criterion.localized("xx"))
     }
+
+    @Test
+    fun `per-rule reasons are translated rule by rule`() {
+        val c =
+            Criterion(
+                id = "tobacco",
+                name = "Tobacco",
+                description = "",
+                rules =
+                    listOf(
+                        Rule(Match.INDUSTRY, listOf("Q907703"), outcome = Outcome.NEGATIVE, reason = "industry"),
+                        Rule(Match.CLAIM, listOf("nbim-exclusions"), outcome = Outcome.NEGATIVE, reason = "excluded"),
+                    ),
+                checked = "Wikidata",
+                translations =
+                    mapOf(
+                        "it" to CriterionText(reasons = listOf("settore", "escluso"), checked = "Wikidata (it)"),
+                    ),
+            )
+        val it = c.localized("it")
+        assertEquals(listOf("settore", "escluso"), it.rules.map { r -> r.reason })
+        assertEquals("Wikidata (it)", it.checked)
+    }
 }

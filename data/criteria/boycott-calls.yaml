@@ -1,0 +1,39 @@
+# Criterion: boycott calls.
+# Fires when a company in a brand's control chain is a boycott target of the BDS movement (Palestinian BDS
+# National Committee), sample in data/claims/boycott/.
+# A campaign's call, not a finding by an institution: kept apart from "occupation" (UN database) on purpose,
+# so that people can see the difference and choose.
+# Propagates downwards: buying a brand finances the group that controls it.
+id: boycott-calls
+name: Boycott calls
+description: >-
+  A boycott of the group controlling this brand is called for by the BDS movement, over Israel's occupation
+  and apartheid.
+rules:
+  - match: claim
+    values:
+      - bds-boycott-targets
+    outcome: negative
+    reason: boycott target of the BDS movement (Palestinian BDS National Committee)
+glossary:
+  consumer: one of the BNC's consumer boycott priority targets
+  organic: grassroots boycott supported by the BNC
+note: >-
+  A call by a civil-society campaign, not a judicial or institutional finding: see the source for its reasons.
+checked: >-
+  Boycott targets of the BDS movement (sample), for the brand and every company controlling it.
+translations:
+  it:
+    name: Appelli al boicottaggio
+    description: >-
+      Il movimento BDS chiede di boicottare il gruppo che controlla questo marchio, per l'occupazione e
+      l'apartheid israeliani.
+    reason: obiettivo di boicottaggio del movimento BDS (Comitato nazionale palestinese BDS)
+    glossary:
+      consumer: tra gli obiettivi prioritari di boicottaggio dei consumatori del BNC
+      organic: boicottaggio dal basso sostenuto dal BNC
+    note: >-
+      L'appello di una campagna della società civile, non l'accertamento di un tribunale o di un'istituzione: le
+      sue ragioni sono nella fonte.
+    checked: >-
+      Obiettivi di boicottaggio del movimento BDS (campione), per il marchio e ogni azienda che lo controlla.

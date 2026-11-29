@@ -30,18 +30,23 @@ import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
 import org.chifinanzi.shared.model.ProductInfo
+import org.chifinanzi.shared.model.Scope
 import org.chifinanzi.shared.resources.Res
 import org.chifinanzi.shared.resources.back
 import org.chifinanzi.shared.resources.brand_inferred
 import org.chifinanzi.shared.resources.brand_listed
+import org.chifinanzi.shared.resources.checked_label
 import org.chifinanzi.shared.resources.controlled_by
 import org.chifinanzi.shared.resources.light_green
 import org.chifinanzi.shared.resources.light_no_data
+import org.chifinanzi.shared.resources.light_none_found
 import org.chifinanzi.shared.resources.light_red
 import org.chifinanzi.shared.resources.no_controller
 import org.chifinanzi.shared.resources.product
 import org.chifinanzi.shared.resources.product_data
 import org.chifinanzi.shared.resources.sample_banner
+import org.chifinanzi.shared.resources.section_group
+import org.chifinanzi.shared.resources.section_product
 import org.chifinanzi.shared.resources.source
 import org.chifinanzi.shared.resources.why
 import org.jetbrains.compose.resources.stringResource
@@ -90,7 +95,15 @@ fun VerdictScreen(
             style = MaterialTheme.typography.bodyLarge,
         )
         HorizontalDivider()
-        verdict.criteria.sortedBy { it.light.ordinal }.forEach { CriterionCard(it, language) }
+        for ((scope, title) in listOf(
+            Scope.PRODUCT to Res.string.section_product,
+            Scope.GROUP to Res.string.section_group,
+        )) {
+            val results = verdict.criteria.filter { it.scope == scope }
+            if (results.isEmpty()) continue
+            Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
+            results.sortedBy { it.light.ordinal }.forEach { CriterionCard(it, language) }
+        }
     }
 }
 
@@ -136,13 +149,21 @@ private fun CriterionCard(
                 Column {
                     Text(result.name.get(language), style = MaterialTheme.typography.titleMedium)
                     // Never color alone: the state is always written out too.
-                    Text(lightLabel(result.light), style = MaterialTheme.typography.bodySmall)
+                    Text(lightLabel(result), style = MaterialTheme.typography.bodySmall)
                 }
             }
             if (result.findings.isNotEmpty()) {
                 Text(stringResource(Res.string.why), style = MaterialTheme.typography.labelLarge)
                 result.findings.forEach { FindingRow(it, language) }
                 result.note?.let { Text(it.get(language), style = MaterialTheme.typography.bodySmall) }
+            } else {
+                result.checked?.let {
+                    Text(
+                        stringResource(Res.string.checked_label, it.get(language)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
@@ -156,7 +177,9 @@ private fun FindingRow(
     val uriHandler = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text("${finding.company.name}: ${finding.reason.get(language)}", style = MaterialTheme.typography.bodyMedium)
-        Text(finding.detail.get(language), style = MaterialTheme.typography.bodySmall)
+        finding.detail.get(language).takeIf { it.isNotEmpty() }?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall)
+        }
         TextButton(
             onClick = { uriHandler.openUri(finding.sourceUrl) },
         ) { Text(stringResource(Res.string.source) + " ↗") }
@@ -175,9 +198,11 @@ private fun LightDot(light: Light) {
 }
 
 @Composable
-private fun lightLabel(light: Light): String =
-    when (light) {
+private fun lightLabel(result: CriterionResult): String =
+    when (result.light) {
         Light.RED -> stringResource(Res.string.light_red)
         Light.GREEN -> stringResource(Res.string.light_green)
-        Light.NO_DATA -> stringResource(Res.string.light_no_data)
+        // Sources were looked at and said nothing: that is not "no data".
+        Light.NO_DATA ->
+            stringResource(if (result.checked != null) Res.string.light_none_found else Res.string.light_no_data)
     }

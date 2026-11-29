@@ -1,5 +1,6 @@
 package org.chifinanzi.core.products
 
+import org.chifinanzi.core.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -114,6 +115,26 @@ class ProductsTest {
         assertEquals("https://world.openfoodfacts.org/product/3017620422003", p?.url)
         assertNull(OpenFacts.parse("openfoodfacts", "1", """{"status":0,"status_verbose":"product not found"}"""))
         assertNull(OpenFacts.parse("openfoodfacts", "1", "<html>error</html>"))
+    }
+
+    @Test
+    fun `extra fields become facts, and product rules match them`() {
+        val body =
+            """{"status":1,"product":{"product_name":"Nutella","brands":"Ferrero","ecoscore_grade":"f",""" +
+                """"ingredients_analysis_tags":["en:palm-oil","en:vegetarian"],""" +
+                """"labels_tags":[],"nutriscore_grade":"unknown"}}"""
+        val p = OpenFacts.parse("openfoodfacts", "3017620422003", body)!!
+        assertEquals(listOf("f"), p.facts["ecoscore_grade"])
+        assertEquals(setOf("ecoscore_grade", "ingredients_analysis_tags"), p.facts.keys) // empty and "unknown" dropped
+        val rules =
+            listOf(
+                ProductRule(0, "green-score", "ecoscore_grade", setOf("d", "e", "f"), Outcome.NEGATIVE),
+                ProductRule(1, "palm-oil", "ingredients_analysis_tags", setOf("en:palm-oil-free"), Outcome.POSITIVE),
+            )
+        assertEquals(listOf("f"), matchProductRules(rules, p).map { it.value })
+        assertEquals("F", displayValue("f"))
+        assertEquals("palm oil", displayValue("en:palm-oil"))
+        assertTrue("fields=code,product_name,brands,ecoscore_grade" in OpenFacts.url("b", "1", setOf("ecoscore_grade")))
     }
 
     @Test

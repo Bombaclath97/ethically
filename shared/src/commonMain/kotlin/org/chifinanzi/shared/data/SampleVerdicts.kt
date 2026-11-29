@@ -1,5 +1,6 @@
 package org.chifinanzi.shared.data
 
+import org.chifinanzi.core.products.Product
 import org.chifinanzi.shared.model.BrandVerdict
 import org.chifinanzi.shared.model.Company
 import org.chifinanzi.shared.model.CriterionResult
@@ -14,6 +15,12 @@ interface VerdictRepository {
 
     /** A verdict known directly by barcode, without asking Open Food Facts: only the samples have them. */
     suspend fun findBarcode(barcode: String): BrandVerdict? = null
+
+    /** The Open Food Facts fields [productCriteria] reads. */
+    val productFields: Set<String> get() = emptySet()
+
+    /** The criteria judged on the scanned product itself (environmental impact, palm oil...). */
+    suspend fun productCriteria(product: Product): List<CriterionResult> = emptyList()
 
     /** When the data was built (ISO instant), for the credits; null for the samples. */
     val builtAt: String? get() = null

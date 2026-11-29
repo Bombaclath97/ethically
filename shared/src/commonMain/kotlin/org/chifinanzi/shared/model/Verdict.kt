@@ -26,6 +26,9 @@ data class LocalizedText(
 
 enum class Light { RED, GREEN, NO_DATA }
 
+/** What a criterion judges: the group controlling the brand, or the scanned product itself. */
+enum class Scope { GROUP, PRODUCT }
+
 /** A company in the control chain, from the brand up to its ultimate owner. */
 data class Company(
     val name: String,
@@ -48,6 +51,12 @@ data class CriterionResult(
     val findings: List<Finding> = emptyList(),
     /** E.g. the source's own caveat, shown with the findings. */
     val note: LocalizedText? = null,
+    val scope: Scope = Scope.GROUP,
+    /**
+     * The sources looked at. With [Light.NO_DATA] it means "nothing found there"; without it, there was
+     * nothing to look at (e.g. the product has no ingredient list).
+     */
+    val checked: LocalizedText? = null,
 )
 
 data class BrandVerdict(

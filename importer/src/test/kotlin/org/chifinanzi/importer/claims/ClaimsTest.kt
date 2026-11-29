@@ -117,4 +117,44 @@ class ClaimsTest {
         assertEquals(listOf("e"), v.findings.single().activities)
         assertEquals("https://example.org/report", v.findings.single().source)
     }
+
+    @Test
+    fun `a claim rule can be limited to some activities, and shows only those`() {
+        val excluded =
+            Claim(
+                id = "nbim-1",
+                subject = "Q2",
+                subjectName = "Big Group",
+                subjectMatch = SubjectMatch.NAME,
+                fact = Fact("listed_in", "nbim-exclusions", 2026, listOf("tobacco", "coal")),
+                evidence = listOf(ClaimEvidence("https://example.org/decision")),
+                observed = "2010-01-19",
+            )
+
+        fun criterion(vararg activities: String) =
+            Criterion(
+                "c",
+                "C",
+                "",
+                listOf(
+                    Rule(
+                        Match.CLAIM,
+                        listOf("nbim-exclusions"),
+                        outcome = Outcome.NEGATIVE,
+                        reason = "excluded",
+                        activities = activities.toList(),
+                    ),
+                ),
+            )
+        val evaluator = Evaluator({ emptySet() }, { emptySet() }, { "Q$it" }, { listOf(excluded) })
+        assertEquals(
+            listOf("coal"),
+            evaluator
+                .evaluate(criterion("coal"), listOf(2))
+                .findings
+                .single()
+                .activities,
+        )
+        assertEquals(null, evaluator.evaluate(criterion("nuclear-weapons"), listOf(2)).outcome)
+    }
 }

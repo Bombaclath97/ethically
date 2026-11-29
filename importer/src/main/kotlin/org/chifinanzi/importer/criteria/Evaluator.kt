@@ -86,6 +86,7 @@ class Evaluator(
             Match.CLAIM ->
                 claimsOf(node)
                     .filter { it.fact.type == "listed_in" && it.fact.list in rule.values }
+                    .filter { c -> rule.activities.isEmpty() || c.fact.activities.any { it in rule.activities } }
                     .map { claim ->
                         Finding(
                             criterion = criterion.id,
@@ -98,9 +99,15 @@ class Evaluator(
                                     claim.fact.activities.joinToString { "($it)" } + " — \"${claim.subjectName}\"",
                             reason = rule.reason,
                             source = claim.evidence.first().url,
-                            activities = claim.fact.activities,
+                            activities =
+                                claim.fact.activities.filter {
+                                    rule.activities.isEmpty() ||
+                                        it in rule.activities
+                                },
                         )
                     }
+            // Judged on the scanned product, by the app.
+            Match.PRODUCT -> emptyList()
         }
 
     /** "arms industry", or "firearms industry (⊂ arms industry)" when matched through a subclass. */
