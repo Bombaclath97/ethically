@@ -15,6 +15,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.chifinanzi.core.AppDatabase
+import org.chifinanzi.core.products.Barcode
+import org.chifinanzi.core.products.BrandPicker
+import org.chifinanzi.core.products.Product
 import org.chifinanzi.importer.appdb.AppDbExport
 import org.chifinanzi.importer.claims.ClaimLoader
 import org.chifinanzi.importer.claims.DEFAULT_OHCHR_EDITION
@@ -31,9 +34,6 @@ import org.chifinanzi.importer.criteria.Outcome
 import org.chifinanzi.importer.criteria.Verdict
 import org.chifinanzi.importer.ownership.OwnershipResolver
 import org.chifinanzi.importer.ownership.Resolution
-import org.chifinanzi.importer.products.Barcode
-import org.chifinanzi.importer.products.BrandPicker
-import org.chifinanzi.importer.products.Product
 import org.chifinanzi.importer.products.ProductClient
 import org.chifinanzi.importer.wikidata.Snapshot
 import org.chifinanzi.importer.wikidata.SnapshotDb
@@ -225,7 +225,10 @@ class VerdictCommand : CliktCommand(name = "verdict") {
         val product = findProduct(code) ?: return null
         echo("Product: ${product.name ?: "(no name)"} — ${product.url}")
         echo("Listed brands: ${product.brands.ifEmpty { listOf("none") }.joinToString()}")
-        val picked = BrandPicker.pick(product) { resolver.resolve(it, hint) }
+        val picked =
+            BrandPicker.pick(product, { it.chain.size }) { name ->
+                resolver.resolve(name, hint).takeIf { it.qid != null }
+            }
         if (picked == null) {
             echo("None of the brands is on Wikidata: " + BrandPicker.guesses(product).joinToString { it.name })
         } else {

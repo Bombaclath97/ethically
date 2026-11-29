@@ -1,6 +1,5 @@
-package org.chifinanzi.importer.products
+package org.chifinanzi.core.products
 
-import org.chifinanzi.importer.ownership.Resolution
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -33,19 +32,21 @@ class ProductsTest {
         assertTrue(guesses.all { it.inferred })
     }
 
+    /** A resolved brand: its control chain. */
     private fun found(
         qid: String,
         vararg chain: String,
-    ) = Resolution(query = qid, qid = qid, chain = listOf(qid, *chain))
+    ): List<String> = listOf(qid) + chain
 
-    private fun missing(name: String) = Resolution(query = name, qid = null)
+    @Suppress("UNUSED_PARAMETER", "FunctionOnlyReturningConstant")
+    private fun missing(name: String): List<String>? = null
 
     @Test
     fun `the most specific brand wins`() {
         // "Ferrero, Nutella": Nutella -> Ferrero is more specific than Ferrero alone.
         val p = Product("3017620422003", "Nutella", listOf("Ferrero", "Nutella"), "openfoodfacts")
         val picked =
-            BrandPicker.pick(p) { name ->
+            BrandPicker.pick(p, List<String>::size) { name ->
                 when (name) {
                     "Ferrero" -> found("Q269792")
                     "Nutella" -> found("Q207542", "Q269792")
@@ -58,7 +59,16 @@ class ProductsTest {
     @Test
     fun `unresolvable brands are skipped`() {
         val p = Product("1", "Spaghetti", listOf("BARILLA NORGE ASbarilla", "Barilla"), "openfoodfacts")
-        val picked = BrandPicker.pick(p) { name -> if (name == "Barilla") found("Q762787") else missing(name) }
+        val picked =
+            BrandPicker.pick(p, List<String>::size) { name ->
+                if (name ==
+                    "Barilla"
+                ) {
+                    found("Q762787")
+                } else {
+                    missing(name)
+                }
+            }
         assertEquals("Barilla", picked?.guess?.name)
         // Listed brands, then the product-name fallback ("Spaghetti"), which does not resolve.
         assertEquals(listOf(false, true, false), picked?.tried?.map { it.second })
@@ -68,7 +78,7 @@ class ProductsTest {
     fun `falls back to the product name when listed brands are legal entities`() {
         val p = Product("5449000000996", "Coca-Cola Original", listOf("COCA-COLA SERVICES SA/NV"), "openfoodfacts")
         val picked =
-            BrandPicker.pick(p) { name ->
+            BrandPicker.pick(p, List<String>::size) { name ->
                 if (name ==
                     "Coca-Cola"
                 ) {
@@ -86,7 +96,7 @@ class ProductsTest {
         // Even if the guessed name has a longer chain, a listed brand that resolves wins.
         val p = Product("1", "Kinder Bueno", listOf("Ferrero"), "openfoodfacts")
         val picked =
-            BrandPicker.pick(p) { name ->
+            BrandPicker.pick(p, List<String>::size) { name ->
                 when (name) {
                     "Ferrero" -> found("Q269792")
                     "Kinder Bueno" -> found("Q1", "Q2", "Q269792")
@@ -97,8 +107,18 @@ class ProductsTest {
     }
 
     @Test
+    fun `open facts answers are parsed, misses and garbage are null`() {
+        val ok = """{"status":1,"product":{"product_name":"Nutella","brands":"Ferrero, Nutella"}}"""
+        val p = OpenFacts.parse("openfoodfacts", "3017620422003", ok)
+        assertEquals(listOf("Ferrero", "Nutella"), p?.brands)
+        assertEquals("https://world.openfoodfacts.org/product/3017620422003", p?.url)
+        assertNull(OpenFacts.parse("openfoodfacts", "1", """{"status":0,"status_verbose":"product not found"}"""))
+        assertNull(OpenFacts.parse("openfoodfacts", "1", "<html>error</html>"))
+    }
+
+    @Test
     fun `nothing resolves means no pick`() {
         val p = Product("1", "Generic", listOf("Unknown"), "openfoodfacts")
-        assertNull(BrandPicker.pick(p) { missing(it) })
+        assertNull(BrandPicker.pick(p, List<String>::size) { missing(it) })
     }
 }

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">chifinanzi</string>
     <string name="tagline">Who are you really funding?</string>
-    <string name="query_label">Brand</string>
+    <string name="query_label">Brand or barcode</string>
     <string name="check">Check</string>
     <string name="scan">Scan</string>
     <string name="scan_soon">Camera scanning is coming soon.</string>
@@ -17,6 +17,15 @@
     <string name="why">Why</string>
     <string name="source">Source</string>
     <string name="back">Back</string>
-    <string name="barcode_soon">Barcode lookup comes with the scanner: type the brand for now.</string>
     <string name="data_credits">Data: Wikidata (CC0) and the chifinanzi community, CC BY-SA 4.0. Updated %1$s.</string>
+    <string name="product_not_found">Barcode %1$s is not on Open Food Facts yet: adding it there helps everyone.</string>
+    <string name="offline">Could not reach Open Food Facts: check your connection. Searching by brand works offline.</string>
+    <string name="unknown_brands">Found “%1$s”, but none of its brands (%2$s) is in our data yet.</string>
+    <string name="product">Product</string>
+    <string name="brand_listed">Brand on the product: %1$s</string>
+    <string name="brand_inferred">Brand guessed from the product name: %1$s</string>
+    <string name="product_data">Product data: %1$s (ODbL)</string>
+    <string name="scan_hint">Point the camera at the barcode</string>
+    <string name="camera_denied">Without the camera permission you can still search by brand or type the barcode.</string>
+    <string name="close">Close</string>
 </resources>

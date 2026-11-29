@@ -55,6 +55,19 @@ data class BrandVerdict(
     /** The brand first, then each company controlling the previous one. */
     val chain: List<Company>,
     val criteria: List<CriterionResult>,
-    /** True for built-in examples, until the app reads the real database. */
+    /** True for built-in examples (an app built without the database). */
     val isSample: Boolean,
+    /** The scanned product the brand was found from; null when searched by name. */
+    val product: ProductInfo? = null,
+)
+
+/** A product from Open Food Facts (or Beauty/Products Facts), and which of its brands was used. */
+data class ProductInfo(
+    val name: String?,
+    val brand: String,
+    /** The brand was guessed from the product name, not listed on the product. */
+    val brandInferred: Boolean,
+    /** e.g. "openfoodfacts". */
+    val source: String,
+    val url: String,
 )

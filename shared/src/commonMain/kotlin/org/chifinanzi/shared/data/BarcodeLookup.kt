@@ -1,0 +1,78 @@
+package org.chifinanzi.shared.data
+
+import io.ktor.client.HttpClient
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
+import io.ktor.client.request.header
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import kotlinx.io.IOException
+import org.chifinanzi.core.products.BrandPicker
+import org.chifinanzi.core.products.OpenFacts
+import org.chifinanzi.core.products.Product
+import org.chifinanzi.shared.model.BrandVerdict
+import org.chifinanzi.shared.model.ProductInfo
+
+private const val USER_AGENT = "chifinanzi-app/0.1 (open source ethical shopping project)"
+private const val TIMEOUT_MS = 10_000L
+
+/** What a barcode led to. */
+sealed interface BarcodeResult {
+    data class Found(
+        val verdict: BrandVerdict,
+    ) : BarcodeResult
+
+    /** The product exists, but none of its brands is in our data. */
+    data class UnknownBrands(
+        val product: Product,
+    ) : BarcodeResult
+
+    /** No Open *Facts database knows the barcode. */
+    data object ProductNotFound : BarcodeResult
+
+    /** Open *Facts could not be reached. */
+    data object Offline : BarcodeResult
+}
+
+/**
+ * Barcode -> product on Open Food Facts / Open Beauty Facts / Open Products Facts (only the barcode is
+ * sent) -> the most specific of its brands in our data ([BrandPicker]) -> verdict.
+ */
+class BarcodeLookup(
+    private val repository: VerdictRepository,
+    private val http: HttpClient = HttpClient { install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MS } },
+) {
+    /** Answers already received in this session: a product does not change while the app is open. */
+    private val products = mutableMapOf<String, Product?>()
+
+    suspend fun lookUp(barcode: String): BarcodeResult =
+        repository.findBarcode(barcode)?.let { BarcodeResult.Found(it) } ?: fromOpenFacts(barcode)
+
+    private suspend fun fromOpenFacts(barcode: String): BarcodeResult {
+        val product =
+            try {
+                products.getOrPut(barcode) { fetch(barcode) }
+            } catch (_: IOException) {
+                return BarcodeResult.Offline
+            }
+        return product?.let { verdictFor(it) } ?: BarcodeResult.ProductNotFound
+    }
+
+    private suspend fun verdictFor(product: Product): BarcodeResult {
+        val picked =
+            BrandPicker.pick(product, { it.chain.size }) { repository.find(it) }
+                ?: return BarcodeResult.UnknownBrands(product)
+        val info = ProductInfo(product.name, picked.guess.name, picked.guess.inferred, product.source, product.url)
+        return BarcodeResult.Found(picked.resolution.copy(product = info))
+    }
+
+    /** The first database that has it; null when none does. Throws [IOException] on network trouble. */
+    private suspend fun fetch(barcode: String): Product? {
+        for ((db, base) in OpenFacts.DATABASES) {
+            val response = http.get(OpenFacts.url(base, barcode)) { header(HttpHeaders.UserAgent, USER_AGENT) }
+            if (response.status.value !in OpenFacts.ANSWER_STATUSES) throw IOException("HTTP ${response.status}")
+            OpenFacts.parse(db, barcode, response.bodyAsText())?.let { return it }
+        }
+        return null
+    }
+}

@@ -1,4 +1,4 @@
-package org.chifinanzi.importer.products
+package org.chifinanzi.core.products
 
 private val DIGITS = Regex("^[0-9]{8,14}$")
 private const val CHECK_WEIGHT = 3

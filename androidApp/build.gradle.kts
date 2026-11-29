@@ -44,6 +44,12 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.androidx.activity.compose)
+    // Camera and barcode decoding: both Apache 2.0, no Google Play services (F-Droid friendly).
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.zxing.core)
+    testImplementation(kotlin("test-junit"))
 }
 
 detekt {

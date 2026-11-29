@@ -9,8 +9,11 @@ import org.chifinanzi.shared.model.LocalizedText
 
 /** Where verdicts come from: the database built by the importer, or built-in samples when it is missing. */
 interface VerdictRepository {
-    /** [query] is a brand name (or, for the samples, a barcode); null when unknown. */
+    /** [query] is a brand name; null when unknown. */
     suspend fun find(query: String): BrandVerdict?
+
+    /** A verdict known directly by barcode, without asking Open Food Facts: only the samples have them. */
+    suspend fun findBarcode(barcode: String): BrandVerdict? = null
 
     /** When the data was built (ISO instant), for the credits; null for the samples. */
     val builtAt: String? get() = null
@@ -124,4 +127,6 @@ object SampleVerdicts : VerdictRepository {
         ).flatMap { (keys, verdict) -> keys.map { it to verdict } }.toMap()
 
     override suspend fun find(query: String): BrandVerdict? = samples[query.trim().lowercase()]
+
+    override suspend fun findBarcode(barcode: String): BrandVerdict? = find(barcode)
 }

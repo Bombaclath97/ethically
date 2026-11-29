@@ -29,13 +29,18 @@ import org.chifinanzi.shared.model.BrandVerdict
 import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
+import org.chifinanzi.shared.model.ProductInfo
 import org.chifinanzi.shared.resources.Res
 import org.chifinanzi.shared.resources.back
+import org.chifinanzi.shared.resources.brand_inferred
+import org.chifinanzi.shared.resources.brand_listed
 import org.chifinanzi.shared.resources.controlled_by
 import org.chifinanzi.shared.resources.light_green
 import org.chifinanzi.shared.resources.light_no_data
 import org.chifinanzi.shared.resources.light_red
 import org.chifinanzi.shared.resources.no_controller
+import org.chifinanzi.shared.resources.product
+import org.chifinanzi.shared.resources.product_data
 import org.chifinanzi.shared.resources.sample_banner
 import org.chifinanzi.shared.resources.source
 import org.chifinanzi.shared.resources.why
@@ -71,6 +76,7 @@ fun VerdictScreen(
                 )
             }
         }
+        verdict.product?.let { ProductCard(it) }
         Text(stringResource(Res.string.controlled_by), style = MaterialTheme.typography.titleSmall)
         val chain = verdict.chain.drop(1)
         Text(
@@ -85,6 +91,36 @@ fun VerdictScreen(
         )
         HorizontalDivider()
         verdict.criteria.sortedBy { it.light.ordinal }.forEach { CriterionCard(it, language) }
+    }
+}
+
+/** Open Food Facts, Open Beauty Facts, Open Products Facts. */
+private val SOURCE_NAMES =
+    mapOf(
+        "openfoodfacts" to "Open Food Facts",
+        "openbeautyfacts" to "Open Beauty Facts",
+        "openproductsfacts" to "Open Products Facts",
+    )
+
+/** Which product was scanned and which of its brands the verdict is about: it can be wrong, so it is shown. */
+@Composable
+private fun ProductCard(product: ProductInfo) {
+    val uriHandler = LocalUriHandler.current
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(Res.string.product), style = MaterialTheme.typography.labelLarge)
+            product.name?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            Text(
+                stringResource(
+                    if (product.brandInferred) Res.string.brand_inferred else Res.string.brand_listed,
+                    product.brand,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            TextButton(onClick = { uriHandler.openUri(product.url) }) {
+                Text(stringResource(Res.string.product_data, SOURCE_NAMES[product.source] ?: product.source) + " ↗")
+            }
+        }
     }
 }
 

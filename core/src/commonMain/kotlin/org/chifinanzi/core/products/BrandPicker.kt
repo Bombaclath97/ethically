@@ -1,6 +1,4 @@
-package org.chifinanzi.importer.products
-
-import org.chifinanzi.importer.ownership.Resolution
+package org.chifinanzi.core.products
 
 private const val MAX_NAME_WORDS = 3
 
@@ -10,9 +8,10 @@ data class BrandGuess(
     val inferred: Boolean,
 )
 
-data class PickedBrand(
+/** [R]: what a brand name resolves to (the importer's resolution, the app's verdict...). */
+data class PickedBrand<R>(
     val guess: BrandGuess,
-    val resolution: Resolution,
+    val resolution: R,
     /** Every guess tried, with whether it resolved: for the "why" screen. */
     val tried: List<Pair<BrandGuess, Boolean>>,
 )
@@ -38,20 +37,22 @@ object BrandPicker {
     }
 
     /**
-     * Resolves the guesses and keeps the most specific: the one with the longest control chain
-     * ("Ferrero, Nutella": Nutella -> Ferrero beats Ferrero alone; ties go to the earlier guess).
-     * Listed brands always win over names guessed from the product name.
+     * Resolves the guesses ([resolve] returns null when a name is unknown) and keeps the most specific:
+     * the one with the longest control chain ([chainLength]; "Ferrero, Nutella": Nutella -> Ferrero beats
+     * Ferrero alone; ties go to the earlier guess). Listed brands always win over names guessed from the
+     * product name. Inline, so that [resolve] may suspend.
      */
-    fun pick(
+    inline fun <R : Any> pick(
         product: Product,
-        resolve: (String) -> Resolution,
-    ): PickedBrand? {
+        chainLength: (R) -> Int,
+        resolve: (String) -> R?,
+    ): PickedBrand<R>? {
         val attempts = guesses(product).map { it to resolve(it.name) }
-        val tried = attempts.map { (g, r) -> g to (r.qid != null) }
-        val resolved = attempts.filter { it.second.qid != null }
+        val tried = attempts.map { (g, r) -> g to (r != null) }
+        val resolved = attempts.mapNotNull { (g, r) -> r?.let { g to it } }
         val best =
             (resolved.filterNot { it.first.inferred }.ifEmpty { resolved })
-                .maxByOrNull { it.second.chain.size } // keeps the first among equals
+                .maxByOrNull { chainLength(it.second) } // keeps the first among equals
                 ?: return null
         return PickedBrand(best.first, best.second, tried)
     }

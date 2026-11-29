@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">chifinanzi</string>
     <string name="tagline">Chi finanzi davvero?</string>
-    <string name="query_label">Marchio</string>
+    <string name="query_label">Marchio o codice a barre</string>
     <string name="check">Verifica</string>
     <string name="scan">Scansiona</string>
     <string name="scan_soon">La scansione con la fotocamera arriva presto.</string>
@@ -17,6 +17,15 @@
     <string name="why">Perché</string>
     <string name="source">Fonte</string>
     <string name="back">Indietro</string>
-    <string name="barcode_soon">La ricerca per codice a barre arriva con lo scanner: per ora scrivi il marchio.</string>
     <string name="data_credits">Dati: Wikidata (CC0) e la comunità di chifinanzi, CC BY-SA 4.0. Aggiornati al %1$s.</string>
+    <string name="product_not_found">Il codice %1$s non è ancora su Open Food Facts: aggiungerlo lì aiuta tutti.</string>
+    <string name="offline">Open Food Facts non è raggiungibile: controlla la connessione. La ricerca per marchio funziona offline.</string>
+    <string name="unknown_brands">Trovato “%1$s”, ma nessuno dei suoi marchi (%2$s) è ancora nei nostri dati.</string>
+    <string name="product">Prodotto</string>
+    <string name="brand_listed">Marchio sul prodotto: %1$s</string>
+    <string name="brand_inferred">Marchio dedotto dal nome del prodotto: %1$s</string>
+    <string name="product_data">Dati del prodotto: %1$s (ODbL)</string>
+    <string name="scan_hint">Inquadra il codice a barre</string>
+    <string name="camera_denied">Senza il permesso della fotocamera puoi comunque cercare il marchio o scrivere il codice.</string>
+    <string name="close">Chiudi</string>
 </resources>

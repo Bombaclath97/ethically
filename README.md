@@ -19,7 +19,7 @@ Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food
 
 - `shared/`: the app's shared code (Kotlin Multiplatform + Compose Multiplatform): model, UI, strings
   (`composeResources/values/` English, `values-it/` Italian, ...)
-- `androidApp/`: the Android app (a thin shell around `shared`)
+- `androidApp/`: the Android app (a thin shell around `shared`, plus the camera scanner)
 - `core/`: pure Kotlin shared by importer and app: name matching and the app database schema
 - `importer/`: Kotlin CLI that builds the data from open sources, explains verdicts and builds the app database
 - `data/`: community data
@@ -39,13 +39,14 @@ App:
 ```sh
 ./gradlew :importer:run --args="app-db"              # build the app database (needs the snapshot, see below; ~20 s, ~20 MB)
 ./gradlew :androidApp:installDebug                    # build and install on a running emulator/device
-./gradlew :shared:jvmTest :core:jvmTest               # app and core tests (no device needed)
+./gradlew :shared:jvmTest :core:jvmTest :androidApp:testDebugUnitTest  # app and core tests (no device needed)
 ```
 
 The app works **offline**: it ships a SQLite database (`chifinanzi.db`, gitignored) built by `importer app-db`
 with the same control rules and criteria as `verdict`, applied once in bulk. Built without it (a fresh clone),
-the app falls back to a few **example results**, clearly marked as such. For now the app searches by brand name;
-barcodes come with the scanner. UI texts live in `composeResources`: to add a language, add a
+the app falls back to a few **example results**, clearly marked as such. Barcodes (scanned with the camera, or
+typed) are looked up online on Open Food Facts / Beauty / Products Facts, sending only the barcode; the brand found
+is then checked offline. The scanner uses CameraX and ZXing (both Apache 2.0): no Google Play services. UI texts live in `composeResources`: to add a language, add a
 `values-<lang>/strings.xml` and list it in `androidApp/src/main/res/xml/locales_config.xml`.
 
 Importer and data:

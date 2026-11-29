@@ -46,26 +46,41 @@ kotlin {
             api(libs.compose.foundation)
             api(libs.compose.ui)
             api(libs.compose.material3)
-            implementation(libs.compose.resources)
-            implementation(project(":core"))
+            api(libs.compose.resources)
+            api(project(":core"))
             implementation(libs.androidx.sqlite)
             implementation(libs.kotlinx.io)
             implementation(libs.coroutines.core)
+            implementation(libs.navigationevent.compose)
+            implementation(libs.ktor.client.core)
         }
         // The platform's own SQLite: no native library to ship.
-        androidMain.dependencies { implementation(libs.androidx.sqlite.framework) }
-        iosMain.dependencies { implementation(libs.androidx.sqlite.framework) }
-        // The JVM has none: tests use SQLite bundled as a native library.
-        jvmMain.dependencies { implementation(libs.androidx.sqlite.bundled) }
+        // HTTP (Open Food Facts): the platform's usual engine.
+        androidMain.dependencies {
+            implementation(libs.androidx.sqlite.framework)
+            implementation(libs.ktor.client.okhttp)
+        }
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.framework)
+            implementation(libs.ktor.client.darwin)
+        }
+        // The JVM has no SQLite: tests use one bundled as a native library.
+        jvmMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.ktor.client.java)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }
 
 compose.resources {
     packageOfResClass = "org.chifinanzi.shared.resources"
+    // The platform shells (e.g. the Android scanner) use the shared strings too.
+    publicResClass = true
 }
 
 detekt {
