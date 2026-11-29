@@ -59,10 +59,12 @@ class BarcodeLookupTest {
         }
 
     @Test
-    fun `falls through to the other databases, then reports unknown brands`() =
+    fun `falls through to the other databases, and an unknown brand still gives a verdict`() =
         runTest {
-            val r = assertIs<BarcodeResult.UnknownBrands>(lookup().lookUp(LIPSTICK))
-            assertEquals("openbeautyfacts", r.product.source)
+            val r = assertIs<BarcodeResult.Found>(lookup().lookUp(LIPSTICK))
+            assertEquals(false, r.verdict.brandKnown) // still shown, with what is known about the product
+            assertEquals("Unknown Cosmetics", r.verdict.brand.name)
+            assertEquals("openbeautyfacts", r.verdict.product?.source)
         }
 
     @Test

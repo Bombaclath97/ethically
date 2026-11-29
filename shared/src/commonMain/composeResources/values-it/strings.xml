@@ -20,8 +20,9 @@
     <string name="data_credits">Dati: Wikidata (CC0) e la comunità di chifinanzi, CC BY-SA 4.0. Aggiornati al %1$s.</string>
     <string name="product_not_found">Il codice %1$s non è ancora su Open Food Facts: aggiungerlo lì aiuta tutti.</string>
     <string name="offline">Open Food Facts non è raggiungibile: controlla la connessione. La ricerca per marchio funziona offline.</string>
-    <string name="unknown_brands">Trovato “%1$s”, ma nessuno dei suoi marchi (%2$s) è ancora nei nostri dati.</string>
+    <string name="unknown_brand">“%1$s” non è ancora su Wikidata, quindi non sappiamo chi lo controlla. Aggiungerlo lì aiuta tutti.</string>
     <string name="product">Prodotto</string>
+    <string name="brands_on_product">Marchi sul prodotto: %1$s</string>
     <string name="brand_listed">Marchio sul prodotto: %1$s</string>
     <string name="brand_inferred">Marchio dedotto dal nome del prodotto: %1$s</string>
     <string name="product_data">Dati del prodotto: %1$s (ODbL)</string>

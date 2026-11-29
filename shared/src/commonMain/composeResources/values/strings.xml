@@ -20,8 +20,9 @@
     <string name="data_credits">Data: Wikidata (CC0) and the chifinanzi community, CC BY-SA 4.0. Updated %1$s.</string>
     <string name="product_not_found">Barcode %1$s is not on Open Food Facts yet: adding it there helps everyone.</string>
     <string name="offline">Could not reach Open Food Facts: check your connection. Searching by brand works offline.</string>
-    <string name="unknown_brands">Found “%1$s”, but none of its brands (%2$s) is in our data yet.</string>
+    <string name="unknown_brand">“%1$s” is not on Wikidata yet, so we cannot tell who controls it. Adding it there helps everyone.</string>
     <string name="product">Product</string>
+    <string name="brands_on_product">Brands on the product: %1$s</string>
     <string name="brand_listed">Brand on the product: %1$s</string>
     <string name="brand_inferred">Brand guessed from the product name: %1$s</string>
     <string name="product_data">Product data: %1$s (ODbL)</string>

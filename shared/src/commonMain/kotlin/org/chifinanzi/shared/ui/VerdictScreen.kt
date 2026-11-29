@@ -35,6 +35,7 @@ import org.chifinanzi.shared.resources.Res
 import org.chifinanzi.shared.resources.back
 import org.chifinanzi.shared.resources.brand_inferred
 import org.chifinanzi.shared.resources.brand_listed
+import org.chifinanzi.shared.resources.brands_on_product
 import org.chifinanzi.shared.resources.checked_label
 import org.chifinanzi.shared.resources.controlled_by
 import org.chifinanzi.shared.resources.light_green
@@ -48,6 +49,7 @@ import org.chifinanzi.shared.resources.sample_banner
 import org.chifinanzi.shared.resources.section_group
 import org.chifinanzi.shared.resources.section_product
 import org.chifinanzi.shared.resources.source
+import org.chifinanzi.shared.resources.unknown_brand
 import org.chifinanzi.shared.resources.why
 import org.jetbrains.compose.resources.stringResource
 
@@ -81,19 +83,26 @@ fun VerdictScreen(
                 )
             }
         }
-        verdict.product?.let { ProductCard(it) }
-        Text(stringResource(Res.string.controlled_by), style = MaterialTheme.typography.titleSmall)
-        val chain = verdict.chain.drop(1)
-        Text(
-            if (chain.isEmpty()) {
-                stringResource(
-                    Res.string.no_controller,
-                )
-            } else {
-                verdict.chain.joinToString(" → ") { it.name }
-            },
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        verdict.product?.let { ProductCard(it, verdict.brandKnown) }
+        if (verdict.brandKnown) {
+            Text(stringResource(Res.string.controlled_by), style = MaterialTheme.typography.titleSmall)
+            val chain = verdict.chain.drop(1)
+            Text(
+                if (chain.isEmpty()) {
+                    stringResource(
+                        Res.string.no_controller,
+                    )
+                } else {
+                    verdict.chain.joinToString(" → ") { it.name }
+                },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        } else {
+            Text(
+                stringResource(Res.string.unknown_brand, verdict.brand.name),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
         HorizontalDivider()
         for ((scope, title) in listOf(
             Scope.PRODUCT to Res.string.section_product,
@@ -117,19 +126,24 @@ private val SOURCE_NAMES =
 
 /** Which product was scanned and which of its brands the verdict is about: it can be wrong, so it is shown. */
 @Composable
-private fun ProductCard(product: ProductInfo) {
+private fun ProductCard(
+    product: ProductInfo,
+    brandKnown: Boolean,
+) {
     val uriHandler = LocalUriHandler.current
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(Res.string.product), style = MaterialTheme.typography.labelLarge)
             product.name?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-            Text(
-                stringResource(
-                    if (product.brandInferred) Res.string.brand_inferred else Res.string.brand_listed,
-                    product.brand,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            val brandLine =
+                when {
+                    !brandKnown -> Res.string.brands_on_product
+                    product.brandInferred -> Res.string.brand_inferred
+                    else -> Res.string.brand_listed
+                }
+            if (product.brand.isNotEmpty()) {
+                Text(stringResource(brandLine, product.brand), style = MaterialTheme.typography.bodyMedium)
+            }
             TextButton(onClick = { uriHandler.openUri(product.url) }) {
                 Text(stringResource(Res.string.product_data, SOURCE_NAMES[product.source] ?: product.source) + " ↗")
             }

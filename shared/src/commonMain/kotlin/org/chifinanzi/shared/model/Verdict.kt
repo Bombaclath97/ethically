@@ -68,11 +68,17 @@ data class BrandVerdict(
     val isSample: Boolean,
     /** The scanned product the brand was found from; null when searched by name. */
     val product: ProductInfo? = null,
+    /**
+     * False when none of the product's brands is in our data (e.g. not on Wikidata): then there is no
+     * control chain and no group criteria, only the product's own.
+     */
+    val brandKnown: Boolean = true,
 )
 
 /** A product from Open Food Facts (or Beauty/Products Facts), and which of its brands was used. */
 data class ProductInfo(
     val name: String?,
+    /** The brand used, or, when none is known, the brands listed on the product (comma-separated). */
     val brand: String,
     /** The brand was guessed from the product name, not listed on the product. */
     val brandInferred: Boolean,

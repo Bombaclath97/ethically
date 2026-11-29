@@ -11,6 +11,8 @@ import org.chifinanzi.core.products.BrandPicker
 import org.chifinanzi.core.products.OpenFacts
 import org.chifinanzi.core.products.Product
 import org.chifinanzi.shared.model.BrandVerdict
+import org.chifinanzi.shared.model.Company
+import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.ProductInfo
 
 private const val USER_AGENT = "chifinanzi-app/0.1 (open source ethical shopping project)"
@@ -20,11 +22,6 @@ private const val TIMEOUT_MS = 10_000L
 sealed interface BarcodeResult {
     data class Found(
         val verdict: BrandVerdict,
-    ) : BarcodeResult
-
-    /** The product exists, but none of its brands is in our data. */
-    data class UnknownBrands(
-        val product: Product,
     ) : BarcodeResult
 
     /** No Open *Facts database knows the barcode. */
@@ -59,13 +56,29 @@ class BarcodeLookup(
     }
 
     private suspend fun verdictFor(product: Product): BarcodeResult {
+        val productCriteria = repository.productCriteria(product)
         val picked =
             BrandPicker.pick(product, { it.chain.size }) { repository.find(it) }
-                ?: return BarcodeResult.UnknownBrands(product)
+                ?: return BarcodeResult.Found(unknownBrand(product, productCriteria))
         val info = ProductInfo(product.name, picked.guess.name, picked.guess.inferred, product.source, product.url)
         val verdict = picked.resolution
-        return BarcodeResult.Found(
-            verdict.copy(product = info, criteria = repository.productCriteria(product) + verdict.criteria),
+        return BarcodeResult.Found(verdict.copy(product = info, criteria = productCriteria + verdict.criteria))
+    }
+
+    /** None of the brands is in our data: still worth showing what is known about the product itself. */
+    private fun unknownBrand(
+        product: Product,
+        productCriteria: List<CriterionResult>,
+    ): BrandVerdict {
+        val listed = product.brands.joinToString()
+        val subject = Company(product.brands.firstOrNull() ?: product.name ?: product.barcode, "")
+        return BrandVerdict(
+            brand = subject,
+            chain = listOf(subject),
+            criteria = productCriteria,
+            isSample = false,
+            product = ProductInfo(product.name, listed, false, product.source, product.url),
+            brandKnown = false,
         )
     }
 

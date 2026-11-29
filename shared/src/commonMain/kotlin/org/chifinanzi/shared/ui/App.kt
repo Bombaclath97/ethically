@@ -54,7 +54,6 @@ import org.chifinanzi.shared.resources.scan
 import org.chifinanzi.shared.resources.scan_soon
 import org.chifinanzi.shared.resources.tagline
 import org.chifinanzi.shared.resources.try_examples
-import org.chifinanzi.shared.resources.unknown_brands
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -81,11 +80,6 @@ private sealed interface Lookup {
     ) : Lookup
 
     data object Offline : Lookup
-
-    data class UnknownBrands(
-        val product: String,
-        val brands: String,
-    ) : Lookup
 }
 
 /**
@@ -119,8 +113,6 @@ private suspend fun lookUp(
     if (!Barcode.isValid(query)) return repository.find(query)?.let { Lookup.Found(it) } ?: Lookup.NotFound(query)
     return when (val r = barcodes.lookUp(query)) {
         is BarcodeResult.Found -> Lookup.Found(r.verdict)
-        is BarcodeResult.UnknownBrands ->
-            Lookup.UnknownBrands(r.product.name ?: query, r.product.brands.joinToString())
         BarcodeResult.ProductNotFound -> Lookup.ProductNotFound(query)
         BarcodeResult.Offline -> Lookup.Offline
     }
@@ -253,7 +245,6 @@ private fun LookupMessage(lookup: Lookup) {
             is Lookup.NotFound -> stringResource(Res.string.not_found, lookup.query)
             is Lookup.ProductNotFound -> stringResource(Res.string.product_not_found, lookup.barcode)
             Lookup.Offline -> stringResource(Res.string.offline)
-            is Lookup.UnknownBrands -> stringResource(Res.string.unknown_brands, lookup.product, lookup.brands)
             Lookup.Idle, is Lookup.Found -> return
         }
     Text(message, color = MaterialTheme.colorScheme.error)
