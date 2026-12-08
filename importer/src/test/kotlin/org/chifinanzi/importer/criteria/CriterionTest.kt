@@ -1,8 +1,11 @@
 package org.chifinanzi.importer.criteria
 
+import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class CriterionTest {
     private val criterion =
@@ -43,6 +46,28 @@ class CriterionTest {
         assertEquals("nel database ONU", italian.rules.single().reason)
         assertEquals(mapOf("e" to "servizi", "g" to "natural resources"), italian.glossary) // merged per code
         assertEquals("English note", italian.note)
+    }
+
+    @Test
+    fun `product rules need canonical values and a product criterion`() {
+        val rule = Rule(Match.PRODUCT, listOf("en:leaping-bunny"), outcome = Outcome.POSITIVE, reason = "", field = "f")
+        assertFailsWith<IllegalArgumentException> { rule.copy(values = listOf("en:Leaping bunny")) }
+        assertFailsWith<IllegalArgumentException> { Criterion("x", "X", "", listOf(rule)) } // scope: group
+        Criterion("x", "X", "", listOf(rule), scope = Scope.PRODUCT, databases = listOf("openbeautyfacts"))
+        assertFailsWith<IllegalArgumentException> { criterion.copy(databases = listOf("openbeautyfacts")) }
+    }
+
+    @Test
+    fun `every criterion in data loads`() {
+        val all = CriterionLoader.load(Path("../data/criteria"))
+        assertTrue(all.size >= 10)
+        assertEquals(all.size, all.map { it.id }.toSet().size, "duplicate criterion ids")
+        for (c in all) {
+            // Every rule has a translated reason: one for all, or one per rule.
+            for ((lang, t) in c.translations) {
+                assertTrue(t.reason != null || t.reasons.size == c.rules.size, "${c.id}/$lang: reasons")
+            }
+        }
     }
 
     @Test

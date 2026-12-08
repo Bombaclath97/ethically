@@ -57,6 +57,19 @@ class EvaluatorTest {
     }
 
     @Test
+    fun `brand scope ignores the controllers, owners scope ignores the brand`() {
+        // brand 1 (arms) <- group 2 (arms)
+        val e = evaluator(mapOf(1L to setOf(arms), 2L to setOf(arms)))
+        val brand = e.evaluate(criterion.copy(scope = Scope.BRAND), listOf(1, 2))
+        assertEquals(listOf("Q1"), brand.findings.map { it.entity })
+        val owners = e.evaluate(criterion.copy(scope = Scope.OWNERS), listOf(1, 2))
+        assertEquals(listOf("Q2"), owners.findings.map { it.entity })
+        assertNull(e.evaluate(criterion.copy(scope = Scope.OWNERS), listOf(1)).outcome)
+        // The app database stores facts per company, whatever the scope.
+        assertEquals(1, e.findingsOn(criterion.copy(scope = Scope.OWNERS), 1).size)
+    }
+
+    @Test
     fun `tolerates cycles in the class graph`() {
         // Wikidata has some P279 cycles: a <-> b. Must terminate and simply not match.
         val e = Evaluator({ setOf(10L) }, { if (it == 10L) setOf(11L) else setOf(10L) }, { "Q$it" })

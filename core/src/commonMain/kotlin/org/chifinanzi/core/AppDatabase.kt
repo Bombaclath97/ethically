@@ -14,7 +14,7 @@ package org.chifinanzi.core
  */
 object AppDatabase {
     /** Bump on any incompatible change; the app refuses a database with another version. */
-    const val SCHEMA_VERSION = 2
+    const val SCHEMA_VERSION = 3
     const val FILE_NAME = "chifinanzi.db"
 
     const val META = "meta"
@@ -37,8 +37,18 @@ object AppDatabase {
         const val SOURCES = "sources"
     }
 
-    /** Values of `criterion.scope`. */
+    // Values of `criterion.scope`: which findings along the control chain count.
+
+    /** The brand and every company controlling it: a fact about a controller applies to its brands. */
     const val SCOPE_GROUP = "group"
+
+    /** The brand alone (e.g. a certification of that brand): facts about its controllers do not count. */
+    const val SCOPE_BRAND = "brand"
+
+    /** Only the companies controlling the brand (e.g. a parent company's policy), not the brand itself. */
+    const val SCOPE_OWNERS = "owners"
+
+    /** The scanned product itself, judged by the app with the product rules. */
     const val SCOPE_PRODUCT = "product"
 
     /** Values of `finding.outcome` and `product_rule.outcome`. */
@@ -55,8 +65,11 @@ object AppDatabase {
                 "PRIMARY KEY (norm, entity)) WITHOUT ROWID",
             "CREATE TABLE $CONTROLLER (entity INTEGER NOT NULL, controller INTEGER NOT NULL, " +
                 "PRIMARY KEY (entity, controller)) WITHOUT ROWID",
-            // position: display order; scope: SCOPE_GROUP (findings below) or SCOPE_PRODUCT (product rules).
-            "CREATE TABLE $CRITERION (id TEXT PRIMARY KEY, position INTEGER NOT NULL, scope TEXT NOT NULL)",
+            // position: display order; scope: SCOPE_GROUP, SCOPE_BRAND, SCOPE_OWNERS (findings below) or
+            // SCOPE_PRODUCT (product rules); databases: for product criteria, the Open *Facts databases whose
+            // products they apply to (space-separated, e.g. "openbeautyfacts"), NULL for all.
+            "CREATE TABLE $CRITERION (id TEXT PRIMARY KEY, position INTEGER NOT NULL, scope TEXT NOT NULL, " +
+                "databases TEXT)",
             // checked: the sources looked at, shown when nothing is found.
             "CREATE TABLE $CRITERION_TEXT (criterion TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, " +
                 "note TEXT, checked TEXT, PRIMARY KEY (criterion, lang)) WITHOUT ROWID",
@@ -104,6 +117,21 @@ fun controlChain(
 }
 
 enum class Outcome { NEGATIVE, POSITIVE }
+
+/**
+ * The companies of [chain] (the brand first) whose findings count for a criterion with [scope]
+ * (one of the `AppDatabase.SCOPE_*` values).
+ */
+fun <T> chainFor(
+    scope: String,
+    chain: List<T>,
+): List<T> =
+    when (scope) {
+        AppDatabase.SCOPE_BRAND -> chain.take(1)
+        AppDatabase.SCOPE_OWNERS -> chain.drop(1)
+        AppDatabase.SCOPE_PRODUCT -> emptyList()
+        else -> chain
+    }
 
 /** A criterion is negative if any company in the chain has a negative finding, else positive if any has one. */
 fun lightOf(outcomes: Collection<Outcome>): Outcome? =

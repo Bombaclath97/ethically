@@ -31,7 +31,8 @@ data class Verdict(
 /**
  * Evaluates criteria along a control chain (the brand and every company that controls it).
  * Propagation is "down": a fact about a controlling company applies to all the brands it controls,
- * because buying the brand finances the group.
+ * because buying the brand finances the group. A criterion's [Scope] can narrow that to the brand
+ * alone or to its owners alone.
  *
  * Data access is passed in as functions so the logic can be tested without a snapshot.
  */
@@ -47,10 +48,7 @@ class Evaluator(
         criterion: Criterion,
         chain: List<Long>,
     ): Verdict {
-        val findings =
-            chain.flatMap { node ->
-                criterion.rules.flatMap { rule -> findings(criterion, rule, node) }
-            }
+        val findings = criterion.judged(chain).flatMap { node -> findingsOn(criterion, node) }
         val outcome =
             when {
                 findings.any { it.outcome == Outcome.NEGATIVE } -> Outcome.NEGATIVE
@@ -59,6 +57,15 @@ class Evaluator(
             }
         return Verdict(criterion.id, outcome, findings)
     }
+
+    /**
+     * The facts about one company that make [criterion] fire, whatever its scope: whether they count for
+     * a brand depends on where the company is in its chain ([Criterion.judged]).
+     */
+    fun findingsOn(
+        criterion: Criterion,
+        node: Long,
+    ): List<Finding> = criterion.rules.flatMap { rule -> findings(criterion, rule, node) }
 
     private fun findings(
         criterion: Criterion,

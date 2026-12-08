@@ -7,7 +7,6 @@ import org.chifinanzi.importer.criteria.Criterion
 import org.chifinanzi.importer.criteria.Evaluator
 import org.chifinanzi.importer.criteria.Match
 import org.chifinanzi.importer.criteria.Outcome
-import org.chifinanzi.importer.criteria.Scope
 import org.chifinanzi.importer.ownership.BUSINESS_WORDS
 import org.chifinanzi.importer.ownership.RawEdge
 import org.chifinanzi.importer.ownership.Territory
@@ -175,11 +174,12 @@ class AppDbExport(
         return criteria.flatMap { criterion ->
             val textLangs = listOf(EN) + criterion.translations.keys
             nodes.flatMap { node ->
-                val base = evaluators.getValue(EN).evaluate(criterion, listOf(node)).findings
+                // Facts about each company alone, whatever the scope: the app applies the scope on the chain.
+                val base = evaluators.getValue(EN).findingsOn(criterion, node)
                 val exported = base.map { ExportFinding(node, criterion.id, it.outcome, it.source) }
                 for (lang in textLangs) {
                     val localized = criterion.localized(lang)
-                    val found = evaluators.getValue(lang).evaluate(localized, listOf(node)).findings
+                    val found = evaluators.getValue(lang).findingsOn(localized, node)
                     check(found.size == base.size) { "Findings differ by language for Q$node, ${criterion.id}" }
                     found.forEachIndexed { i, f ->
                         val detail =
@@ -254,8 +254,8 @@ class AppDbExport(
             insert(db, AppDatabase.CONTROLLER, 2, controllers.flatMap { (e, cs) -> cs.map { e to it } }) {
                 listOf(it.first, it.second)
             }
-            insert(db, AppDatabase.CRITERION, 3, criteria.withIndex().toList()) { (i, c) ->
-                listOf(c.id, i, if (c.scope == Scope.PRODUCT) AppDatabase.SCOPE_PRODUCT else AppDatabase.SCOPE_GROUP)
+            insert(db, AppDatabase.CRITERION, 4, criteria.withIndex().toList()) { (i, c) ->
+                listOf(c.id, i, c.scope.dbName, c.databases.joinToString(" ").ifEmpty { null })
             }
             val criterionTexts =
                 criteria.flatMap { c ->
@@ -326,7 +326,10 @@ class AppDbExport(
             AppDatabase.Meta.SOURCES to
                 "Wikidata (CC0); chifinanzi data/ (CC BY-SA 4.0), including the UN OHCHR database of business " +
                 "enterprises as transcribed on English Wikipedia (CC BY-SA 4.0); references to exclusions by " +
-                "Norges Bank Investment Management (source: NBIM; not licensed, see data/claims/exclusions/README.md)",
+                "Norges Bank Investment Management (source: NBIM; not licensed, see " +
+                "data/claims/exclusions/README.md); hand-picked samples of the Leaping Bunny approved brands " +
+                "(Cruelty Free International) and of PETA's cruelty-free list (not licensed, see " +
+                "data/claims/cruelty-free/README.md)",
         )
 
     private fun <T> insert(

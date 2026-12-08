@@ -2,7 +2,10 @@ package org.chifinanzi.core.products
 
 import org.chifinanzi.core.Outcome
 
-/** A rule on the scanned product: [field] (from Open Food Facts) has one of [values]. */
+/**
+ * A rule on the scanned product: [field] (from Open Food Facts) has one of [values], compared as
+ * [canonicalTag]s.
+ */
 data class ProductRule(
     val id: Long,
     val criterion: String,
@@ -17,7 +20,7 @@ data class ProductMatch(
     val value: String,
 )
 
-/** The rules [product] matches, in rule order. */
+/** The rules [product] matches, in rule order (each value at most once per rule). */
 fun matchProductRules(
     rules: List<ProductRule>,
     product: Product,
@@ -25,9 +28,24 @@ fun matchProductRules(
     rules.flatMap { rule ->
         product.facts[rule.field]
             .orEmpty()
-            .filter { it in rule.values }
+            .filter { canonicalTag(it) in rule.values }
+            .distinctBy(::canonicalTag)
             .map { ProductMatch(rule, it) }
     }
+
+private val NOT_TAG_CHARS = Regex("[^\\p{L}\\p{N}]+")
+
+/**
+ * A tag as Open Food Facts canonicalizes it: "en:Leaping bunny" -> "en:leaping-bunny". The API returns
+ * tags the taxonomy does not know (often the case for cosmetics labels on Open Beauty Facts) as typed,
+ * while the site's own search matches them in this form.
+ */
+fun canonicalTag(value: String): String {
+    val lang = value.substringBefore(':', "")
+    val name = value.substringAfter(':')
+    val canonical = name.lowercase().replace(NOT_TAG_CHARS, "-").trim('-')
+    return if (lang.isEmpty()) canonical else "${lang.lowercase()}:$canonical"
+}
 
 /** "en:palm-oil" -> "palm oil", "d" -> "D": a matched value as people read it. */
 fun displayValue(value: String): String =

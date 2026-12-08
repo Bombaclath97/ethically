@@ -33,20 +33,32 @@ class DatabaseVerdictRepositoryTest {
             "INSERT INTO entity VALUES (1, 'Booking.com'), (2, 'Booking Holdings'), (3, 'Booking (film)')",
             "INSERT INTO name VALUES ('booking com', 1, 0), ('booking', 1, 0), ('booking', 3, 1)",
             "INSERT INTO controller VALUES (1, 2), (2, 1)", // a cycle in the data must not loop
-            "INSERT INTO criterion VALUES ('weapons', 0, 'group'), ('occupation', 1, 'group'), " +
-                "('palm-oil', 2, 'product')",
+            "INSERT INTO criterion VALUES ('weapons', 0, 'group', NULL), ('occupation', 1, 'group', NULL), " +
+                "('palm-oil', 2, 'product', NULL), ('cruelty-free', 3, 'brand', NULL), " +
+                "('animal-testing', 4, 'owners', NULL), ('vegan', 5, 'product', 'openbeautyfacts')",
             "INSERT INTO criterion_text VALUES ('weapons', 'en', 'Weapons', NULL, 'Wikidata'), " +
                 "('weapons', 'it', 'Armi', NULL, 'Wikidata'), " +
                 "('occupation', 'en', 'Occupation', 'UN caveat', 'UN database'), " +
                 "('occupation', 'it', 'Occupazione', 'Avvertenza ONU', 'database ONU'), " +
-                "('palm-oil', 'en', 'Palm oil', NULL, 'ingredients')",
+                "('palm-oil', 'en', 'Palm oil', NULL, 'ingredients'), " +
+                "('cruelty-free', 'en', 'Cruelty-free', NULL, 'Leaping Bunny'), " +
+                "('animal-testing', 'en', 'Animal testing in the group', NULL, 'PETA'), " +
+                "('vegan', 'en', 'Vegan', NULL, 'ingredients')",
             "INSERT INTO product_rule VALUES " +
                 "(0, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil', 'negative'), " +
-                "(1, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil-free', 'positive')",
-            "INSERT INTO product_rule_text VALUES (0, 'en', 'contains palm oil'), (1, 'en', 'palm oil free')",
-            "INSERT INTO finding VALUES (0, 2, 'occupation', 'negative', 'https://example.org/report')",
+                "(1, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil-free', 'positive'), " +
+                "(2, 'vegan', 'ingredients_analysis_tags', 'en:non-vegan', 'negative')",
+            "INSERT INTO product_rule_text VALUES (0, 'en', 'contains palm oil'), (1, 'en', 'palm oil free'), " +
+                "(2, 'en', 'not vegan')",
+            // Brand-scoped facts count only on the brand, owner-scoped ones only on its owners.
+            "INSERT INTO finding VALUES (0, 2, 'occupation', 'negative', 'https://example.org/report'), " +
+                "(1, 1, 'cruelty-free', 'positive', 'https://example.org/1'), " +
+                "(2, 2, 'cruelty-free', 'negative', 'https://example.org/2'), " +
+                "(3, 2, 'animal-testing', 'negative', 'https://example.org/3'), " +
+                "(4, 1, 'animal-testing', 'negative', 'https://example.org/4')",
             "INSERT INTO finding_text VALUES (0, 'en', 'in the UN database', '(e) services'), " +
-                "(0, 'it', 'nel database ONU', '(e) servizi')",
+                "(0, 'it', 'nel database ONU', '(e) servizi'), (1, 'en', 'certified', ''), " +
+                "(2, 'en', 'tests', ''), (3, 'en', 'tests', ''), (4, 'en', 'tests', '')",
         ).forEach(db::execSQL)
         return DatabaseVerdictRepository(db)
     }
@@ -70,7 +82,8 @@ class DatabaseVerdictRepositoryTest {
     fun `a finding on a controller colors the brand, with texts in every language`() =
         runTest {
             val v = build().use { it.find("booking.com") }!!
-            assertEquals(listOf("weapons", "occupation"), v.criteria.map { it.id }) // product criteria: only scanning
+            // Product criteria: only when scanning.
+            assertEquals(listOf("weapons", "occupation", "cruelty-free", "animal-testing"), v.criteria.map { it.id })
             assertEquals(Light.NO_DATA, v.criteria[0].light)
             assertEquals("Wikidata", v.criteria[0].checked?.get("en")) // looked, nothing found
             val occupation = v.criteria[1]
@@ -80,6 +93,44 @@ class DatabaseVerdictRepositoryTest {
             assertEquals("nel database ONU", f.reason.get("it"))
             assertEquals("(e) services", f.detail.get("de"))
             assertEquals("Avvertenza ONU", occupation.note?.get("it"))
+        }
+
+    @Test
+    fun `brand and owners scopes pick their part of the chain`() =
+        runTest {
+            val v = build().use { it.find("booking.com") }!!
+            val brand = v.criteria.single { it.id == "cruelty-free" }
+            assertEquals(Light.GREEN, brand.light) // the owner's negative fact is not about this brand
+            assertEquals(listOf("Q1"), brand.findings.map { it.company.qid })
+            val owners = v.criteria.single { it.id == "animal-testing" }
+            assertEquals(Light.RED, owners.light) // the brand's own fact is not about its owners
+            assertEquals(listOf("https://example.org/3"), owners.findings.map { it.sourceUrl })
+        }
+
+    @Test
+    fun `a criterion on the owners of a brand nobody controls has nothing to look at`() =
+        runTest {
+            build().use { repo ->
+                val db = BundledSQLiteDriver().open(file.path)
+                db.execSQL("DELETE FROM controller")
+                db.close()
+                val owners = repo.find("booking.com")!!.criteria.single { it.id == "animal-testing" }
+                assertEquals(Light.NO_DATA, owners.light)
+                assertNull(owners.checked)
+            }
+        }
+
+    @Test
+    fun `product criteria can be limited to some Open Facts databases`() =
+        runTest {
+            build().use { repo ->
+                val facts = mapOf("ingredients_analysis_tags" to listOf("en:non-vegan"))
+                val food = Product("1", "Cheese", emptyList(), "openfoodfacts", facts)
+                assertEquals(listOf("palm-oil"), repo.productCriteria(food).map { it.id })
+                val cream = food.copy(source = "openbeautyfacts")
+                val vegan = repo.productCriteria(cream).single { it.id == "vegan" }
+                assertEquals(Light.RED, vegan.light)
+            }
         }
 
     @Test
@@ -97,7 +148,7 @@ class DatabaseVerdictRepositoryTest {
                             "ingredients_analysis_tags" to listOf("en:palm-oil"),
                         ),
                     )
-                val palm = repo.productCriteria(nutella).single()
+                val palm = repo.productCriteria(nutella).single { it.id == "palm-oil" }
                 assertEquals(Light.RED, palm.light)
                 assertEquals(Scope.PRODUCT, palm.scope)
                 assertEquals(
@@ -116,7 +167,7 @@ class DatabaseVerdictRepositoryTest {
                         .get("en"),
                 )
                 // No ingredient analysis on the product: "no data", not "nothing found".
-                val bare = repo.productCriteria(nutella.copy(facts = emptyMap())).single()
+                val bare = repo.productCriteria(nutella.copy(facts = emptyMap())).single { it.id == "palm-oil" }
                 assertEquals(Light.NO_DATA, bare.light)
                 assertNull(bare.checked)
             }

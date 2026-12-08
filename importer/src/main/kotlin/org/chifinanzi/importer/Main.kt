@@ -15,9 +15,12 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import org.chifinanzi.core.AppDatabase
+import org.chifinanzi.core.lightOf
 import org.chifinanzi.core.products.Barcode
 import org.chifinanzi.core.products.BrandPicker
 import org.chifinanzi.core.products.Product
+import org.chifinanzi.core.products.ProductRule
+import org.chifinanzi.core.products.matchProductRules
 import org.chifinanzi.importer.appdb.AppDbExport
 import org.chifinanzi.importer.claims.ClaimLoader
 import org.chifinanzi.importer.claims.DEFAULT_OHCHR_EDITION
@@ -31,6 +34,7 @@ import org.chifinanzi.importer.criteria.CriterionLoader
 import org.chifinanzi.importer.criteria.Evaluator
 import org.chifinanzi.importer.criteria.Finding
 import org.chifinanzi.importer.criteria.Outcome
+import org.chifinanzi.importer.criteria.Scope
 import org.chifinanzi.importer.criteria.Verdict
 import org.chifinanzi.importer.ownership.OwnershipResolver
 import org.chifinanzi.importer.ownership.Resolution
@@ -45,6 +49,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
+import org.chifinanzi.core.Outcome as CoreOutcome
 
 private const val MISSING_SNAPSHOT = "Snapshot missing: run `wikidata-snapshot` first."
 private val DEFAULT_CRITERIA = Path("data/criteria")
@@ -202,14 +207,54 @@ class VerdictCommand : CliktCommand(name = "verdict") {
     override fun run() {
         val db = Snapshot(cache, ::echo).dbPath
         if (!db.exists()) return echo(MISSING_SNAPSHOT, err = true)
+        val criteria = CriterionLoader.load(criteriaDir).map { it.localized(lang) }
+        val (productCriteria, groupCriteria) = criteria.partition { it.scope == Scope.PRODUCT }
+        val fields = productCriteria.flatMap { c -> c.rules.mapNotNull { it.field } }.toSet()
+        val product = barcode?.let { findProduct(it, fields) }
+        if (barcode == null || product != null) explain(db, product, productCriteria, groupCriteria)
+    }
+
+    private fun explain(
+        db: Path,
+        product: Product?,
+        productCriteria: List<Criterion>,
+        groupCriteria: List<Criterion>,
+    ) {
         SnapshotDb(db).use { snapshot ->
             val resolver = OwnershipResolver(snapshot)
-            val r =
-                (barcode?.let { resolveBarcode(it, resolver) } ?: brand?.let { resolveBrand(it, resolver) }) ?: return
+            product?.let { printProduct(it, productCriteria) }
+            val r = (product?.let { pickBrand(it, resolver) } ?: brand?.let { resolveBrand(it, resolver) }) ?: return
             echo("${r.label} (${r.qid}) — ${r.description.orEmpty()}")
             echo("Control chain: " + r.chain.joinToString(" → ") { "${snapshot.label(numericQid(it))} ($it)" })
-            printCriteria(evaluatorFor(snapshot), r)
+            printCriteria(evaluatorFor(snapshot), r, groupCriteria)
         }
+    }
+
+    /** The product criteria, judged on [product] as the app does. */
+    private fun printProduct(
+        product: Product,
+        criteria: List<Criterion>,
+    ) {
+        echo("Product: ${product.name ?: "(no name)"} — ${product.url}")
+        echo("Listed brands: ${product.brands.ifEmpty { listOf("none") }.joinToString()}")
+        for (c in criteria.filter { it.databases.isEmpty() || product.source in it.databases }) {
+            val rules =
+                c.rules.mapIndexed { i, r ->
+                    val outcome = if (r.outcome == Outcome.NEGATIVE) CoreOutcome.NEGATIVE else CoreOutcome.POSITIVE
+                    ProductRule(i.toLong(), c.id, r.field!!, r.values.toSet(), outcome)
+                }
+            val matches = matchProductRules(rules, product)
+            val looked = rules.any { product.facts[it.field].orEmpty().isNotEmpty() }
+            val light =
+                when (lightOf(matches.map { it.rule.outcome })) {
+                    CoreOutcome.NEGATIVE -> "🔴"
+                    CoreOutcome.POSITIVE -> "🟢"
+                    null -> if (looked) "⚪ nothing found" else "⚪ no data"
+                }
+            echo("\n${c.name} (product): $light")
+            matches.forEach { m -> echo("  why:    ${c.rules[m.rule.id.toInt()].reason}: ${m.value}") }
+        }
+        echo("")
     }
 
     private fun resolveBrand(
@@ -218,13 +263,10 @@ class VerdictCommand : CliktCommand(name = "verdict") {
     ): Resolution? =
         resolver.resolve(name, hint).takeIf { it.qid != null } ?: null.also { echo("$name: not found on Wikidata.") }
 
-    private fun resolveBarcode(
-        code: String,
+    private fun pickBrand(
+        product: Product,
         resolver: OwnershipResolver,
     ): Resolution? {
-        val product = findProduct(code) ?: return null
-        echo("Product: ${product.name ?: "(no name)"} — ${product.url}")
-        echo("Listed brands: ${product.brands.ifEmpty { listOf("none") }.joinToString()}")
         val picked =
             BrandPicker.pick(product, { it.chain.size }) { name ->
                 resolver.resolve(name, hint).takeIf { it.qid != null }
@@ -238,11 +280,14 @@ class VerdictCommand : CliktCommand(name = "verdict") {
         return picked?.resolution
     }
 
-    private fun findProduct(code: String): Product? =
+    private fun findProduct(
+        code: String,
+        fields: Set<String>,
+    ): Product? =
         if (!Barcode.isValid(code)) {
             null.also { echo("$code is not a valid barcode (wrong check digit?).", err = true) }
         } else {
-            ProductClient(cache).lookup(code)
+            ProductClient(cache, fields).lookup(code)
                 ?: null.also { echo("$code: not found on Open Food Facts / Open Beauty Facts / Open Products Facts.") }
         }
 
@@ -258,14 +303,16 @@ class VerdictCommand : CliktCommand(name = "verdict") {
     private fun printCriteria(
         evaluator: Evaluator,
         r: Resolution,
+        criteria: List<Criterion>,
     ) {
-        for (criterion in CriterionLoader.load(criteriaDir).map { it.localized(lang) }) {
-            val v = evaluator.evaluate(criterion, r.chain.map(::numericQid))
+        for (criterion in criteria) {
+            val chain = r.chain.map(::numericQid)
+            val v = evaluator.evaluate(criterion, chain)
             val light =
                 when (v.outcome) {
                     Outcome.NEGATIVE -> "🔴"
                     Outcome.POSITIVE -> "🟢"
-                    null -> "⚪ no data"
+                    null -> if (criterion.judged(chain).isEmpty()) "⚪ no data" else "⚪ nothing found"
                 }
             echo("\n${criterion.name}: $light")
             v.findings.forEach { printFinding(it, criterion) }
