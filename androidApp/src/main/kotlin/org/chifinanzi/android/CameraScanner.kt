@@ -28,11 +28,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -51,16 +55,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -83,10 +83,14 @@ import org.chifinanzi.shared.resources.scan_hint
 import org.chifinanzi.shared.resources.scan_read
 import org.chifinanzi.shared.resources.torch_off
 import org.chifinanzi.shared.resources.torch_on
+import org.chifinanzi.shared.resources.type_code
 import org.chifinanzi.shared.ui.theme.AppIcons
 import org.chifinanzi.shared.ui.theme.AppTheme
+import org.chifinanzi.shared.ui.theme.Ink
 import org.chifinanzi.shared.ui.theme.LightBadge
 import org.chifinanzi.shared.ui.theme.LightLevel
+import org.chifinanzi.shared.ui.theme.Lime
+import org.chifinanzi.shared.ui.theme.VioletRaised
 import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -97,23 +101,19 @@ private val FrameMaxWidth = 360.dp
 private const val FRAME_ASPECT = 0.58f
 private const val FRAME_ABOVE_CENTER = 0.08f
 private const val DIM_ALPHA = 0.6f
-private const val CHROME_ALPHA = 0.45f
-private const val LASER_ALPHA = 0.85f
+private const val CHROME_ALPHA = 0.85f
+private const val LASER_ALPHA = 0.6f
 private const val LASER_MILLIS = 1600
 private const val CONFIRM_MILLIS = 450L
-private const val ARC_LEFT = 180f
-private const val ARC_QUARTER = 90f
 
-/** Light indigo: visible on any camera image, in both themes, and not a traffic-light color. */
-private val Laser = Color(0xFFBFC2FF)
-private val FrameRadius = 18.dp
-private val CornerLength = 34.dp
-private val CornerStroke = 5.dp
+private val FrameRadius = 32.dp
+private val FrameStroke = 5.dp
 private val LaserStroke = 2.dp
 private val LaserInset = 14.dp
 private val HintGap = 20.dp
 private val ChromeButton = 48.dp
 private val ReadBadge = 26.dp
+private val TypeButtonHeight = 56.dp
 
 /**
  * Full-screen camera scanner: asks for the camera permission, then reports the first barcode read, after a short
@@ -211,9 +211,6 @@ private fun LiveScanner(
         Modifier.fillMaxWidth().safeDrawingPadding().padding(12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        ChromeButton(onClose) {
-            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
-        }
         if (hasFlash) {
             ChromeButton({ torch = !torch }, active = torch) {
                 Icon(
@@ -221,7 +218,26 @@ private fun LiveScanner(
                     contentDescription = stringResource(if (torch) Res.string.torch_off else Res.string.torch_on),
                 )
             }
+        } else {
+            Spacer(Modifier.size(ChromeButton))
         }
+        ChromeButton(onClose) {
+            Icon(AppIcons.Close, contentDescription = stringResource(Res.string.close))
+        }
+    }
+    TypeCodeButton(onClose)
+}
+
+/** Typing the code is done in the home screen's search field, which takes barcodes too: this goes back there. */
+@Composable
+private fun TypeCodeButton(onClose: () -> Unit) {
+    Box(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), contentAlignment = Alignment.BottomCenter) {
+        Button(
+            onClick = onClose,
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(containerColor = VioletRaised, contentColor = Color.White),
+            modifier = Modifier.fillMaxWidth().heightIn(min = TypeButtonHeight),
+        ) { Text(stringResource(Res.string.type_code), style = MaterialTheme.typography.labelLarge) }
     }
 }
 
@@ -233,7 +249,7 @@ private fun ScanStatus(read: String?) {
         Text(
             stringResource(Res.string.scan_hint),
             color = Color.White,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center,
         )
     } else {
@@ -261,8 +277,8 @@ private fun ChromeButton(
         modifier = Modifier.size(ChromeButton),
         colors =
             IconButtonDefaults.iconButtonColors(
-                containerColor = if (active) Color.White else Color.Black.copy(alpha = CHROME_ALPHA),
-                contentColor = if (active) Color.Black else Color.White,
+                containerColor = if (active) Lime else VioletRaised.copy(alpha = CHROME_ALPHA),
+                contentColor = if (active) Ink else Color.White,
             ),
         content = content,
     )
@@ -276,8 +292,8 @@ private fun Viewfinder(
     top: Dp,
     success: Boolean,
 ) {
-    val markColor = if (success) AppTheme.lights.green.strong else Color.White
-    val laserColor = Laser
+    val markColor = if (success) AppTheme.lights.green.strong else Lime
+    val laserColor = Lime
     val sweep by rememberInfiniteTransition(label = "laser").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -288,9 +304,9 @@ private fun Viewfinder(
         val frame = Size(width.toPx(), height.toPx())
         val origin = Offset((size.width - frame.width) / 2, top.toPx())
         val radius = CornerRadius(FrameRadius.toPx())
-        drawRect(Color.Black.copy(alpha = DIM_ALPHA))
+        drawRect(Ink.copy(alpha = DIM_ALPHA))
         drawRoundRect(Color.Transparent, origin, frame, radius, blendMode = BlendMode.Clear)
-        drawCorners(origin, frame, markColor)
+        drawRoundRect(markColor, origin, frame, radius, style = Stroke(FrameStroke.toPx()))
         if (!success) {
             val inset = LaserInset.toPx()
             val y = origin.y + inset + (frame.height - 2 * inset) * sweep
@@ -302,35 +318,6 @@ private fun Viewfinder(
                 StrokeCap.Round,
             )
         }
-    }
-}
-
-private fun DrawScope.drawCorners(
-    origin: Offset,
-    frame: Size,
-    color: Color,
-) {
-    val l = CornerLength.toPx()
-    val r = FrameRadius.toPx()
-    val stroke = Stroke(CornerStroke.toPx(), cap = StrokeCap.Round)
-    // One corner mark (top-left), following the frame's rounded corner; mirrored for the other three.
-    val mark =
-        Path().apply {
-            moveTo(0f, l)
-            lineTo(0f, r)
-            arcTo(Rect(0f, 0f, 2 * r, 2 * r), ARC_LEFT, ARC_QUARTER, forceMoveTo = false)
-            lineTo(l, 0f)
-        }
-    listOf(
-        Triple(origin, 1f, 1f),
-        Triple(Offset(origin.x + frame.width, origin.y), -1f, 1f),
-        Triple(Offset(origin.x, origin.y + frame.height), 1f, -1f),
-        Triple(Offset(origin.x + frame.width, origin.y + frame.height), -1f, -1f),
-    ).forEach { (corner, sx, sy) ->
-        withTransform({
-            translate(corner.x, corner.y)
-            scale(sx, sy, pivot = Offset.Zero)
-        }) { drawPath(mark, color, style = stroke) }
     }
 }
 

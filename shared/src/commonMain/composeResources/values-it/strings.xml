@@ -90,4 +90,47 @@
         <item quantity="one">%1$d criterio fuori dalle tue scelte è rosso</item>
         <item quantity="other">%1$d criteri fuori dalle tue scelte sono rossi</item>
     </plurals>
+    <string name="home_tagline">Scansiona un prodotto: vedi chi lo controlla e cosa fa.</string>
+    <string name="scan_short">Scansiona</string>
+    <string name="search_placeholder">Cerca un marchio o un codice</string>
+    <string name="home_sources">Wikidata · Open Food Facts · NBIM · PETA · %1$s</string>
+    <string name="info">Info, fonti e licenze</string>
+    <string name="who_behind">Chi c’è dietro</string>
+    <string name="chain_owned_by">di proprietà di</string>
+    <string name="result_none">Nessun problema</string>
+    <string name="result_among">tra le tue scelte</string>
+    <string name="result_yellow_sub">tra le tue scelte, ma leggi sotto</string>
+    <string name="result_green_sub">trovato tra le tue scelte</string>
+    <string name="result_nodata_sub">non ne sappiamo ancora abbastanza</string>
+    <string name="details_hide">Nascondi i dettagli</string>
+    <string name="choices_count">%1$d attive su %2$d</string>
+    <string name="language_auto">Automatica</string>
+    <string name="language_auto_desc">Automatica usa la lingua del telefono.</string>
+    <string name="language_system_desc">L’app usa la lingua del telefono (italiano o inglese).</string>
+    <string name="choices_intro">Se una scelta accesa trova un problema, il risultato è rosso. Quelle spente le vedi comunque, più in basso nel risultato. Le tue scelte restano su questo telefono.</string>
+    <string name="theme_people">Persone</string>
+    <string name="theme_planet">Pianeta</string>
+    <string name="theme_animals">Animali e salute</string>
+    <string name="theme_other">Altro</string>
+    <string name="info_title">Info</string>
+    <string name="info_lights">Le luci</string>
+    <string name="info_red">un problema tra le tue scelte</string>
+    <string name="info_yellow">un problema solo fuori dalle tue scelte</string>
+    <string name="info_green">nessun problema trovato</string>
+    <string name="info_grey">dati insufficienti</string>
+    <string name="light_name_red">Rosso</string>
+    <string name="light_name_yellow">Giallo</string>
+    <string name="light_name_green">Verde</string>
+    <string name="light_name_grey">Grigio</string>
+    <string name="info_privacy">Privacy</string>
+    <string name="info_privacy_text">Funziona offline. Quando scansioni, a Open Food Facts va solo il codice a barre. Niente account, niente tracciamento.</string>
+    <string name="info_licences">Licenze e codice</string>
+    <string name="info_licences_text">App: GNU AGPL-3.0. Dati: CC BY-SA 4.0 e le licenze qui sopra. Font: Bricolage Grotesque, SIL OFL 1.1.</string>
+    <string name="report_error">Segnala un dato sbagliato</string>
+    <string name="type_code">Scrivi il codice</string>
+    <string name="barcode_label">Codice a barre</string>
+    <plurals name="result_problems">
+        <item quantity="one">%1$d problema</item>
+        <item quantity="other">%1$d problemi</item>
+    </plurals>
 </resources>

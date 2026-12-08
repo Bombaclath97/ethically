@@ -14,22 +14,22 @@
     <path
         android:pathData="M49,31a18,18 0,1 1,0 36a18,18 0,1 1,0 -36z"
         android:strokeWidth="5"
-        android:strokeColor="#FFFFFF" />
+        android:strokeColor="#C6F432" />
     <!-- Handle. -->
     <path
         android:pathData="M63.5,63.5L72,72"
         android:strokeWidth="7"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#C6F432"
         android:strokeLineCap="round" />
     <!-- Red, amber, green. -->
     <path
-        android:fillColor="#FF8A80"
+        android:fillColor="#FF5A4E"
         android:pathData="M49,36.2a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z" />
     <path
-        android:fillColor="#FFD180"
+        android:fillColor="#FFC93C"
         android:pathData="M49,45a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z" />
     <path
-        android:fillColor="#B9F6CA"
+        android:fillColor="#5BE49B"
         android:pathData="M49,53.8a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z" />
     </group>
 </vector>

@@ -90,4 +90,47 @@
         <item quantity="one">%1$d criterion outside your choices is red</item>
         <item quantity="other">%1$d criteria outside your choices are red</item>
     </plurals>
+    <string name="home_tagline">Scan a product: see who controls it and what they do.</string>
+    <string name="scan_short">Scan</string>
+    <string name="search_placeholder">Search a brand or a barcode</string>
+    <string name="home_sources">Wikidata · Open Food Facts · NBIM · PETA · %1$s</string>
+    <string name="info">Info, sources and licences</string>
+    <string name="who_behind">Who is behind it</string>
+    <string name="chain_owned_by">owned by</string>
+    <string name="result_none">No problems</string>
+    <string name="result_among">among your choices</string>
+    <string name="result_yellow_sub">among your choices, but read below</string>
+    <string name="result_green_sub">found among your choices</string>
+    <string name="result_nodata_sub">we do not know enough about this yet</string>
+    <string name="details_hide">Hide details</string>
+    <string name="choices_count">%1$d of %2$d on</string>
+    <string name="language_auto">Automatic</string>
+    <string name="language_auto_desc">Automatic follows the phone’s language.</string>
+    <string name="language_system_desc">The app follows the phone’s language (English or Italian).</string>
+    <string name="choices_intro">If a choice that is on finds a problem, the result is red. The ones that are off still show, lower down in the result. Your choices stay on this phone.</string>
+    <string name="theme_people">People</string>
+    <string name="theme_planet">Planet</string>
+    <string name="theme_animals">Animals and health</string>
+    <string name="theme_other">Other</string>
+    <string name="info_title">Info</string>
+    <string name="info_lights">The lights</string>
+    <string name="info_red">a problem among your choices</string>
+    <string name="info_yellow">a problem only outside your choices</string>
+    <string name="info_green">no problems found</string>
+    <string name="info_grey">not enough data</string>
+    <string name="light_name_red">Red</string>
+    <string name="light_name_yellow">Yellow</string>
+    <string name="light_name_green">Green</string>
+    <string name="light_name_grey">Grey</string>
+    <string name="info_privacy">Privacy</string>
+    <string name="info_privacy_text">Works offline. When you scan, only the barcode goes to Open Food Facts. No account, no tracking.</string>
+    <string name="info_licences">Licences and code</string>
+    <string name="info_licences_text">App: GNU AGPL-3.0. Data: CC BY-SA 4.0 and the licences above. Font: Bricolage Grotesque, SIL OFL 1.1.</string>
+    <string name="report_error">Report wrong data</string>
+    <string name="type_code">Type the code</string>
+    <string name="barcode_label">Barcode</string>
+    <plurals name="result_problems">
+        <item quantity="one">%1$d problem</item>
+        <item quantity="other">%1$d problems</item>
+    </plurals>
 </resources>

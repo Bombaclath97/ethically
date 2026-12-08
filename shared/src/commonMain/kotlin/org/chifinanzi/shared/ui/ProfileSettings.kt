@@ -9,32 +9,47 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.chifinanzi.shared.model.CriterionInfo
-import org.chifinanzi.shared.model.Scope
 import org.chifinanzi.shared.profile.UserProfile
 import org.chifinanzi.shared.resources.Res
-import org.chifinanzi.shared.resources.back
-import org.chifinanzi.shared.resources.choices_summary
-import org.chifinanzi.shared.resources.choose_criteria
-import org.chifinanzi.shared.resources.profile_group
-import org.chifinanzi.shared.resources.profile_intro
-import org.chifinanzi.shared.resources.profile_product
+import org.chifinanzi.shared.resources.choices_intro
+import org.chifinanzi.shared.resources.theme_animals
+import org.chifinanzi.shared.resources.theme_other
+import org.chifinanzi.shared.resources.theme_people
+import org.chifinanzi.shared.resources.theme_planet
 import org.chifinanzi.shared.resources.your_choices
+import org.chifinanzi.shared.ui.theme.Ink
+import org.chifinanzi.shared.ui.theme.Lime
+import org.chifinanzi.shared.ui.theme.MutedText
+import org.chifinanzi.shared.ui.theme.VioletMuted
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
+ * Which theme each criterion of the data belongs to, by id: the user thinks in themes (people, planet,
+ * animals), not in sources. A criterion not listed here goes under "Other".
+ */
+private val THEMES: List<Pair<StringResource, Set<String>>> =
+    listOf(
+        Res.string.theme_people to setOf("human-rights", "occupation", "weapons", "boycott-calls"),
+        Res.string.theme_planet to setOf("fossil-fuels", "green-score", "palm-oil", "labels"),
+        Res.string.theme_animals to
+            setOf("animal-testing", "cruelty-free", "cruelty-free-label", "vegan", "tobacco"),
+    )
+
+/**
  * Where the user chooses the criteria that matter to them: every criterion of the data (none is
- * hard-coded), grouped by what it judges, with a switch each. Changes go out through [onChange].
+ * hard-coded), grouped by theme, with a switch each. Changes go out through [onChange].
  */
 @Composable
 @Suppress("LongParameterList")
@@ -46,29 +61,33 @@ fun ProfileSettings(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        TextButton(onClick = onBack) { Text("← " + stringResource(Res.string.back)) }
-        Text(stringResource(Res.string.your_choices), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(Res.string.profile_intro), style = MaterialTheme.typography.bodyMedium)
-        for ((scope, title) in listOf(
-            Scope.GROUP to Res.string.profile_group,
-            Scope.PRODUCT to Res.string.profile_product,
-        )) {
-            val inScope = criteria.filter { it.scope == scope }
-            if (inScope.isEmpty()) continue
-            Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
-            inScope.forEach { c ->
-                CriterionSwitch(
-                    c,
-                    profile.isEnabled(c.id, c.optIn),
-                    language,
-                ) { onChange(profile.with(c.id, it, c.optIn)) }
+    val known = THEMES.flatMap { it.second }.toSet()
+    val groups = THEMES + (Res.string.theme_other to criteria.map { it.id }.filterNot { it in known }.toSet())
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        BackBar(title = stringResource(Res.string.your_choices), onBack = onBack)
+        Column(
+            Modifier.padding(start = ScreenPadding, end = ScreenPadding, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                stringResource(Res.string.choices_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            for ((title, ids) in groups) {
+                val inGroup = criteria.filter { it.id in ids }
+                if (inGroup.isEmpty()) continue
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Kicker(stringResource(title))
+                    Block {
+                        inGroup.forEachIndexed { i, c ->
+                            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            CriterionSwitch(c, profile.isEnabled(c.id, c.optIn), language) {
+                                onChange(profile.with(c.id, it, c.optIn))
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -86,9 +105,9 @@ private fun CriterionSwitch(
         Modifier
             .fillMaxWidth()
             .toggleable(value = enabled, role = Role.Switch, onValueChange = onToggle)
-            .padding(vertical = 4.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(criterion.name.get(language), style = MaterialTheme.typography.titleMedium)
@@ -100,15 +119,17 @@ private fun CriterionSwitch(
                 )
             }
         }
-        Switch(checked = enabled, onCheckedChange = null)
-    }
-}
-
-/** The "Your choices" entry of the settings: what it is for, and the way to the full list of criteria. */
-@Composable
-fun YourChoicesEntry(onOpen: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(Res.string.choices_summary), style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(onClick = onOpen) { Text(stringResource(Res.string.choose_criteria) + " →") }
+        Switch(
+            checked = enabled,
+            onCheckedChange = null,
+            colors =
+                SwitchDefaults.colors(
+                    checkedTrackColor = Lime,
+                    checkedThumbColor = Ink,
+                    uncheckedTrackColor = VioletMuted,
+                    uncheckedThumbColor = MutedText,
+                    uncheckedBorderColor = VioletMuted,
+                ),
+        )
     }
 }

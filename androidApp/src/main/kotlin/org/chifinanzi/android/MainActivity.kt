@@ -1,22 +1,28 @@
 package org.chifinanzi.android
 
-import android.content.Intent
-import android.net.Uri
+import android.app.LocaleManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
+import android.os.LocaleList
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import org.chifinanzi.shared.data.openBundledDatabase
 import org.chifinanzi.shared.profile.ProfileStore
 import org.chifinanzi.shared.ui.App
+import org.chifinanzi.shared.ui.AppLanguage
 
 /** The Android entry point: all the UI lives in :shared (Compose Multiplatform). */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app is always dark: light status and navigation bar icons.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         // One store for the activity: it serializes its own writes.
         val profileStore = ProfileStore(filesDir.path)
         setContent {
@@ -24,20 +30,30 @@ class MainActivity : ComponentActivity() {
                 loadRepository = { openBundledDatabase(filesDir.path) },
                 scanner = { onResult, onClose -> CameraScanner(onResult, onClose) },
                 profileStore = profileStore,
-                openLanguageSettings = languageSettings(),
+                appLanguage = appLanguage(),
             )
         }
     }
 
-    /** The system's per-app language setting (Android 13+); before that the app follows the system language. */
-    private fun languageSettings(): (() -> Unit)? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            {
-                startActivity(
-                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null)),
-                )
+    /**
+     * The app's own language (Android 13+, which keeps it per app and recreates the activity on change);
+     * before that the app follows the system language.
+     */
+    private fun appLanguage(): AppLanguage? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        val locales = getSystemService(LocaleManager::class.java)
+        return object : AppLanguage {
+            override val current: String?
+                get() =
+                    locales.applicationLocales
+                        .takeUnless { it.isEmpty }
+                        ?.get(0)
+                        ?.language
+
+            override fun set(tag: String?) {
+                locales.applicationLocales =
+                    if (tag == null) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
             }
-        } else {
-            null
         }
+    }
 }

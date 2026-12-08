@@ -76,6 +76,9 @@ Strong copyleft everywhere.
 - **Data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribution and share-alike. One exception:
   `data/claims/exclusions/nbim-*.yaml`, references to exclusions published by Norges Bank Investment Management,
   which are not licensed by NBIM (see [its README](data/claims/exclusions/README.md)).
+- **Font**: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), SIL Open Font License 1.1
+  ([licence](shared/src/commonMain/composeResources/files/licenses/OFL-BricolageGrotesque.txt)), bundled as static
+  instances cut from the variable font.
 
 Upstream sources:
 - Wikidata: CC0, flows freely into our data;

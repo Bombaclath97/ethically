@@ -30,6 +30,7 @@ import org.chifinanzi.shared.data.BarcodeResult
 import org.chifinanzi.shared.data.SampleVerdicts
 import org.chifinanzi.shared.data.VerdictRepository
 import org.chifinanzi.shared.model.BrandVerdict
+import org.chifinanzi.shared.model.CriterionInfo
 import org.chifinanzi.shared.profile.ProfileStore
 import org.chifinanzi.shared.profile.UserProfile
 import org.chifinanzi.shared.resources.Res
@@ -69,14 +70,14 @@ internal sealed interface Lookup {
  * - [loadRepository] opens the data (on Android, the bundled database: see openBundledDatabase).
  * - [scanner] is null where scanning is not available yet.
  * - [profileStore] keeps the user's choices of criteria on the device; null keeps them until the app is closed.
- * - [openLanguageSettings] opens the system's per-app language setting, where there is one.
+ * - [appLanguage] lets the user pick the app's language, where the platform allows it.
  */
 @Composable
 fun App(
     loadRepository: suspend () -> VerdictRepository = { SampleVerdicts },
     scanner: BarcodeScanner? = null,
     profileStore: ProfileStore? = null,
-    openLanguageSettings: (() -> Unit)? = null,
+    appLanguage: AppLanguage? = null,
 ) {
     ChifinanziTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -95,7 +96,7 @@ fun App(
                     Text(stringResource(Res.string.loading), style = MaterialTheme.typography.bodyMedium)
                 }
             } else {
-                Main(repo.first, scanner, repo.second, profileStore, openLanguageSettings)
+                Main(repo.first, scanner, repo.second, profileStore, appLanguage)
             }
         }
     }
@@ -139,16 +140,15 @@ private fun BackTo(onBack: () -> Unit) {
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onBack() }
 }
 
-/** The user's choices of criteria, among all those in [repository]. */
+/** The user's choices among all the [criteria] of the data. */
 @Composable
 private fun ChoicesScreen(
-    repository: VerdictRepository,
+    criteria: List<CriterionInfo>,
     profile: UserProfile,
     language: String,
     onBack: () -> Unit,
     onChange: (UserProfile) -> Unit,
 ) {
-    val criteria by produceState(emptyList(), repository) { value = repository.criteria() }
     ProfileSettings(criteria, profile, language, onChange, onBack, Modifier.safeDrawingPadding())
 }
 
@@ -159,13 +159,15 @@ private fun Main(
     scanner: BarcodeScanner?,
     savedProfile: UserProfile,
     profileStore: ProfileStore?,
-    openLanguageSettings: (() -> Unit)?,
+    appLanguage: AppLanguage?,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var choosing by rememberSaveable { mutableStateOf(false) }
+    var info by rememberSaveable { mutableStateOf(false) }
+    val criteria by produceState(emptyList(), repository) { value = repository.criteria() }
     var profile by remember { mutableStateOf(savedProfile) }
     val scope = rememberCoroutineScope()
     val language = Locale.current.language
@@ -184,7 +186,7 @@ private fun Main(
         }
         choosing -> {
             BackTo { choosing = false }
-            ChoicesScreen(repository, profile, language, onBack = { choosing = false }) { changed ->
+            ChoicesScreen(criteria, profile, language, onBack = { choosing = false }) { changed ->
                 profile = changed
                 profileStore?.let { store -> scope.launch { store.save(changed) } }
             }
@@ -192,11 +194,16 @@ private fun Main(
         settings -> {
             BackTo { settings = false }
             SettingsScreen(
-                builtAt = repository.builtAt,
-                profileSection = { YourChoicesEntry(onOpen = { choosing = true }) },
-                openLanguageSettings = openLanguageSettings,
+                enabledChoices = criteria.count { profile.isEnabled(it.id, it.optIn) },
+                totalChoices = criteria.size,
+                appLanguage = appLanguage,
+                onChoices = { choosing = true },
                 onBack = { settings = false },
             )
+        }
+        info -> {
+            BackTo { info = false }
+            InfoScreen(builtAt = repository.builtAt, onBack = { info = false })
         }
         l is Lookup.Found -> {
             BackTo { shown = null }
@@ -209,6 +216,7 @@ private fun Main(
                 onCheck = { shown = it.trim() },
                 onScan = scanner?.let { { scanning = true } },
                 onSettings = { settings = true },
+                onInfo = { info = true },
                 lookup = l,
                 builtAt = repository.builtAt,
             )
