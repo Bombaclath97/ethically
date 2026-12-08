@@ -35,8 +35,9 @@ private class CriterionRow(
     val id: String,
     /** One of the `AppDatabase.SCOPE_*` values: which companies of the chain count. */
     val dbScope: String,
-    /** For product criteria: the Open *Facts databases they apply to; null for all. */
+    /** The Open *Facts databases of scanned products it is shown for; null for all. */
     val databases: Set<String>?,
+    val optIn: Boolean,
     val name: LocalizedText,
     val note: LocalizedText?,
     val checked: LocalizedText?,
@@ -81,7 +82,9 @@ class DatabaseVerdictRepository(
     private val criteria: List<CriterionRow> = loadCriteria()
 
     override suspend fun criteria(): List<CriterionInfo> =
-        criteria.map { CriterionInfo(id = it.id, name = it.name, scope = it.scope, description = it.description) }
+        criteria.map {
+            CriterionInfo(id = it.id, name = it.name, scope = it.scope, description = it.description, optIn = it.optIn)
+        }
 
     private val productRules: List<ProductRule> = loadProductRules()
 
@@ -119,6 +122,8 @@ class DatabaseVerdictRepository(
                 scope = Scope.PRODUCT,
                 // No value for these fields on the product: nothing was looked at, so "no data".
                 checked = c.checked?.takeIf { looked },
+                optIn = c.optIn,
+                databases = c.databases,
             )
         }
     }
@@ -165,6 +170,8 @@ class DatabaseVerdictRepository(
                         note = c.note,
                         // E.g. a criterion on the owners of a brand nobody controls: nothing to look at.
                         checked = c.checked?.takeIf { judged.isNotEmpty() },
+                        optIn = c.optIn,
+                        databases = c.databases,
                     )
                 },
             isSample = false,
@@ -184,13 +191,16 @@ class DatabaseVerdictRepository(
             if (!row.isNull(4)) checked.getOrPut(id) { mutableMapOf() }[lang] = row.getText(4)
             descriptions.getOrPut(id) { mutableMapOf() }[lang] = row.getText(5)
         }
-        return query("SELECT id, scope, databases FROM ${AppDatabase.CRITERION} ORDER BY position") {
+        val optIn = mutableSetOf<String>()
+        return query("SELECT id, scope, databases, opt_in FROM ${AppDatabase.CRITERION} ORDER BY position") {
+            if (it.getLong(3) == 1L) optIn += it.getText(0)
             Triple(it.getText(0), it.getText(1), if (it.isNull(2)) null else it.getText(2))
         }.map { (id, scope, databases) ->
             CriterionRow(
                 id = id,
                 dbScope = scope,
                 databases = databases?.split(' ')?.toSet(),
+                optIn = id in optIn,
                 name = LocalizedText(names[id].orEmpty()),
                 note = notes[id]?.let(::LocalizedText),
                 checked = checked[id]?.let(::LocalizedText),

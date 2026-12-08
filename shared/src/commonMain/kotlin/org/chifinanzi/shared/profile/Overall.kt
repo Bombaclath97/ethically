@@ -37,7 +37,7 @@ fun overallLight(
     criteria: List<CriterionResult>,
     profile: UserProfile,
 ): Overall {
-    val (mine, others) = criteria.partition { profile.isEnabled(it.id) }
+    val (mine, others) = criteria.partition { profile.isEnabled(it.id, it.optIn) }
     val light =
         when {
             mine.any { it.light == Light.RED } -> OverallState.RED

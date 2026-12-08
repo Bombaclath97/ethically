@@ -49,12 +49,13 @@ class CriterionTest {
     }
 
     @Test
-    fun `product rules need canonical values and a product criterion`() {
+    fun `product rules need canonical values and a product criterion, any criterion may be limited to databases`() {
         val rule = Rule(Match.PRODUCT, listOf("en:leaping-bunny"), outcome = Outcome.POSITIVE, reason = "", field = "f")
         assertFailsWith<IllegalArgumentException> { rule.copy(values = listOf("en:Leaping bunny")) }
         assertFailsWith<IllegalArgumentException> { Criterion("x", "X", "", listOf(rule)) } // scope: group
         Criterion("x", "X", "", listOf(rule), scope = Scope.PRODUCT, databases = listOf("openbeautyfacts"))
-        assertFailsWith<IllegalArgumentException> { criterion.copy(databases = listOf("openbeautyfacts")) }
+        // A group criterion may be limited too: hidden on scanned products of other databases.
+        criterion.copy(databases = listOf("openbeautyfacts"))
     }
 
     @Test

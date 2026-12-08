@@ -61,7 +61,11 @@ fun ProfileSettings(
             if (inScope.isEmpty()) continue
             Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
             inScope.forEach { c ->
-                CriterionSwitch(c, profile.isEnabled(c.id), language) { onChange(profile.with(c.id, it)) }
+                CriterionSwitch(
+                    c,
+                    profile.isEnabled(c.id, c.optIn),
+                    language,
+                ) { onChange(profile.with(c.id, it, c.optIn)) }
             }
         }
     }

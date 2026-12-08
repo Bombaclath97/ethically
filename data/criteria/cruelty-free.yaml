@@ -9,6 +9,8 @@
 id: cruelty-free
 name: Cruelty-free brand
 scope: brand
+# Cosmetics criteria: hidden when a food product is scanned (still shown when searching by name).
+databases: [openbeautyfacts, openproductsfacts]
 description: >-
   Whether this brand is certified or listed as not testing its products and their ingredients on animals,
   anywhere in the world.

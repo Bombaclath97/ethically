@@ -119,4 +119,17 @@ class OverallLightTest {
         assertEquals(true, p.isEnabled("occupation"))
         assertEquals(all, p.with("weapons", enabled = true))
     }
+
+    @Test
+    fun `an opt-in criterion counts only once the user turns it on`() {
+        val vegan =
+            CriterionResult("vegan", LocalizedText.of("Vegan"), Light.RED, scope = Scope.PRODUCT, optIn = true)
+        val fine = CriterionResult("weapons", LocalizedText.of("Weapons"), Light.GREEN)
+        val default = overallLight(listOf(fine, vegan), UserProfile())
+        assertEquals(OverallState.YELLOW, default.light) // off by default: a heads-up, not red
+        assertEquals(listOf("vegan"), default.others.map { it.id })
+        val vegans = UserProfile().with("vegan", enabled = true, optIn = true)
+        assertEquals(OverallState.RED, overallLight(listOf(fine, vegan), vegans).light)
+        assertEquals(UserProfile(), vegans.with("vegan", enabled = false, optIn = true))
+    }
 }

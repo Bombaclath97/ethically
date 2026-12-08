@@ -33,9 +33,9 @@ class DatabaseVerdictRepositoryTest {
             "INSERT INTO entity VALUES (1, 'Booking.com'), (2, 'Booking Holdings'), (3, 'Booking (film)')",
             "INSERT INTO name VALUES ('booking com', 1, 0), ('booking', 1, 0), ('booking', 3, 1)",
             "INSERT INTO controller VALUES (1, 2), (2, 1)", // a cycle in the data must not loop
-            "INSERT INTO criterion VALUES ('weapons', 0, 'group', NULL), ('occupation', 1, 'group', NULL), " +
-                "('palm-oil', 2, 'product', NULL), ('cruelty-free', 3, 'brand', NULL), " +
-                "('animal-testing', 4, 'owners', NULL), ('vegan', 5, 'product', 'openbeautyfacts')",
+            "INSERT INTO criterion VALUES ('weapons', 0, 'group', NULL, 0), ('occupation', 1, 'group', NULL, 0), " +
+                "('palm-oil', 2, 'product', NULL, 0), ('cruelty-free', 3, 'brand', 'openbeautyfacts', 0), " +
+                "('animal-testing', 4, 'owners', NULL, 0), ('vegan', 5, 'product', 'openbeautyfacts', 1)",
             "INSERT INTO criterion_text VALUES ('weapons', 'en', 'Weapons', NULL, 'Wikidata', 'Arms industry'), " +
                 "('weapons', 'it', 'Armi', NULL, 'Wikidata', 'Industria delle armi'), " +
                 "('occupation', 'en', 'Occupation', 'UN caveat', 'UN database', 'Settlements'), " +
@@ -147,6 +147,8 @@ class DatabaseVerdictRepositoryTest {
                 criteria.map { it.scope },
             )
             assertEquals("Armi", criteria[0].name.get("it"))
+            assertEquals(listOf("vegan"), criteria.filter { it.optIn }.map { it.id }) // off until turned on
+
             assertEquals("Industria delle armi", criteria[0].description?.get("it"))
             assertEquals("Contains palm oil", criteria[2].description?.get("it")) // falls back to English
         }

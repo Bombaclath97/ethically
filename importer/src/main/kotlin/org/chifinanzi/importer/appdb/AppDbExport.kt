@@ -254,8 +254,8 @@ class AppDbExport(
             insert(db, AppDatabase.CONTROLLER, 2, controllers.flatMap { (e, cs) -> cs.map { e to it } }) {
                 listOf(it.first, it.second)
             }
-            insert(db, AppDatabase.CRITERION, 4, criteria.withIndex().toList()) { (i, c) ->
-                listOf(c.id, i, c.scope.dbName, c.databases.joinToString(" ").ifEmpty { null })
+            insert(db, AppDatabase.CRITERION, 5, criteria.withIndex().toList()) { (i, c) ->
+                listOf(c.id, i, c.scope.dbName, c.databases.joinToString(" ").ifEmpty { null }, if (c.optIn) 1 else 0)
             }
             val criterionTexts =
                 criteria.flatMap { c ->

@@ -7,4 +7,6 @@ data class CriterionInfo(
     val scope: Scope,
     /** What the criterion looks for; null when the data has no description (e.g. the samples). */
     val description: LocalizedText? = null,
+    /** Off unless the user turns it on (see [CriterionResult.optIn]). */
+    val optIn: Boolean = false,
 )

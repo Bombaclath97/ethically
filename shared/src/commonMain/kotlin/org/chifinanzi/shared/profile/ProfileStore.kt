@@ -14,7 +14,8 @@ import kotlinx.io.writeString
 
 /**
  * Keeps the [UserProfile] in a small text file in [dir] (the app's private files, as for the database):
- * on the device only. One disabled criterion id per line, `#` lines are comments: a plain format that
+ * on the device only. One criterion id per line: turned off, or `+id` for an opt-in criterion turned on;
+ * `#` lines are comments: a plain format that
  * needs no serialization library and stays readable. Reads and writes run off the main thread.
  */
 class ProfileStore(
@@ -30,13 +31,13 @@ class ProfileStore(
                 runCatching {
                     if (!SystemFileSystem.exists(file)) return@runCatching UserProfile()
                     val text = SystemFileSystem.source(file).buffered().use { it.readString() }
-                    UserProfile(
+                    val ids =
                         text
                             .lineSequence()
                             .map { it.trim() }
                             .filter { it.isNotEmpty() && !it.startsWith("#") }
-                            .toSet(),
-                    )
+                    val (on, off) = ids.partition { it.startsWith("+") }
+                    UserProfile(disabled = off.toSet(), optedIn = on.map { it.removePrefix("+") }.toSet())
                 }.getOrElse { UserProfile() }
             }
         }
@@ -52,6 +53,7 @@ class ProfileStore(
                 SystemFileSystem.sink(tmp).buffered().use { out ->
                     out.writeString(HEADER)
                     profile.disabled.sorted().forEach { out.writeString(it + "\n") }
+                    profile.optedIn.sorted().forEach { out.writeString("+$it\n") }
                 }
                 SystemFileSystem.atomicMove(tmp, file)
             }
@@ -59,6 +61,8 @@ class ProfileStore(
 
     companion object {
         const val FILE_NAME = "profile.txt"
-        private const val HEADER = "# chifinanzi: criteria turned off, one id per line. Stays on this device.\n"
+        private const val HEADER =
+            "# chifinanzi: criteria turned off, one id per line; +id: opt-in turned on.\n" +
+                "# Stays on this device.\n"
     }
 }

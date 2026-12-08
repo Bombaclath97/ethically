@@ -35,13 +35,19 @@ data class Criterion(
     /** The sources looked at, shown when nothing is found ("nothing found" is not "no data"). */
     val checked: String? = null,
     /**
-     * For product criteria: the Open *Facts databases whose products they apply to (e.g. "openbeautyfacts"),
-     * empty for all. A vegan light on cosmetics need not appear on every food product.
+     * The Open *Facts databases (e.g. "openbeautyfacts") of the scanned products this criterion is shown for,
+     * empty for all. For product criteria the rules only apply there; for the others, the criterion is hidden
+     * when a product from another database is scanned (a cosmetics criterion on a food product), and still
+     * shown when searching by name.
      */
     val databases: List<String> = emptyList(),
+    /**
+     * Off unless the user turns it on: for personal choices that would otherwise make the overall light red
+     * for everyone (e.g. vegan on every dairy product). Shown under "outside your choices" while off.
+     */
+    @SerialName("opt_in") val optIn: Boolean = false,
 ) {
     init {
-        require(databases.isEmpty() || scope == Scope.PRODUCT) { "$id: databases are for product criteria" }
         require(rules.all { (it.match == Match.PRODUCT) == (scope == Scope.PRODUCT) }) {
             "$id: product rules go in product criteria, and only there"
         }

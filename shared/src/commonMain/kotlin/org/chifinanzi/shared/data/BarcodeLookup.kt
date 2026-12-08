@@ -62,7 +62,9 @@ class BarcodeLookup(
                 ?: return BarcodeResult.Found(unknownBrand(product, productCriteria))
         val info = ProductInfo(product.name, picked.guess.name, picked.guess.inferred, product.source, product.url)
         val verdict = picked.resolution
-        return BarcodeResult.Found(verdict.copy(product = info, criteria = productCriteria + verdict.criteria))
+        // Criteria meant for other kinds of product (e.g. cosmetics ones on a food product) are left out.
+        val groupCriteria = verdict.criteria.filter { it.databases?.contains(product.source) != false }
+        return BarcodeResult.Found(verdict.copy(product = info, criteria = productCriteria + groupCriteria))
     }
 
     /** None of the brands is in our data: still worth showing what is known about the product itself. */

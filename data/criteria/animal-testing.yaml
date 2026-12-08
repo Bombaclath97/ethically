@@ -9,6 +9,8 @@
 id: animal-testing
 name: Animal testing in the group
 scope: owners
+# Cosmetics criteria: hidden when a food product is scanned (still shown when searching by name).
+databases: [openbeautyfacts, openproductsfacts]
 description: >-
   Whether a company controlling this brand tests on animals, or has them tested, including where the law requires
   it.

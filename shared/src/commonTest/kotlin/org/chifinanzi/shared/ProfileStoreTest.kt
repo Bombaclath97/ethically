@@ -36,7 +36,7 @@ class ProfileStoreTest {
     @Test
     fun `saved choices come back`() =
         runTest {
-            val profile = UserProfile(setOf("weapons", "palm-oil"))
+            val profile = UserProfile(setOf("weapons", "palm-oil"), optedIn = setOf("vegan"))
             ProfileStore(dir.toString()).save(profile)
             assertEquals(profile, ProfileStore(dir.toString()).load())
             ProfileStore(dir.toString()).save(UserProfile())

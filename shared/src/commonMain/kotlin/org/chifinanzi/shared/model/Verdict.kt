@@ -57,6 +57,13 @@ data class CriterionResult(
      * nothing to look at (e.g. the product has no ingredient list).
      */
     val checked: LocalizedText? = null,
+    /** Off unless the user turns it on: a personal choice (e.g. vegan), not everyone's concern. */
+    val optIn: Boolean = false,
+    /**
+     * The Open *Facts databases of scanned products this criterion is shown for (e.g. cosmetics criteria
+     * only for Open Beauty Facts products); null for all.
+     */
+    val databases: Set<String>? = null,
 )
 
 data class BrandVerdict(

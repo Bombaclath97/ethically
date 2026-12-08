@@ -14,7 +14,7 @@ package org.chifinanzi.core
  */
 object AppDatabase {
     /** Bump on any incompatible change; the app refuses a database with another version. */
-    const val SCHEMA_VERSION = 4
+    const val SCHEMA_VERSION = 5
     const val FILE_NAME = "chifinanzi.db"
 
     const val META = "meta"
@@ -68,8 +68,9 @@ object AppDatabase {
             // position: display order; scope: SCOPE_GROUP, SCOPE_BRAND, SCOPE_OWNERS (findings below) or
             // SCOPE_PRODUCT (product rules); databases: for product criteria, the Open *Facts databases whose
             // products they apply to (space-separated, e.g. "openbeautyfacts"), NULL for all.
+            // opt_in: 1 when the criterion is off until the user turns it on.
             "CREATE TABLE $CRITERION (id TEXT PRIMARY KEY, position INTEGER NOT NULL, scope TEXT NOT NULL, " +
-                "databases TEXT)",
+                "databases TEXT, opt_in INTEGER NOT NULL)",
             // checked: the sources looked at, shown when nothing is found; description: what the criterion
             // means, shown where the user chooses the criteria that matter to them.
             "CREATE TABLE $CRITERION_TEXT (criterion TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, " +

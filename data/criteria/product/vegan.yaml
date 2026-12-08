@@ -1,14 +1,15 @@
 # Criterion (product): vegan.
-# Judged by the app on the scanned cosmetic: its vegan labels, and Open Beauty Facts' analysis of its ingredients.
-# Only for Open Beauty Facts products for now (`databases`): food is left to the owner's decision, since a red light
-# on every dairy product is a strong default.
+# Judged by the app on the scanned product (food or cosmetic): its vegan labels, and the Open Food Facts / Open
+# Beauty Facts analysis of its ingredients.
+# Opt-in (`opt_in`): a personal choice. Off by default, so that every dairy product is not red for everyone; while
+# off, a non-vegan product only shows under "outside your choices" (yellow overall at most).
 # The ingredient analysis wins when it finds animal-derived ingredients (negative wins), but the vegan label stays
 # visible as a finding: the two facts can disagree (a label claim vs ingredients as transcribed by contributors).
 # Most cosmetics on Open Beauty Facts have an unknown vegan status: then "nothing found".
 id: vegan
 name: Vegan
 scope: product
-databases: [openbeautyfacts]
+opt_in: true
 description: >-
   Whether this product is labelled vegan, and whether its ingredients include animal-derived ones.
 rules:
@@ -29,27 +30,27 @@ rules:
       - en:vegan-org
       - en:no-animal-derived-ingredients
     outcome: positive
-    reason: vegan label on the product (Open Beauty Facts)
+    reason: vegan label on the product (Open Food Facts)
   - match: product
     field: ingredients_analysis_tags
     values: [en:vegan]
     outcome: positive
-    reason: no animal-derived ingredients (Open Beauty Facts ingredient analysis)
+    reason: no animal-derived ingredients (Open Food Facts ingredient analysis)
   - match: product
     field: ingredients_analysis_tags
     values: [en:non-vegan]
     outcome: negative
-    reason: contains animal-derived ingredients (Open Beauty Facts ingredient analysis)
+    reason: contains animal-derived ingredients (Open Food Facts ingredient analysis)
 checked: >-
-  The labels and ingredients of this product on Open Beauty Facts.
+  The labels and ingredients of this product on Open Food Facts / Open Beauty Facts.
 translations:
   it:
     name: Vegano
     description: >-
       Se questo prodotto ha un'etichetta vegana, e se tra i suoi ingredienti ce ne sono di origine animale.
     reasons:
-      - etichetta vegana sul prodotto (Open Beauty Facts)
-      - nessun ingrediente di origine animale (analisi degli ingredienti di Open Beauty Facts)
-      - contiene ingredienti di origine animale (analisi degli ingredienti di Open Beauty Facts)
+      - etichetta vegana sul prodotto (Open Food Facts)
+      - nessun ingrediente di origine animale (analisi degli ingredienti di Open Food Facts)
+      - contiene ingredienti di origine animale (analisi degli ingredienti di Open Food Facts)
     checked: >-
-      Le etichette e gli ingredienti di questo prodotto su Open Beauty Facts.
+      Le etichette e gli ingredienti di questo prodotto su Open Food Facts / Open Beauty Facts.
