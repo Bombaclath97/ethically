@@ -1,6 +1,10 @@
 package org.chifinanzi.android
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -16,7 +20,20 @@ class MainActivity : ComponentActivity() {
             App(
                 loadRepository = { openBundledDatabase(filesDir.path) },
                 scanner = { onResult, onClose -> CameraScanner(onResult, onClose) },
+                openLanguageSettings = languageSettings(),
             )
         }
     }
+
+    /** The system's per-app language setting (Android 13+); before that the app follows the system language. */
+    private fun languageSettings(): (() -> Unit)? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            {
+                startActivity(
+                    Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null)),
+                )
+            }
+        } else {
+            null
+        }
 }
