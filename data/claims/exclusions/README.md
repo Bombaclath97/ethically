@@ -7,7 +7,7 @@ via `activities`).
 
 | File | Source | Entries |
 |---|---|---|
-| `nbim-2026.yaml` | [Norges Bank Investment Management](https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/), list updated 2026-08-11 | 21 |
+| `nbim-2026.yaml` | [Norges Bank Investment Management](https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/), list updated 2026-08-11 | 24 |
 
 ## Terms: references, not a copy
 
@@ -24,3 +24,11 @@ to Norges Bank Investment Management. It grants **no licence** to reproduce or u
 
 Under NBIM's temporary ethical guidelines no new exclusions are decided, but earlier ones may be revoked:
 before each release, check the published list and remove revoked entries.
+
+## Checked and left out (2026-12-08)
+
+- **Leonardo SpA** (formerly Finmeccanica), **Honeywell International**, **United Technologies**: excluded in 2006 for
+  nuclear weapons, no longer on the list (Honeywell's exclusion now applies to Honeywell Aerospace Inc).
+- **Fincantieri SpA**: under *observation* (human rights, 2025-02-06), not excluded; only exclusions are used.
+- **JBS**: excluded for gross corruption, which no criterion covers yet.
+- **Vector Group**: listed, but its decision page could not be checked yet.
