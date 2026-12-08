@@ -1,0 +1,152 @@
+# SAMPLE of the brands and retailers on the Fur Free Retailer list (an international programme of the Fur Free
+# Alliance): https://furfreeretailer.com/ - each one's page, as seen on 2026-12-09.
+#
+# A small, hand-picked sample (12 brands), checked one by one: fashion brands sold in Italy that are on Wikidata.
+# Facts only ("the Fur Free Retailer list includes X, joined in YEAR"), each with its page as evidence. The list
+# is not openly licensed ("(c) Fur Free Retailer 2026"): it is never imported in bulk or scraped (see README.md).
+# The subject is the company or brand as the list names it ("Prada Group" -> Prada). Woolrich is left out: the
+# list names "Woolrich Europe" only, a narrower entity than the Woolrich item on Wikidata.
+- id: "fur-free-retailer-2026-001"
+  subject: "Q147662"
+  subject_name: "Zara"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/zara/"
+    note: "Fur Free Retailer: Zara, joined in 2014"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-002"
+  subject: "Q188326"
+  subject_name: "H&M"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/hm-2/"
+    note: "Fur Free Retailer: H&M, joined in 2011"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-003"
+  subject: "Q178516"
+  subject_name: "Gucci"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/gucci/"
+    note: "Fur Free Retailer: Gucci, joined in 2017"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-004"
+  subject: "Q635484"
+  subject_name: "Armani"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/armani/"
+    note: "Fur Free Retailer: Armani, joined in 2016"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-005"
+  subject: "Q193136"
+  subject_name: "Prada Group"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/pra/"
+    note: "Fur Free Retailer: Prada Group, joined in 2019"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-006"
+  subject: "Q491627"
+  subject_name: "HUGO BOSS"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/hugo-boss-2/"
+    note: "Fur Free Retailer: HUGO BOSS, joined in 2015"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-007"
+  subject: "Q3895"
+  subject_name: "Adidas"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/adidas/"
+    note: "Fur Free Retailer: Adidas, joined in 2021"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-008"
+  subject: "Q152784"
+  subject_name: "The North Face"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/the-north-face/"
+    note: "Fur Free Retailer: The North Face, joined in 2017"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-009"
+  subject: "Q1539185"
+  subject_name: "Timberland"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/timerland/"
+    note: "Fur Free Retailer: Timberland, joined in 2017"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-010"
+  subject: "Q2042514"
+  subject_name: "OVS"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/ovs/"
+    note: "Fur Free Retailer: OVS, joined in 2016"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-011"
+  subject: "Q1151774"
+  subject_name: "Max Mara"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/max-mara/"
+    note: "Fur Free Retailer: Max Mara (listed; no joining year on the page)"
+  observed: "2026-12-09"
+- id: "fur-free-retailer-2026-012"
+  subject: "Q1548951"
+  subject_name: "Moncler"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "fur-free-retailer"
+    edition: 2026
+  evidence:
+  - url: "https://furfreeretailer.com/blog/retailers/moncler/"
+    note: "Fur Free Retailer: Moncler, joined in 2024"
+  observed: "2026-12-09"

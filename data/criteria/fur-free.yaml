@@ -1,0 +1,33 @@
+# Criterion: fur-free.
+# Whether the brand, or a company controlling it, is on the Fur Free Retailer list (Fur Free Alliance): committed to
+# selling no animal fur. Sample in data/claims/fur-free/.
+# Scope "group": the commitment is a company's policy, so it counts for the brands it controls too (a listed
+# "Prada Group" covers its brands). Only positive: absence from the sample is not evidence of anything.
+id: fur-free
+name: Fur-free
+scope: group
+# Clothing: hidden when food or cosmetics are scanned (still shown when searching by name).
+databases: [openproductsfacts]
+description: >-
+  Whether this brand, or the company controlling it, has committed to selling no animal fur.
+rules:
+  - match: claim
+    values: [fur-free-retailer]
+    outcome: positive
+    reason: on the Fur Free Retailer list (Fur Free Alliance)
+note: >-
+  The Fur Free Retailer list is included as a small sample so far: its site has the full list (over 1,700 brands).
+checked: >-
+  Fur Free Retailer list (sample), for this brand and the companies controlling it.
+translations:
+  it:
+    name: Senza pellicce
+    description: >-
+      Se questo marchio, o l'azienda che lo controlla, si è impegnato a non vendere pellicce animali.
+    reasons:
+      - nell'elenco Fur Free Retailer (Fur Free Alliance)
+    note: >-
+      Per ora l'elenco Fur Free Retailer è incluso solo come piccolo campione: l'elenco completo (oltre 1.700
+      marchi) è sul suo sito.
+    checked: >-
+      Elenco Fur Free Retailer (campione), per questo marchio e le aziende che lo controllano.
