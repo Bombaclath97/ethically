@@ -84,6 +84,8 @@ class WikidataSnapshot : CliktCommand(name = "wikidata-snapshot") {
         snapshot.download(refresh)
         echo("Building SQLite...")
         snapshot.build()
+        echo("Filling missing names...")
+        snapshot.fillMissingLabels(refresh)
     }
 }
 

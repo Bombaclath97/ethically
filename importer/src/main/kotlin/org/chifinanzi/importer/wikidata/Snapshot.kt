@@ -29,6 +29,7 @@ private const val MAX_ATTEMPTS = 5
 /** Appended by QLever to a 200 response whose export failed midway. */
 private const val QLEVER_ERROR_MARKER = "An error has occurred while exporting the query result"
 private const val TAIL_BYTES = 4096
+private const val MISSING_LABELS_BATCH = 2000
 private const val BASE_BACKOFF_S = 30L
 private const val HTTP_TOO_MANY_REQUESTS = 429
 private const val HTTP_SERVER_ERROR = 500
@@ -188,22 +189,20 @@ class Snapshot(
                 continue
             }
             val started = System.currentTimeMillis()
-            val request =
-                HttpRequest
-                    .newBuilder(URI(QLEVER_URL))
-                    .header("User-Agent", USER_AGENT)
-                    .header("Accept", "text/tab-separated-values")
-                    .header("Content-Type", "application/x-www-form-urlencoded")
-                    .POST(
-                        HttpRequest.BodyPublishers.ofString(
-                            "query=" + URLEncoder.encode(PREFIXES + query, Charsets.UTF_8),
-                        ),
-                    ).build()
-            sendWithRetry(http, request, file, name)
+            sendWithRetry(http, qleverRequest(query), file, name)
             val seconds = (System.currentTimeMillis() - started) / MS_PER_S
             log("  $name: ${file.fileSize() / BYTES_PER_MB} MB in ${seconds}s")
         }
     }
+
+    private fun qleverRequest(query: String): HttpRequest =
+        HttpRequest
+            .newBuilder(URI(QLEVER_URL))
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "text/tab-separated-values")
+            .header("Content-Type", "application/x-www-form-urlencoded")
+            .POST(HttpRequest.BodyPublishers.ofString("query=" + URLEncoder.encode(PREFIXES + query, Charsets.UTF_8)))
+            .build()
 
     /**
      * QLever is a shared academic service: on 429 (rate limited), 5xx or a truncated export wait and retry,
@@ -323,12 +322,55 @@ class Snapshot(
         }
     }
 
+    /**
+     * Second pass for organizations and brands left without a name. On the public QLever instance the
+     * label queries miss recently edited items (seen with Infasil and Auréa in 2026-12): its LANG() filter
+     * does not see them, while the same labels come back unfiltered. So ask by id without the filter,
+     * in batches, and keep only our languages here. Cached unless [refresh].
+     */
+    fun fillMissingLabels(refresh: Boolean) {
+        DriverManager.getConnection("jdbc:sqlite:$dbPath").use { db ->
+            val missing = unlabeledOrgsAndBrands(db)
+            log("  organizations and brands without a name: ${missing.size}")
+            val http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
+            db.autoCommit = false
+            missing.chunked(MISSING_LABELS_BATCH).forEachIndexed { i, ids ->
+                val name = "labels-missing-$i"
+                val file = rawDir.resolve("$name.tsv")
+                if (refresh || !file.exists()) {
+                    // No LANG() filter here: QLever's language filter is what misses these items.
+                    val query = "SELECT ?e ?l WHERE { VALUES ?e { ${ids.joinToString(
+                        " ",
+                    ) { "wd:Q$it" }} } ?e rdfs:label ?l }"
+                    sendWithRetry(http, qleverRequest(query), file, name)
+                }
+                loadTexts(db, name, "label", isAlias = false, langs = LANGS)
+            }
+            db.commit()
+        }
+    }
+
+    private fun unlabeledOrgsAndBrands(db: Connection): List<Long> =
+        db.createStatement().use { st ->
+            st
+                .executeQuery(
+                    """
+                    WITH g AS (SELECT owned AS e FROM edge UNION SELECT owner FROM edge)
+                    SELECT e FROM g WHERE NOT EXISTS (SELECT 1 FROM label l WHERE l.entity = g.e)
+                    AND EXISTS (SELECT 1 FROM class c WHERE c.entity = g.e AND (
+                      c.class IN (SELECT class FROM org_class) OR c.class IN (SELECT class FROM brand_class)))
+                    ORDER BY e
+                    """.trimIndent(),
+                ).use { rs -> generateSequence { if (rs.next()) rs.getLong(1) else null }.toList() }
+        }
+
     /** isAlias: true/false for the label table, null for descriptions. */
     private fun loadTexts(
         db: Connection,
         file: String,
         table: String,
         isAlias: Boolean?,
+        langs: List<String>? = null,
     ) {
         val sql =
             if (isAlias == null) {
@@ -341,6 +383,7 @@ class Snapshot(
                 forEachRow(file, ps) { cols ->
                     val e = qid(cols[0]) ?: return@forEachRow false
                     val (text, lang) = literal(cols.getOrNull(1) ?: return@forEachRow false) ?: return@forEachRow false
+                    if (langs != null && lang !in langs) return@forEachRow false
                     ps.setLong(1, e)
                     ps.setString(2, lang)
                     ps.setString(3, text)
