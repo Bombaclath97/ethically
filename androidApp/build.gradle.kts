@@ -14,7 +14,8 @@ android {
             .toInt()
 
     defaultConfig {
-        applicationId = "org.chifinanzi"
+        // The app's identity on devices and stores: never change it after the first release.
+        applicationId = "org.ethically.app"
         minSdk =
             libs.versions.android.minSdk
                 .get()
