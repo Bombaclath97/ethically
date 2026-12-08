@@ -68,6 +68,14 @@ Importer and data:
 ./gradlew ktlintFormat                                # auto-format
 ```
 
+## Releases
+
+CI (`.github/workflows/ci.yml`) runs lint, tests and a debug build on every pull request. A tag `vX.Y.Z` on `main`
+runs `.github/workflows/release.yml`: it builds a fresh database (Wikidata snapshot + `data/`), signs the APK with the
+release key kept in the repository secrets (`ETHICALLY_KEYSTORE_BASE64`, `ETHICALLY_KEYSTORE_PASSWORD`,
+`ETHICALLY_KEY_ALIAS`, `ETHICALLY_KEY_PASSWORD`) and publishes it on GitHub Releases. A tag with a suffix
+(`v0.2.0-beta.1`) is published as a pre-release.
+
 ## Licenses
 
 Strong copyleft everywhere.
