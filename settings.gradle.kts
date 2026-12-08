@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-rootProject.name = "chifinanzi"
+rootProject.name = "ethically"
 
 pluginManagement {
     repositories {

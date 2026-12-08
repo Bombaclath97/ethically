@@ -14,7 +14,7 @@ kotlin {
     jvmToolchain(21)
 
     androidLibrary {
-        namespace = "org.chifinanzi.shared"
+        namespace = "io.github.bombaclath97.ethically.shared"
         compileSdk =
             libs.versions.android.compileSdk
                 .get()
@@ -81,7 +81,7 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "org.chifinanzi.shared.resources"
+    packageOfResClass = "io.github.bombaclath97.ethically.shared.resources"
     // The platform shells (e.g. the Android scanner) use the shared strings too.
     publicResClass = true
 }

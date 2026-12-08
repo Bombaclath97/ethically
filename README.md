@@ -1,6 +1,6 @@
 # Ethic Ally
 
-*Read it as "ethically".* (Codename and repository: `chifinanzi`, Italian for "who are you funding?".)
+*Read it as "ethically".* (Former codename: `chifinanzi`, Italian for "who are you funding?".)
 
 *Scan a product, find out who you are really funding*: wars, occupations, animal testing, environmental destruction.
 
@@ -47,7 +47,7 @@ App:
 ./gradlew :shared:jvmTest :core:jvmTest :androidApp:testDebugUnitTest  # app and core tests (no device needed)
 ```
 
-The app works **offline**: it ships a SQLite database (`chifinanzi.db`, gitignored) built by `importer app-db`
+The app works **offline**: it ships a SQLite database (`ethically.db`, gitignored) built by `importer app-db`
 with the same control rules and criteria as `verdict`, applied once in bulk. Built without it (a fresh clone),
 the app falls back to a few **example results**, clearly marked as such. Barcodes (scanned with the camera, or
 typed) are looked up online on Open Food Facts / Beauty / Products Facts, sending only the barcode; the brand found
@@ -57,7 +57,7 @@ is then checked offline. The scanner uses CameraX and ZXing (both Apache 2.0): n
 Importer and data:
 
 ```sh
-./gradlew :importer:run --args="wikidata-snapshot"   # download the ownership graph from QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
+./gradlew :importer:run --args="wikidata-snapshot"   # download the ownership graph from QLever (~2-3 min, ~850 MB in ~/tmp/ethically-cache)
 ./gradlew :importer:run --args="wikidata-coverage"   # coverage of the brands in data/seed, offline (~1 s)
 ./gradlew :importer:run --args="verdict <brand>"     # who controls a brand and which criteria fire, with the why
 ./gradlew :importer:run --args="verdict --barcode <barcode> --lang it"  # same from a barcode, texts in Italian

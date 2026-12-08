@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "org.chifinanzi.android"
+    namespace = "io.github.bombaclath97.ethically.android"
     compileSdk =
         libs.versions.android.compileSdk
             .get()

@@ -1,12 +1,12 @@
 # Contributing to Wikidata
 
-chifinanzi **does not keep a corrected copy** of who owns which company: the source is Wikidata.
+Ethic Ally **does not keep a corrected copy** of who owns which company: the source is Wikidata.
 If a fact is wrong or outdated, fix it **on Wikidata**: the fix helps everyone, and our snapshot picks
 it up on the next run (`importer wikidata-snapshot --refresh`).
 
 The **interpretation rules** instead (when a share means control, when P176 "manufacturer" counts as
 ownership, ...) are this project's choices and live in the code:
-`importer/src/main/kotlin/org/chifinanzi/importer/ownership/ControlRules.kt`.
+`importer/src/main/kotlin/io/github/bombaclath97/ethically/importer/ownership/ControlRules.kt`.
 
 And **political positions** (boycotts, assessments) never go to Wikidata: they live in our criteria and
 claims. Wikidata only gets verifiable facts.

@@ -23,7 +23,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("org.chifinanzi.importer.MainKt")
+    mainClass.set("io.github.bombaclath97.ethically.importer.MainKt")
 }
 
 tasks.named<JavaExec>("run") {
