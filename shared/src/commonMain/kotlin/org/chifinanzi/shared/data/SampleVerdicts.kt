@@ -3,10 +3,12 @@ package org.chifinanzi.shared.data
 import org.chifinanzi.core.products.Product
 import org.chifinanzi.shared.model.BrandVerdict
 import org.chifinanzi.shared.model.Company
+import org.chifinanzi.shared.model.CriterionInfo
 import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
 import org.chifinanzi.shared.model.LocalizedText
+import org.chifinanzi.shared.model.Scope
 
 /** Where verdicts come from: the database built by the importer, or built-in samples when it is missing. */
 interface VerdictRepository {
@@ -21,6 +23,9 @@ interface VerdictRepository {
 
     /** The criteria judged on the scanned product itself (environmental impact, palm oil...). */
     suspend fun productCriteria(product: Product): List<CriterionResult> = emptyList()
+
+    /** Every criterion, in display order: for the user to choose the ones that matter to them. */
+    suspend fun criteria(): List<CriterionInfo> = emptyList()
 
     /** When the data was built (ISO instant), for the credits; null for the samples. */
     val builtAt: String? get() = null
@@ -132,6 +137,13 @@ object SampleVerdicts : VerdictRepository {
                     isSample = true,
                 ),
         ).flatMap { (keys, verdict) -> keys.map { it to verdict } }.toMap()
+
+    override suspend fun criteria(): List<CriterionInfo> =
+        listOf(
+            CriterionInfo("fossil-fuels", fossilFuels, Scope.GROUP),
+            CriterionInfo("occupation", occupation, Scope.GROUP),
+            CriterionInfo("weapons", weapons, Scope.GROUP),
+        )
 
     override suspend fun find(query: String): BrandVerdict? = samples[query.trim().lowercase()]
 

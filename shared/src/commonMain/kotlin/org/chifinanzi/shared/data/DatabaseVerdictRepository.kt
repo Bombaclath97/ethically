@@ -17,6 +17,7 @@ import org.chifinanzi.core.products.displayValue
 import org.chifinanzi.core.products.matchProductRules
 import org.chifinanzi.shared.model.BrandVerdict
 import org.chifinanzi.shared.model.Company
+import org.chifinanzi.shared.model.CriterionInfo
 import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
@@ -28,12 +29,13 @@ class IncompatibleDatabaseException(
     found: String?,
 ) : IllegalStateException("Database schema $found, the app reads ${AppDatabase.SCHEMA_VERSION}")
 
-private class CriterionInfo(
+private class CriterionRow(
     val id: String,
     val scope: Scope,
     val name: LocalizedText,
     val note: LocalizedText?,
     val checked: LocalizedText?,
+    val description: LocalizedText?,
 )
 
 private class FindingRow(
@@ -68,7 +70,10 @@ class DatabaseVerdictRepository(
 
     override val builtAt: String? = meta[AppDatabase.Meta.BUILT_AT]
 
-    private val criteria: List<CriterionInfo> = loadCriteria()
+    private val criteria: List<CriterionRow> = loadCriteria()
+
+    override suspend fun criteria(): List<CriterionInfo> =
+        criteria.map { CriterionInfo(id = it.id, name = it.name, scope = it.scope, description = it.description) }
 
     private val productRules: List<ProductRule> = loadProductRules()
 
@@ -151,26 +156,29 @@ class DatabaseVerdictRepository(
         )
     }
 
-    private fun loadCriteria(): List<CriterionInfo> {
+    private fun loadCriteria(): List<CriterionRow> {
         val names = mutableMapOf<String, MutableMap<String, String>>()
         val notes = mutableMapOf<String, MutableMap<String, String>>()
         val checked = mutableMapOf<String, MutableMap<String, String>>()
-        query("SELECT criterion, lang, name, note, checked FROM ${AppDatabase.CRITERION_TEXT}") { row ->
+        val descriptions = mutableMapOf<String, MutableMap<String, String>>()
+        query("SELECT criterion, lang, name, note, checked, description FROM ${AppDatabase.CRITERION_TEXT}") { row ->
             val id = row.getText(0)
             val lang = row.getText(1)
             names.getOrPut(id) { mutableMapOf() }[lang] = row.getText(2)
             if (!row.isNull(3)) notes.getOrPut(id) { mutableMapOf() }[lang] = row.getText(3)
             if (!row.isNull(4)) checked.getOrPut(id) { mutableMapOf() }[lang] = row.getText(4)
+            descriptions.getOrPut(id) { mutableMapOf() }[lang] = row.getText(5)
         }
         return query("SELECT id, scope FROM ${AppDatabase.CRITERION} ORDER BY position") {
             it.getText(0) to it.getText(1)
         }.map { (id, scope) ->
-            CriterionInfo(
+            CriterionRow(
                 id = id,
                 scope = if (scope == AppDatabase.SCOPE_PRODUCT) Scope.PRODUCT else Scope.GROUP,
                 name = LocalizedText(names[id].orEmpty()),
                 note = notes[id]?.let(::LocalizedText),
                 checked = checked[id]?.let(::LocalizedText),
+                description = descriptions[id]?.let(::LocalizedText),
             )
         }
     }

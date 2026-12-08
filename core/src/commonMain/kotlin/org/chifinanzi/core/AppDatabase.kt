@@ -14,7 +14,7 @@ package org.chifinanzi.core
  */
 object AppDatabase {
     /** Bump on any incompatible change; the app refuses a database with another version. */
-    const val SCHEMA_VERSION = 2
+    const val SCHEMA_VERSION = 3
     const val FILE_NAME = "chifinanzi.db"
 
     const val META = "meta"
@@ -57,9 +57,10 @@ object AppDatabase {
                 "PRIMARY KEY (entity, controller)) WITHOUT ROWID",
             // position: display order; scope: SCOPE_GROUP (findings below) or SCOPE_PRODUCT (product rules).
             "CREATE TABLE $CRITERION (id TEXT PRIMARY KEY, position INTEGER NOT NULL, scope TEXT NOT NULL)",
-            // checked: the sources looked at, shown when nothing is found.
+            // checked: the sources looked at, shown when nothing is found; description: what the criterion
+            // means, shown where the user chooses the criteria that matter to them.
             "CREATE TABLE $CRITERION_TEXT (criterion TEXT NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, " +
-                "note TEXT, checked TEXT, PRIMARY KEY (criterion, lang)) WITHOUT ROWID",
+                "note TEXT, checked TEXT, description TEXT NOT NULL, PRIMARY KEY (criterion, lang)) WITHOUT ROWID",
             "CREATE TABLE $FINDING (id INTEGER PRIMARY KEY, entity INTEGER NOT NULL, criterion TEXT NOT NULL, " +
                 "outcome TEXT NOT NULL, source TEXT NOT NULL)",
             "CREATE INDEX finding_entity ON $FINDING(entity)",

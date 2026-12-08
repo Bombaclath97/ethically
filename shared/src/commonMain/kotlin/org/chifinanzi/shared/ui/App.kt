@@ -20,11 +20,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.launch
 import org.chifinanzi.core.products.Barcode
 import org.chifinanzi.shared.data.BarcodeLookup
 import org.chifinanzi.shared.data.BarcodeResult
@@ -42,6 +45,8 @@ import org.chifinanzi.shared.data.EXAMPLES
 import org.chifinanzi.shared.data.SampleVerdicts
 import org.chifinanzi.shared.data.VerdictRepository
 import org.chifinanzi.shared.model.BrandVerdict
+import org.chifinanzi.shared.profile.ProfileStore
+import org.chifinanzi.shared.profile.UserProfile
 import org.chifinanzi.shared.resources.Res
 import org.chifinanzi.shared.resources.app_name
 import org.chifinanzi.shared.resources.check
@@ -54,6 +59,7 @@ import org.chifinanzi.shared.resources.scan
 import org.chifinanzi.shared.resources.scan_soon
 import org.chifinanzi.shared.resources.tagline
 import org.chifinanzi.shared.resources.try_examples
+import org.chifinanzi.shared.resources.your_choices
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -85,21 +91,25 @@ private sealed interface Lookup {
 /**
  * The whole app: search or scan, then the verdict for the brand found. [loadRepository] opens the data
  * (on Android, the bundled database: see openBundledDatabase); [scanner] is null where scanning is not
- * available yet.
+ * available yet. [profileStore] keeps the user's choices of criteria on the device; without it they last
+ * until the app is closed.
  */
 @Composable
 fun App(
     loadRepository: suspend () -> VerdictRepository = { SampleVerdicts },
     scanner: BarcodeScanner? = null,
+    profileStore: ProfileStore? = null,
 ) {
     MaterialTheme {
         Surface(Modifier.fillMaxSize()) {
-            val repository by produceState<VerdictRepository?>(null) { value = loadRepository() }
-            val repo = repository
-            if (repo == null) {
+            val loaded by produceState<Pair<VerdictRepository, UserProfile>?>(null) {
+                value = loadRepository() to (profileStore?.load() ?: UserProfile())
+            }
+            val l = loaded
+            if (l == null) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {
-                Main(repo, scanner)
+                Main(l.first, scanner, l.second, profileStore)
             }
         }
     }
@@ -124,14 +134,32 @@ private fun BackTo(onBack: () -> Unit) {
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onBack() }
 }
 
+/** The user's choices of criteria, among all those in [repository]. */
+@Composable
+private fun ChoicesScreen(
+    repository: VerdictRepository,
+    profile: UserProfile,
+    language: String,
+    onBack: () -> Unit,
+    onChange: (UserProfile) -> Unit,
+) {
+    val criteria by produceState(emptyList(), repository) { value = repository.criteria() }
+    ProfileSettings(criteria, profile, language, onChange, onBack, Modifier.safeDrawingPadding())
+}
+
 @Composable
 private fun Main(
     repository: VerdictRepository,
     scanner: BarcodeScanner?,
+    savedProfile: UserProfile,
+    profileStore: ProfileStore?,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    var profile by remember { mutableStateOf(savedProfile) }
+    val scope = rememberCoroutineScope()
     val barcodes = remember(repository) { BarcodeLookup(repository) }
     val language = Locale.current.language
     val lookup by produceState<Lookup>(Lookup.Idle, shown, repository) {
@@ -157,9 +185,16 @@ private fun Main(
                 { scanning = false },
             )
         }
+        choosing -> {
+            BackTo { choosing = false }
+            ChoicesScreen(repository, profile, language, onBack = { choosing = false }) { changed ->
+                profile = changed
+                profileStore?.let { store -> scope.launch { store.save(changed) } }
+            }
+        }
         l is Lookup.Found -> {
             BackTo { shown = null }
-            VerdictScreen(l.verdict, language, onBack = { shown = null })
+            VerdictScreen(l.verdict, language, onBack = { shown = null }, profile = profile)
         }
         else ->
             HomeScreen(
@@ -167,6 +202,7 @@ private fun Main(
                 onQueryChange = { query = it },
                 onCheck = { shown = it.trim() },
                 onScan = scanner?.let { { scanning = true } },
+                onChoices = { choosing = true },
                 lookup = l,
                 builtAt = repository.builtAt,
             )
@@ -181,6 +217,7 @@ private fun HomeScreen(
     onCheck: (String) -> Unit,
     /** Null where scanning is not available. */
     onScan: (() -> Unit)?,
+    onChoices: () -> Unit,
     lookup: Lookup,
     builtAt: String?,
 ) {
@@ -213,6 +250,7 @@ private fun HomeScreen(
                 Text(stringResource(Res.string.scan))
             }
         }
+        TextButton(onClick = onChoices) { Text(stringResource(Res.string.your_choices) + " →") }
         if (scanInfo) Text(stringResource(Res.string.scan_soon), style = MaterialTheme.typography.bodyMedium)
         LookupMessage(lookup)
         Text(stringResource(Res.string.try_examples), style = MaterialTheme.typography.labelLarge)

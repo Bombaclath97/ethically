@@ -35,6 +35,15 @@ class SampleVerdictsTest {
         }
 
     @Test
+    fun `the criteria to choose from are those of the samples`() =
+        runTest {
+            val ids = SampleVerdicts.criteria().map { it.id }.toSet()
+            EXAMPLES.mapNotNull { SampleVerdicts.find(it) }.forEach { v ->
+                assertEquals(ids, v.criteria.map { it.id }.toSet())
+            }
+        }
+
+    @Test
     fun `a red light always comes with at least one finding`() =
         runTest {
             EXAMPLES

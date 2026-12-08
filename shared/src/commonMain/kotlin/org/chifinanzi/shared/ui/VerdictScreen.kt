@@ -30,7 +30,7 @@ import org.chifinanzi.shared.model.CriterionResult
 import org.chifinanzi.shared.model.Finding
 import org.chifinanzi.shared.model.Light
 import org.chifinanzi.shared.model.ProductInfo
-import org.chifinanzi.shared.model.Scope
+import org.chifinanzi.shared.profile.UserProfile
 import org.chifinanzi.shared.resources.Res
 import org.chifinanzi.shared.resources.back
 import org.chifinanzi.shared.resources.brand_inferred
@@ -46,8 +46,6 @@ import org.chifinanzi.shared.resources.no_controller
 import org.chifinanzi.shared.resources.product
 import org.chifinanzi.shared.resources.product_data
 import org.chifinanzi.shared.resources.sample_banner
-import org.chifinanzi.shared.resources.section_group
-import org.chifinanzi.shared.resources.section_product
 import org.chifinanzi.shared.resources.source
 import org.chifinanzi.shared.resources.unknown_brand
 import org.chifinanzi.shared.resources.why
@@ -57,12 +55,16 @@ private val Red = Color(0xFFC62828)
 private val Green = Color(0xFF2E7D32)
 private val Grey = Color(0xFF9E9E9E)
 
-/** The verdict for one brand: who controls it, then one traffic light per criterion with the why. */
+/**
+ * The verdict for one brand: who controls it, then one overall light for the user's [profile], which
+ * expands to one traffic light per criterion with the why.
+ */
 @Composable
 fun VerdictScreen(
     verdict: BrandVerdict,
     language: String,
     onBack: () -> Unit,
+    profile: UserProfile = UserProfile(),
 ) {
     Column(
         Modifier
@@ -104,15 +106,7 @@ fun VerdictScreen(
             )
         }
         HorizontalDivider()
-        for ((scope, title) in listOf(
-            Scope.PRODUCT to Res.string.section_product,
-            Scope.GROUP to Res.string.section_group,
-        )) {
-            val results = verdict.criteria.filter { it.scope == scope }
-            if (results.isEmpty()) continue
-            Text(stringResource(title), style = MaterialTheme.typography.titleLarge)
-            results.sortedBy { it.light.ordinal }.forEach { CriterionCard(it, language) }
-        }
+        OverallLight(verdict.criteria, profile) { CriterionCard(it, language) }
     }
 }
 
