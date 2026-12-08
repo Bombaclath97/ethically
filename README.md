@@ -45,7 +45,6 @@ App:
 ./gradlew :importer:run --args="app-db"              # build the app database (needs the snapshot, see below; ~20 s, ~20 MB)
 ./gradlew :androidApp:installDebug                    # build and install on a running emulator/device
 ./gradlew :shared:jvmTest :core:jvmTest :androidApp:testDebugUnitTest  # app and core tests (no device needed)
-./scripts/check-license-headers.sh                   # every source file carries its SPDX licence header
 ```
 
 The app works **offline**: it ships a SQLite database (`chifinanzi.db`, gitignored) built by `importer app-db`
@@ -60,8 +59,8 @@ Importer and data:
 ```sh
 ./gradlew :importer:run --args="wikidata-snapshot"   # download the ownership graph from QLever (~2-3 min, ~850 MB in ~/tmp/chifinanzi-cache)
 ./gradlew :importer:run --args="wikidata-coverage"   # coverage of the brands in data/seed, offline (~1 s)
-./gradlew :importer:run --args="verdict Nutella"     # who controls a brand and which criteria fire, with the why
-./gradlew :importer:run --args="verdict --barcode 3017620422003 --lang it"  # same from a barcode, texts in Italian
+./gradlew :importer:run --args="verdict <brand>"     # who controls a brand and which criteria fire, with the why
+./gradlew :importer:run --args="verdict --barcode <barcode> --lang it"  # same from a barcode, texts in Italian
 ./gradlew :importer:run --args="ohchr-import"        # regenerate data/claims/occupation/ from the UN database (via Wikipedia)
 ./gradlew :importer:run --args="app-db"              # the database the app ships with
 ./gradlew :importer:test                              # importer tests
@@ -73,7 +72,7 @@ Importer and data:
 
 Strong copyleft everywhere.
 
-- **Code**: [GNU AGPL-3.0](LICENSE). Whoever uses the code to provide a network service must publish its source too.
+- **Code**: [GNU AGPL-3.0 or later](LICENSE) (`SPDX-License-Identifier: AGPL-3.0-or-later` in every source file). Whoever uses the code to provide a network service must publish its source too.
 - **Data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribution and share-alike. One exception:
   `data/claims/exclusions/nbim-*.yaml`, references to exclusions published by Norges Bank Investment Management,
   which are not licensed by NBIM (see [its README](data/claims/exclusions/README.md)), and

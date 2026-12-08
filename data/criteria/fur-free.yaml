@@ -1,8 +1,8 @@
 # Criterion: fur-free.
 # Whether the brand, or a company controlling it, is on the Fur Free Retailer list (Fur Free Alliance): committed to
 # selling no animal fur. Sample in data/claims/fur-free/.
-# Scope "group": the commitment is a company's policy, so it counts for the brands it controls too (a listed
-# "Prada Group" covers its brands). Only positive: absence from the sample is not evidence of anything.
+# Scope "group": the commitment is a company's policy, so it counts for the brands it controls too (a listed group
+# covers its brands). Only positive: absence from the sample is not evidence of anything.
 id: fur-free
 name: Fur-free
 scope: group

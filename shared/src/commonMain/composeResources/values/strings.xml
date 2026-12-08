@@ -62,7 +62,7 @@
     <string name="language_desc">The app follows your system language (English or Italian).</string>
     <string name="language_button">Choose the app language</string>
     <string name="settings_about">About</string>
-    <string name="about_text">Ethic Ally is free and open-source software under the GNU AGPL-3.0. Openly opinionated, but every fact comes with its source.</string>
+    <string name="about_text">Ethic Ally is free and open-source software under the GNU AGPL-3.0 or later. Openly opinionated, but every fact comes with its source.</string>
     <string name="source_code">Source code</string>
     <string name="home_intro">See who controls a brand and what that group does: weapons, fossil fuels, occupation, human rights. Every answer with its sources.</string>
     <string name="scan_cta">Scan a barcode</string>
@@ -125,7 +125,7 @@
     <string name="info_privacy">Privacy</string>
     <string name="info_privacy_text">Works offline. When you scan, only the barcode goes to Open Food Facts. No account, no tracking.</string>
     <string name="info_licences">Licences and code</string>
-    <string name="info_licences_text">App: GNU AGPL-3.0. Data: CC BY-SA 4.0 and the licences above. Font: Bricolage Grotesque, SIL OFL 1.1.</string>
+    <string name="info_licences_text">App: GNU AGPL-3.0 or later. Data: CC BY-SA 4.0 and the licences above. Font: Bricolage Grotesque, SIL OFL 1.1.</string>
     <string name="report_error">Report wrong data</string>
     <string name="type_code">Type the code</string>
     <string name="barcode_label">Barcode</string>

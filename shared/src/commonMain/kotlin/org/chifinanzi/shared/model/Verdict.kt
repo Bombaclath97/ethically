@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.shared.model
 
@@ -35,7 +35,7 @@ enum class Scope { GROUP, PRODUCT }
 /** A company in the control chain, from the brand up to its ultimate owner. */
 data class Company(
     val name: String,
-    /** Wikidata QID, e.g. "Q212193". */
+    /** Wikidata QID, e.g. "Q102". */
     val qid: String,
 )
 

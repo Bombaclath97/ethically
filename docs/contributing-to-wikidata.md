@@ -38,7 +38,7 @@ claims. Wikidata only gets verifiable facts.
    *find* the source (look at its footnotes), not as a reference.
 4. **When in doubt, discuss first.** If the fix is not obvious, write on the item's talk page before editing.
 5. **By hand, a few at a time.** Single fixes: from your own account, with a clear edit summary
-   (e.g. "Peroni: SABMiller owner until 2016, ref Asahi deal"). Mass edits (hundreds of items) need a
+   (e.g. "Brand X: owner Y until 2016, ref. sale announcement"). Mass edits (hundreds of items) need a
    discussion in the [Project chat](https://www.wikidata.org/wiki/Wikidata:Project_chat) and, if automated, an
    [approved bot account](https://www.wikidata.org/wiki/Wikidata:Requests_for_permissions/Bot).
 
@@ -48,7 +48,7 @@ claims. Wikidata only gets verifiable facts.
   [Q1668431](https://www.wikidata.org/wiki/Q1668431) *unregistered trademark*, while the brand class is
   [Q431289](https://www.wikidata.org/wiki/Q431289) ("marca").
 - **Allowed qualifiers differ by property**: P1001 *applies to jurisdiction* is not allowed on P127; use P518.
-- **Successor companies are often separate items** (e.g. Kellogg Company → Kellanova): check that the statement
+- **Successor companies are often separate items** (e.g. a company renamed after a split): check that the statement
   goes on the right one.
 - **Semi-protected items** can only be edited by autoconfirmed accounts (a few days old, some edits): otherwise
   ask on the item's talk page.

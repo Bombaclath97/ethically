@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer.claims
 
@@ -27,27 +27,27 @@ class ClaimsTest {
         ! Home state
         |-
         | 4
-        | [[Ahava|Ahava – Dead Sea Laboratories Ltd.]]
+        | [[Saltwater|Saltwater – Coastal Laboratories Ltd.]]
         | (g)
         | Israel
         |-
         | 5
-        | [[Airbnb]]
+        | [[Roomly]]
         | (e)
         | United States
         |-
         | 10
-        | [[Energix Renewable Energies|Amot Investments Ltd.]]
+        | [[Sunfield Renewable Energies|Northgate Investments Ltd.]]
         | (g)
         | Israel
         |-
         | 76
-        | {{ill|Hanson Israel|qid=Q136290772}}
+        | {{ill|Quarrystone Israel|qid=Q106}}
         | (a), (g)
         | Israel
         |-
         | 157
-        | {{ill|Z.M.H. Hammerman Ltd.|he|צמח המרמן}}
+        | {{ill|Z.Q.X. Example Ltd.|he|דוגמה בעמ}}
         | (e), (g)
         | Israel
         |}
@@ -58,13 +58,13 @@ class ClaimsTest {
     fun `parses links, interlanguage links and activity codes`() {
         val rows = WikiTable.parse(wikitext, "(2025)")
         assertEquals(listOf(4, 5, 10, 76, 157), rows.map { it.number })
-        assertEquals("Ahava – Dead Sea Laboratories Ltd.", rows[0].name)
-        assertEquals("Ahava", rows[0].enwikiTitle)
-        assertEquals("Airbnb", rows[1].name)
-        assertEquals("Hanson Israel", rows[3].name)
-        assertEquals("Q136290772", rows[3].qid)
-        assertEquals("Z.M.H. Hammerman Ltd.", rows[4].name)
-        assertEquals("צמח המרמן", rows[4].hewikiTitle)
+        assertEquals("Saltwater – Coastal Laboratories Ltd.", rows[0].name)
+        assertEquals("Saltwater", rows[0].enwikiTitle)
+        assertEquals("Roomly", rows[1].name)
+        assertEquals("Quarrystone Israel", rows[3].name)
+        assertEquals("Q106", rows[3].qid)
+        assertEquals("Z.Q.X. Example Ltd.", rows[4].name)
+        assertEquals("דוגמה בעמ", rows[4].hewikiTitle)
         assertNull(rows[4].enwikiTitle)
         assertEquals(listOf("e", "g"), rows[4].activities)
         assertEquals("United States", rows[1].homeState)
@@ -72,19 +72,19 @@ class ClaimsTest {
 
     @Test
     fun `legal forms are stripped for name matching`() {
-        assertEquals("airbnb", stripLegalSuffix("Airbnb Inc."))
-        assertEquals("bank hapoalim b m", stripLegalSuffix("Bank Hapoalim B.M."))
+        assertEquals("roomly", stripLegalSuffix("Roomly Inc."))
+        assertEquals("bank harbor b m", stripLegalSuffix("Bank Harbor B.M."))
         assertEquals(
-            "acs actividades de construccion y servicios",
-            stripLegalSuffix("ACS Actividades de Construcción y Servicios S.A."),
+            "ejemplo actividades de construccion y servicios",
+            stripLegalSuffix("Ejemplo Actividades de Construcción y Servicios S.A."),
         )
     }
 
     @Test
     fun `a link whose title shares no word with the name is uncertain`() {
-        assertTrue(sharesAWord("Ahava – Dead Sea Laboratories Ltd.", "Ahava"))
-        assertTrue(sharesAWord("Bank Leumi le-Israel B.M.", "Bank Leumi"))
-        assertFalse(sharesAWord("Amot Investments Ltd.", "Energix Renewable Energies"))
+        assertTrue(sharesAWord("Saltwater – Coastal Laboratories Ltd.", "Saltwater"))
+        assertTrue(sharesAWord("Bank Meadow le-Israel B.M.", "Bank Meadow"))
+        assertFalse(sharesAWord("Northgate Investments Ltd.", "Sunfield Renewable Energies"))
     }
 
     @Test
@@ -93,7 +93,7 @@ class ClaimsTest {
             Claim(
                 id = "ohchr-2025-005",
                 subject = "Q2",
-                subjectName = "Airbnb Inc.",
+                subjectName = "Roomly Inc.",
                 subjectMatch = SubjectMatch.ENWIKI_LINK,
                 fact = Fact("listed_in", "ohchr-settlements-db", 2025, listOf("e"), "United States"),
                 evidence = listOf(ClaimEvidence("https://example.org/report")),

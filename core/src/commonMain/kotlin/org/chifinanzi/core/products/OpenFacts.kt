@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.core.products
 
@@ -94,7 +94,7 @@ private data class ApiResponse(
     val product: JsonObject? = null,
 )
 
-/** "Ferrero, Nutella" -> [Ferrero, Nutella]; blanks and case-insensitive duplicates dropped. */
+/** "Hazel Foods, Spready" -> [Hazel Foods, Spready]; blanks and case-insensitive duplicates dropped. */
 fun splitBrands(raw: String?): List<String> =
     raw
         .orEmpty()

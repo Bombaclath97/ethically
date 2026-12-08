@@ -3,7 +3,7 @@
 # law). Sample in data/claims/cruelty-free/.
 # Scope "owners": the brand itself is judged by the `cruelty-free` criterion; here only the companies above it count.
 # A group that tests on animals finances those tests with the money of every brand it controls, so its listing
-# applies to all of them, including brands that are themselves certified (e.g. Garnier, owned by L'Oréal): both
+# applies to all of them, including brands that are themselves certified (a certified brand owned by a group listed as testing): both
 # facts are shown, in two lights. A brand nobody controls has nothing to judge here ("no data").
 # Only negative: a group missing from the sample is not evidence of anything.
 id: animal-testing

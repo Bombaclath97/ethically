@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer.appdb
 
@@ -240,7 +240,7 @@ class AppDbExport(
                 .sortedWith(
                     compareByDescending<NameHit> { it.entity in orgLike }
                         // Some schools and clubs are "organizations" too: brands and business descriptions win
-                        // first (e.g. "Angelini" the group, not the school named after the family).
+                        // first (e.g. a group, not a school named after the same family).
                         .thenByDescending { it.entity in described }
                         .thenBy { it.viaAlias }
                         .thenByDescending { degree[it.entity] ?: 0 }

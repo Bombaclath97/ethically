@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer.wikidata
 
@@ -282,7 +282,7 @@ class Snapshot(
             db.commit()
             db.createStatement().use { st ->
                 // A "brand" edge only means ownership when the subject is an organization,
-                // not a product or another brand (e.g. "Kinder Bueno White" -> brand "Kinder").
+                // not a product or another brand (e.g. "Crunchy Bar White" -> brand "Crunchy").
                 st.executeUpdate(
                     """
                     DELETE FROM edge WHERE prop = 'P1716' AND (
@@ -327,7 +327,7 @@ class Snapshot(
 
     /**
      * Second pass for organizations and brands left without a name. On the public QLever instance the
-     * label queries miss recently edited items (seen with Infasil and Auréa in 2026-12): its LANG() filter
+     * label queries miss recently edited items (seen with items created in 2026-12): its LANG() filter
      * does not see them, while the same labels come back unfiltered. So ask by id without the filter,
      * in batches, and keep only our languages here. Cached unless [refresh].
      */
@@ -498,5 +498,5 @@ private fun literal(cell: String): Pair<String, String>? {
     return text to m.groupValues[2]
 }
 
-/** Lowercase, no accents, punctuation collapsed: "L'Oréal Paris" -> "l oreal paris". Same as the app's. */
+/** Lowercase, no accents, punctuation collapsed: "L'Étoile Paris" -> "l etoile paris". Same as the app's. */
 fun normalize(text: String): String = normalizeName(text)

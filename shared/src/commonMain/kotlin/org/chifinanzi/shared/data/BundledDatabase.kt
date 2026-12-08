@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.shared.data
 
@@ -16,9 +16,6 @@ import kotlinx.io.writeString
 import org.chifinanzi.core.AppDatabase
 import org.chifinanzi.shared.resources.Res
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-
-/** Example queries shown on the home screen: they work with the database and with the samples. */
-val EXAMPLES = listOf("Nutella", "Booking.com", "Shell")
 
 private const val RESOURCE = "files/${AppDatabase.FILE_NAME}"
 private const val VERSION_RESOURCE = "$RESOURCE.version"

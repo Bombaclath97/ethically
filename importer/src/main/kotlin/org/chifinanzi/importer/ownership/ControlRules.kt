@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer.ownership
 
@@ -23,7 +23,7 @@ data class RawEdge(
 )
 
 /**
- * Where the user shops. A statement limited to other places (e.g. Kellogg's owned by WK Kellogg Co
+ * Where the user shops. A statement limited to other places (e.g. a brand owned by a different company
  * "applies to part: United States, Canada") does not apply there.
  */
 data class Territory(
@@ -55,7 +55,7 @@ data class ClassifiedEdge(
  * - P127 "owned by" without share is control only if it is the only P127 statement
  *   (listed companies often have several institutional shareholders without shares);
  * - P176 "manufacturer" is control only when there is no ownership edge at all
- *   (otherwise it is usually a licensed bottler or co-packer, e.g. Pepsi bottled by Mattoni);
+ *   (otherwise it is usually a licensed bottler or co-packer, e.g. a soft drink bottled under licence abroad);
  * - P1716 brand-of is control only when the owned item is a brand, not a company ([ownedIsCompany]):
  *   retailers and licensees also list the brands they carry;
  * - P749 parent and P355 subsidiary-of are control.
@@ -76,8 +76,8 @@ fun classifyControl(
                     edge.share != null -> edge.share >= CONTROL_SHARE
                     edge.property == "P127" -> soleOwnedBy
                     edge.property == "P176" -> !hasOwnership
-                    // "X has brand Y" also comes from retailers and licensees (a fuel distributor listing
-                    // Shell, a single IKEA store listing IKEA): it means ownership only for pure brands.
+                    // "X has brand Y" also comes from retailers and licensees (a fuel distributor listing an oil
+                    // company, a single store listing its chain): it means ownership only for pure brands.
                     edge.property == "P1716" -> !ownedIsCompany
                     else -> true
                 }

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer.ownership
 
@@ -31,14 +31,14 @@ class ControlRulesTest {
 
     @Test
     fun `manufacturer is ignored when a real ownership edge exists`() {
-        // Pepsi: parent PepsiCo, also bottled under licence by Mattoni in Hungary.
+        // A soft drink: its parent company, and a licensed bottler abroad.
         val result = controlOf(RawEdge(1, 10, "P749"), RawEdge(1, 20, "P176"))
         assertEquals(mapOf(10L to true, 20L to false), result)
     }
 
     @Test
     fun `manufacturer is the fallback when nothing else is known`() {
-        // Oreo: only P176 statements.
+        // A biscuit brand with only P176 statements.
         val result = controlOf(RawEdge(1, 10, "P176"), RawEdge(1, 11, "P176"))
         assertEquals(mapOf(10L to true, 11L to true), result)
     }
@@ -60,10 +60,10 @@ class ControlRulesTest {
 
     @Test
     fun `edges limited to other countries do not count`() {
-        // Kellogg's after the 2023 split: Kellanova everywhere, WK Kellogg Co only in USA (Q30) and Canada (Q16).
-        val kellanova = RawEdge(1, 10, "P127")
-        val wkKellogg = RawEdge(1, 11, "P127", places = setOf(30L, 16L))
-        val result = classifyControl(listOf(kellanova, wkKellogg), Territory.ITALY)
+        // A brand after a split: one company everywhere, another only in the USA (Q30) and Canada (Q16).
+        val everywhere = RawEdge(1, 10, "P127")
+        val northAmerica = RawEdge(1, 11, "P127", places = setOf(30L, 16L))
+        val result = classifyControl(listOf(everywhere, northAmerica), Territory.ITALY)
         assertEquals(listOf(true, false), result.map { it.controlling })
         assertEquals(listOf(true, false), result.map { it.inTerritory })
     }
@@ -86,14 +86,14 @@ class ControlRulesTest {
 
     @Test
     fun `brand-of means ownership for a pure brand`() {
-        // Ferrero lists Nutella among its brands: Nutella (a brand item) is controlled by Ferrero.
+        // Hazel Foods lists Spready among its brands: Spready (a brand item) is controlled by Hazel Foods.
         val result = classifyControl(listOf(RawEdge(1, 10, "P1716")), ownedIsCompany = false)
         assertEquals(listOf(true), result.map { it.controlling })
     }
 
     @Test
     fun `brand-of does not make a retailer the owner of a company`() {
-        // A fuel distributor listing Shell as its brand does not control Royal Dutch Shell (a company).
+        // A fuel distributor listing an oil company's brand does not control that company.
         val result = classifyControl(listOf(RawEdge(1, 10, "P1716")), ownedIsCompany = true)
         assertEquals(listOf(false), result.map { it.controlling })
     }

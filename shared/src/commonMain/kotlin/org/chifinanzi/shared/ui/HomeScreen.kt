@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.shared.ui
 
@@ -145,10 +145,13 @@ internal fun HomeScreen(
                 onQueryChange("")
                 searchFocus.requestFocus()
             }
-            Examples(onPick = {
-                onQueryChange(it)
-                onCheck(it)
-            })
+            // Only a build without the database shows (fictional) examples: no real brand is suggested.
+            if (builtAt == null) {
+                Examples(onPick = {
+                    onQueryChange(it)
+                    onCheck(it)
+                })
+            }
             Text(
                 stringResource(Res.string.home_sources, builtAt?.substringBefore('T').orEmpty()),
                 Modifier.fillMaxWidth(),

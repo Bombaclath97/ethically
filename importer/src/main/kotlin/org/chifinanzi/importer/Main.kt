@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer
 
@@ -202,7 +202,7 @@ private fun ohchrHeader(
 
 /** Explains, for one brand, who controls it and which criteria fire, with the facts behind them. */
 class VerdictCommand : CliktCommand(name = "verdict") {
-    private val brand by argument(help = "Brand name, e.g. \"Nutella\" (or use --barcode)").optional()
+    private val brand by argument(help = "Brand name, e.g. \"Spready\" (or use --barcode)").optional()
     private val barcode by option(help = "Product barcode (EAN/UPC), looked up on Open Food/Beauty/Products Facts")
     private val hint by option(help = "Text expected in the Wikidata description, to disambiguate")
     private val cache by option(help = "Cache directory").path().default(defaultCacheDir())

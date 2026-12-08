@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.shared
 
@@ -27,14 +27,14 @@ class DatabaseVerdictRepositoryTest {
         file.delete()
     }
 
-    /** Brand 1 "Booking.com" -> 2 "Booking Holdings" (listed by OHCHR); 3 "Booking" is a less connected namesake. */
+    /** Brand 1 "Tripsy.com" -> 2 "Tripsy Holdings" (listed by OHCHR); 3 "Tripsy" is a less connected namesake. */
     private fun build(schema: Int = AppDatabase.SCHEMA_VERSION): DatabaseVerdictRepository {
         val db = BundledSQLiteDriver().open(file.path)
         AppDatabase.CREATE.forEach(db::execSQL)
         listOf(
             "INSERT INTO meta VALUES ('schema_version', '$schema'), ('built_at', '2026-11-30T00:00:00Z')",
-            "INSERT INTO entity VALUES (1, 'Booking.com'), (2, 'Booking Holdings'), (3, 'Booking (film)')",
-            "INSERT INTO name VALUES ('booking com', 1, 0), ('booking', 1, 0), ('booking', 3, 1)",
+            "INSERT INTO entity VALUES (1, 'Tripsy.com'), (2, 'Tripsy Holdings'), (3, 'Tripsy (film)')",
+            "INSERT INTO name VALUES ('tripsy com', 1, 0), ('tripsy', 1, 0), ('tripsy', 3, 1)",
             "INSERT INTO controller VALUES (1, 2), (2, 1)", // a cycle in the data must not loop
             "INSERT INTO criterion VALUES ('weapons', 0, 'group', NULL, 0), ('occupation', 1, 'group', NULL, 0), " +
                 "('palm-oil', 2, 'product', NULL, 0), ('cruelty-free', 3, 'brand', 'openbeautyfacts', 0), " +
@@ -69,8 +69,8 @@ class DatabaseVerdictRepositoryTest {
     @Test
     fun `finds a brand by normalized name and walks up the chain`() =
         runTest {
-            val v = build().use { it.find("  BOOKING.COM ") }!!
-            assertEquals(listOf("Booking.com", "Booking Holdings"), v.chain.map { it.name })
+            val v = build().use { it.find("  TRIPSY.COM ") }!!
+            assertEquals(listOf("Tripsy.com", "Tripsy Holdings"), v.chain.map { it.name })
             assertEquals(listOf("Q1", "Q2"), v.chain.map { it.qid })
             assertEquals(false, v.isSample)
         }
@@ -78,13 +78,13 @@ class DatabaseVerdictRepositoryTest {
     @Test
     fun `the best ranked namesake wins`() =
         runTest {
-            assertEquals("Booking.com", build().use { it.find("Booking") }?.brand?.name)
+            assertEquals("Tripsy.com", build().use { it.find("Tripsy") }?.brand?.name)
         }
 
     @Test
     fun `a finding on a controller colors the brand, with texts in every language`() =
         runTest {
-            val v = build().use { it.find("booking.com") }!!
+            val v = build().use { it.find("tripsy.com") }!!
             // Product criteria: only when scanning.
             assertEquals(listOf("weapons", "occupation", "cruelty-free", "animal-testing"), v.criteria.map { it.id })
             assertEquals(Light.NO_DATA, v.criteria[0].light)
@@ -92,7 +92,7 @@ class DatabaseVerdictRepositoryTest {
             val occupation = v.criteria[1]
             assertEquals(Light.RED, occupation.light)
             val f = occupation.findings.single()
-            assertEquals("Booking Holdings", f.company.name)
+            assertEquals("Tripsy Holdings", f.company.name)
             assertEquals("nel database ONU", f.reason.get("it"))
             assertEquals("(e) services", f.detail.get("de"))
             assertEquals("Avvertenza ONU", occupation.note?.get("it"))
@@ -101,7 +101,7 @@ class DatabaseVerdictRepositoryTest {
     @Test
     fun `brand and owners scopes pick their part of the chain`() =
         runTest {
-            val v = build().use { it.find("booking.com") }!!
+            val v = build().use { it.find("tripsy.com") }!!
             val brand = v.criteria.single { it.id == "cruelty-free" }
             assertEquals(Light.GREEN, brand.light) // the owner's negative fact is not about this brand
             assertEquals(listOf("Q1"), brand.findings.map { it.company.qid })
@@ -117,7 +117,7 @@ class DatabaseVerdictRepositoryTest {
                 val db = BundledSQLiteDriver().open(file.path)
                 db.execSQL("DELETE FROM controller")
                 db.close()
-                val owners = repo.find("booking.com")!!.criteria.single { it.id == "animal-testing" }
+                val owners = repo.find("tripsy.com")!!.criteria.single { it.id == "animal-testing" }
                 assertEquals(Light.NO_DATA, owners.light)
                 assertNull(owners.checked)
             }
@@ -161,17 +161,17 @@ class DatabaseVerdictRepositoryTest {
         runTest {
             build().use { repo ->
                 assertEquals(setOf("ingredients_analysis_tags"), repo.productFields)
-                val nutella =
+                val spready =
                     Product(
                         "1",
-                        "Nutella",
+                        "Spready",
                         emptyList(),
                         "openfoodfacts",
                         mapOf(
                             "ingredients_analysis_tags" to listOf("en:palm-oil"),
                         ),
                     )
-                val palm = repo.productCriteria(nutella).single { it.id == "palm-oil" }
+                val palm = repo.productCriteria(spready).single { it.id == "palm-oil" }
                 assertEquals(Light.RED, palm.light)
                 assertEquals(Scope.PRODUCT, palm.scope)
                 assertEquals(
@@ -190,7 +190,7 @@ class DatabaseVerdictRepositoryTest {
                         .get("en"),
                 )
                 // No ingredient analysis on the product: "no data", not "nothing found".
-                val bare = repo.productCriteria(nutella.copy(facts = emptyMap())).single { it.id == "palm-oil" }
+                val bare = repo.productCriteria(spready.copy(facts = emptyMap())).single { it.id == "palm-oil" }
                 assertEquals(Light.NO_DATA, bare.light)
                 assertNull(bare.checked)
             }

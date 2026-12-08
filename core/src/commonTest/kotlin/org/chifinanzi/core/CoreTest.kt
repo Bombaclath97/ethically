@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.core
 
@@ -10,9 +10,9 @@ import kotlin.test.assertNull
 class NamesTest {
     @Test
     fun foldsAccentsAndPunctuation() {
-        assertEquals("l oreal paris", normalizeName("L'Oréal Paris"))
-        assertEquals("nestle", normalizeName("  Nestlé  "))
-        assertEquals("booking com", normalizeName("Booking.com"))
+        assertEquals("l etoile paris", normalizeName("L'Étoile Paris"))
+        assertEquals("creme", normalizeName("  Crémé  "))
+        assertEquals("tripsy com", normalizeName("Tripsy.com"))
         assertEquals("haagen dazs", normalizeName("Häagen-Dazs"))
         assertEquals("lowenbrau", normalizeName("LÖWENBRÄU"))
         assertEquals("orsted", normalizeName("Ørsted"))
@@ -21,7 +21,8 @@ class NamesTest {
 
     @Test
     fun ignoresCombiningMarks() {
-        assertEquals("nestle", normalizeName("Nestlé"))
+        // "e" followed by a combining acute accent (U+0301), as some sources write it.
+        assertEquals("creme", normalizeName("Cre\u0301me\u0301"))
     }
 }
 

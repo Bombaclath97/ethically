@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.shared
 
@@ -17,8 +17,8 @@ class SampleVerdictsTest {
     @Test
     fun `finds a sample by barcode or by brand, case and spaces ignored`() =
         runTest {
-            assertEquals("Nutella", SampleVerdicts.find("3017620422003")?.brand?.name)
-            assertEquals("Booking.com", SampleVerdicts.find("  BOOKING.com ")?.brand?.name)
+            assertEquals("Example Brand", SampleVerdicts.find(SampleVerdicts.EXAMPLE_BARCODE)?.brand?.name)
+            assertEquals("Quiet Example", SampleVerdicts.find("  QUIET example ")?.brand?.name)
             assertNull(SampleVerdicts.find("unknown brand"))
         }
 

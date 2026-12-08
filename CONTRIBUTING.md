@@ -35,18 +35,17 @@ Requirements and commands are in the [README](README.md#development). Before ope
 ```sh
 ./gradlew ktlintFormat
 ./gradlew ktlintCheck detekt :core:jvmTest :shared:jvmTest :importer:test
-./scripts/check-license-headers.sh
 ```
 
 - Kotlin, English identifiers and comments; user-facing texts go in `composeResources/values*/strings.xml` (English
   and Italian at least) or, for criteria, in the YAML `translations`.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`,
   `feat(data):`, ...).
-- Every source file starts with:
+- Every source file starts with this header (`detekt` checks it, see `config/license.template`):
 
   ```kotlin
   // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-  // SPDX-License-Identifier: AGPL-3.0-only
+  // SPDX-License-Identifier: AGPL-3.0-or-later
   ```
 
 ## Translations
@@ -58,7 +57,7 @@ Add `shared/src/commonMain/composeResources/values-<lang>/strings.xml`, list the
 ## Licences of contributions
 
 By contributing you agree that your contribution is licensed like the part of the project it goes into: code under
-the [GNU AGPL-3.0](LICENSE), data in `data/` under [CC BY-SA 4.0](data/LICENSE) (except the references described in
+the [GNU AGPL-3.0 or later](LICENSE), data in `data/` under [CC BY-SA 4.0](data/LICENSE) (except the references described in
 the README's licence section).
 
 ## Conduct

@@ -15,3 +15,8 @@ complexity:
   TooManyFunctions:
     # Data-access classes (e.g. SnapshotDb) are many small, focused queries: that is fine.
     thresholdInClasses: 20
+comments:
+  AbsentOrWrongFileLicense:
+    # Every Kotlin file starts with the SPDX header in config/license.template (see CONTRIBUTING.md).
+    active: true
+    licenseTemplateFile: 'license.template'

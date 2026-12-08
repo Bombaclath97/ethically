@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.importer.claims
 
@@ -264,13 +264,13 @@ class OhchrImport(
     private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
 }
 
-/** "Airbnb Inc." -> "Airbnb", "ACS Actividades ... S.A." -> "ACS Actividades ..." */
+/** "Example Inc." -> "Example", "Ejemplo Actividades ... S.A." -> "Ejemplo Actividades ..." */
 fun stripLegalSuffix(name: String): String {
     val n = normalize(name)
     return LEGAL_SUFFIX.replace(n, "").trim().ifEmpty { n }
 }
 
-/** True if the two share at least one meaningful word ("Bank Hapoalim B.M." / "Bank Hapoalim"). */
+/** True if the two share at least one meaningful word ("Bank Example B.M." / "Bank Example"). */
 fun sharesAWord(
     a: String,
     b: String,

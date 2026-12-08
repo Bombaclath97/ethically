@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.android
 
@@ -40,13 +40,13 @@ class BarcodeAnalyzerTest {
 
     @Test
     fun `reads a level barcode`() {
-        assertEquals("3017620422003", analyzer.decode(ean13("3017620422003"), 400, 200, 0))
+        assertEquals("2000000000015", analyzer.decode(ean13("2000000000015"), 400, 200, 0))
     }
 
     @Test
     fun `reads it from a portrait sensor frame, using the rotation`() {
-        val frame = sensorView(ean13("8076800195057"), 400, 200) // now 200 wide, 400 high
-        assertEquals("8076800195057", analyzer.decode(frame, 200, 400, 90))
+        val frame = sensorView(ean13("2000000000022"), 400, 200) // now 200 wide, 400 high
+        assertEquals("2000000000022", analyzer.decode(frame, 200, 400, 90))
     }
 
     @Test

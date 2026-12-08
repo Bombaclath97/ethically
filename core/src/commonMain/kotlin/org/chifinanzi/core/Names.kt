@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.core
 
@@ -48,7 +48,7 @@ private val COMBINING = '\u0300'..'\u036f'
 
 /**
  * The form names are matched in: lowercase, no accents, anything but a-z and 0-9 collapsed to one space.
- * "L'Oréal Paris" -> "l oreal paris". Used to build the search index and to look it up, on every platform.
+ * "L'Étoile Paris" -> "l etoile paris". Used to build the search index and to look it up, on every platform.
  */
 fun normalizeName(text: String): String {
     val folded = StringBuilder(text.length)

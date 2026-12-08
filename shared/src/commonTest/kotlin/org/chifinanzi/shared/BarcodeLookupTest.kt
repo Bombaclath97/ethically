@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.shared
 
@@ -19,30 +19,30 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
-private const val NUTELLA = "3017620422003"
-private const val LIPSTICK = "3600523614806"
+private const val SPREADY = "2000000000015"
+private const val LIPSTICK = "2000000000039"
 
-/** Knows two brands: Ferrero alone, and Nutella -> Ferrero. */
+/** Knows two brands: Hazel Foods alone, and Spready -> Hazel Foods. */
 private object FakeRepository : VerdictRepository {
-    private val ferrero = Company("Ferrero", "Q269792")
-    private val nutella = Company("Nutella", "Q212193")
+    private val hazelFoods = Company("Hazel Foods", "Q101")
+    private val spready = Company("Spready", "Q102")
 
     override suspend fun find(query: String): BrandVerdict? =
         when (query.lowercase()) {
-            "ferrero" -> BrandVerdict(ferrero, listOf(ferrero), emptyList(), isSample = false)
-            "nutella" -> BrandVerdict(nutella, listOf(nutella, ferrero), emptyList(), isSample = false)
+            "hazel foods" -> BrandVerdict(hazelFoods, listOf(hazelFoods), emptyList(), isSample = false)
+            "spready" -> BrandVerdict(spready, listOf(spready, hazelFoods), emptyList(), isSample = false)
             else -> null
         }
 }
 
 class BarcodeLookupTest {
-    /** Nutella is on Open Food Facts; the lipstick only on Open Beauty Facts, with an unknown brand. */
+    /** Spready is on Open Food Facts; the lipstick only on Open Beauty Facts, with an unknown brand. */
     private val openFacts =
         MockEngine { request ->
             val url = request.url.toString()
             when {
-                "openfoodfacts" in url && NUTELLA in url ->
-                    respond("""{"status":1,"product":{"product_name":"Nutella","brands":"Ferrero, Nutella"}}""")
+                "openfoodfacts" in url && SPREADY in url ->
+                    respond("""{"status":1,"product":{"product_name":"Spready","brands":"Hazel Foods, Spready"}}""")
                 "openbeautyfacts" in url && LIPSTICK in url ->
                     respond("""{"status":1,"product":{"product_name":"Rouge","brands":"Unknown Cosmetics"}}""")
                 else -> respondError(HttpStatusCode.NotFound, """{"status":0}""")
@@ -54,11 +54,11 @@ class BarcodeLookupTest {
     @Test
     fun `barcode to product to the most specific brand`() =
         runTest {
-            val r = assertIs<BarcodeResult.Found>(lookup().lookUp(NUTELLA))
-            assertEquals("Nutella", r.verdict.brand.name)
-            assertEquals("Nutella", r.verdict.product?.brand)
+            val r = assertIs<BarcodeResult.Found>(lookup().lookUp(SPREADY))
+            assertEquals("Spready", r.verdict.brand.name)
+            assertEquals("Spready", r.verdict.product?.brand)
             assertEquals(false, r.verdict.product?.brandInferred)
-            assertEquals("https://world.openfoodfacts.org/product/$NUTELLA", r.verdict.product?.url)
+            assertEquals("https://world.openfoodfacts.org/product/$SPREADY", r.verdict.product?.url)
         }
 
     @Test
@@ -73,14 +73,14 @@ class BarcodeLookupTest {
     @Test
     fun `a barcode nobody knows`() =
         runTest {
-            assertEquals(BarcodeResult.ProductNotFound, lookup().lookUp("96385074"))
+            assertEquals(BarcodeResult.ProductNotFound, lookup().lookUp("20000011"))
         }
 
     @Test
     fun `network trouble is not "not found"`() =
         runTest {
-            assertEquals(BarcodeResult.Offline, lookup(MockEngine { throw IOException("no network") }).lookUp(NUTELLA))
+            assertEquals(BarcodeResult.Offline, lookup(MockEngine { throw IOException("no network") }).lookUp(SPREADY))
             val serverDown = MockEngine { respondError(HttpStatusCode.ServiceUnavailable) }
-            assertEquals(BarcodeResult.Offline, lookup(serverDown).lookUp(NUTELLA))
+            assertEquals(BarcodeResult.Offline, lookup(serverDown).lookUp(SPREADY))
         }
 }

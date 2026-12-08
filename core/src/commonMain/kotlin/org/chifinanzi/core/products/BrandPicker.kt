@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 package org.chifinanzi.core.products
 
@@ -22,8 +22,8 @@ data class PickedBrand<R>(
 object BrandPicker {
     /**
      * Listed brands, then the first words of the product name as a fallback
-     * ("L'Oréal Paris Infaillible ..." -> "L'Oréal Paris", "L'Oréal"), longest first. The fallback also
-     * covers listed "brands" that are really legal entities ("COCA-COLA SERVICES SA/NV").
+     * ("L'Étoile Paris Lumière ..." -> "L'Étoile Paris", "L'Étoile"), longest first. The fallback also
+     * covers listed "brands" that are really legal entities ("FIZZ-POP SERVICES SA/NV").
      */
     fun guesses(product: Product): List<BrandGuess> {
         val listed = product.brands.map { BrandGuess(it, inferred = false) }
@@ -41,8 +41,8 @@ object BrandPicker {
 
     /**
      * Resolves the guesses ([resolve] returns null when a name is unknown) and keeps the most specific:
-     * the one with the longest control chain ([chainLength]; "Ferrero, Nutella": Nutella -> Ferrero beats
-     * Ferrero alone; ties go to the earlier guess). Listed brands always win over names guessed from the
+     * the one with the longest control chain ([chainLength]; "Hazel Foods, Spready": Spready -> Hazel Foods beats
+     * Hazel Foods alone; ties go to the earlier guess). Listed brands always win over names guessed from the
      * product name. Inline, so that [resolve] may suspend.
      */
     inline fun <R : Any> pick(
