@@ -1,0 +1,10 @@
+package org.chifinanzi.shared.model
+
+/** A criterion as the user sees it when choosing which ones matter to them: what it is, not a verdict. */
+data class CriterionInfo(
+    val id: String,
+    val name: LocalizedText,
+    val scope: Scope,
+    /** What the criterion looks for; null when the data has no description (e.g. the samples). */
+    val description: LocalizedText? = null,
+)

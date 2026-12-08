@@ -264,9 +264,9 @@ class AppDbExport(
             insert(
                 db,
                 AppDatabase.CRITERION_TEXT,
-                5,
+                columns = 6,
                 criterionTexts,
-            ) { (lang, c) -> listOf(c.id, lang, c.name, c.note, c.checked) }
+            ) { (lang, c) -> listOf(c.id, lang, c.name, c.note, c.checked, c.description) }
             writeProductRules(db)
             val numbered = findings.withIndex().toList()
             insert(db, AppDatabase.FINDING, 5, numbered) { (i, f) ->

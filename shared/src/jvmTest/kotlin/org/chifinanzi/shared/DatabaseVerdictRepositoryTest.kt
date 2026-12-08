@@ -35,11 +35,11 @@ class DatabaseVerdictRepositoryTest {
             "INSERT INTO controller VALUES (1, 2), (2, 1)", // a cycle in the data must not loop
             "INSERT INTO criterion VALUES ('weapons', 0, 'group'), ('occupation', 1, 'group'), " +
                 "('palm-oil', 2, 'product')",
-            "INSERT INTO criterion_text VALUES ('weapons', 'en', 'Weapons', NULL, 'Wikidata'), " +
-                "('weapons', 'it', 'Armi', NULL, 'Wikidata'), " +
-                "('occupation', 'en', 'Occupation', 'UN caveat', 'UN database'), " +
-                "('occupation', 'it', 'Occupazione', 'Avvertenza ONU', 'database ONU'), " +
-                "('palm-oil', 'en', 'Palm oil', NULL, 'ingredients')",
+            "INSERT INTO criterion_text VALUES ('weapons', 'en', 'Weapons', NULL, 'Wikidata', 'Arms industry'), " +
+                "('weapons', 'it', 'Armi', NULL, 'Wikidata', 'Industria delle armi'), " +
+                "('occupation', 'en', 'Occupation', 'UN caveat', 'UN database', 'Settlements'), " +
+                "('occupation', 'it', 'Occupazione', 'Avvertenza ONU', 'database ONU', 'Insediamenti'), " +
+                "('palm-oil', 'en', 'Palm oil', NULL, 'ingredients', 'Contains palm oil')",
             "INSERT INTO product_rule VALUES " +
                 "(0, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil', 'negative'), " +
                 "(1, 'palm-oil', 'ingredients_analysis_tags', 'en:palm-oil-free', 'positive')",
@@ -80,6 +80,17 @@ class DatabaseVerdictRepositoryTest {
             assertEquals("nel database ONU", f.reason.get("it"))
             assertEquals("(e) services", f.detail.get("de"))
             assertEquals("Avvertenza ONU", occupation.note?.get("it"))
+        }
+
+    @Test
+    fun `lists every criterion in order, with its scope and description`() =
+        runTest {
+            val criteria = build().use { it.criteria() }
+            assertEquals(listOf("weapons", "occupation", "palm-oil"), criteria.map { it.id })
+            assertEquals(listOf(Scope.GROUP, Scope.GROUP, Scope.PRODUCT), criteria.map { it.scope })
+            assertEquals("Armi", criteria[0].name.get("it"))
+            assertEquals("Industria delle armi", criteria[0].description?.get("it"))
+            assertEquals("Contains palm oil", criteria[2].description?.get("it")) // falls back to English
         }
 
     @Test
