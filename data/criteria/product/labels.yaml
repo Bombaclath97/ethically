@@ -1,12 +1,12 @@
 # Criterion (product): certifications.
 # Judged by the app on the scanned product: the labels on its packaging, as recorded on Open Food Facts /
 # Open Beauty Facts. Only positive: a missing label is not a fault.
-# Cruelty-free tags are not in the Open Food Facts taxonomy yet but are used as free-form labels.
+# Vegan and cruelty-free labels have their own criteria (product/vegan.yaml, product/cruelty-free-label.yaml).
 id: labels
 name: Certifications
 scope: product
 description: >-
-  Organic, fair trade, vegan, cruelty-free or sustainability certifications on the product.
+  Organic, fair trade or sustainability certifications on the product.
 rules:
   - match: product
     field: labels_tags
@@ -15,14 +15,6 @@ rules:
       - en:eu-organic
       - en:fair-trade
       - en:fairtrade-international
-      - en:vegan
-      - en:the-vegan-society
-      - en:vegan-action
-      - en:certified-ivegan
-      - en:vege-project-vegan
-      - en:not-tested-on-animals
-      - en:cruelty-free
-      - en:leaping-bunny
       - en:rainforest-alliance
       - en:sustainable-seafood-msc
     outcome: positive
@@ -33,7 +25,7 @@ translations:
   it:
     name: Certificazioni
     description: >-
-      Certificazioni biologiche, equo-solidali, vegane, cruelty-free o di sostenibilità sul prodotto.
+      Certificazioni biologiche, equo-solidali o di sostenibilità sul prodotto.
     reason: certificazione sul prodotto (Open Food Facts)
     checked: >-
       Le etichette di questo prodotto su Open Food Facts.

@@ -1,0 +1,46 @@
+# SAMPLE of the brands approved by Cruelty Free International under the Leaping Bunny programme, as listed in
+# its directory of approved brands: https://www.crueltyfreeinternational.org/approved-brands/
+#
+# A small, hand-picked sample (3 brands), checked one by one on 2026-12-08: brands sold in Italy that are on
+# Wikidata. Facts only ("Cruelty Free International lists X among its approved brands"), each with the brand's
+# page in the directory as evidence. The directory is not openly licensed: it is never imported in bulk or
+# scraped (see README.md in this folder).
+# An approval is about the brand: the `cruelty-free` criterion applies it to that brand only, not to the
+# companies controlling it, nor to their other brands.
+
+- id: "leaping-bunny-2026-001"
+  subject: "Q599755"
+  subject_name: "Garnier"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "leaping-bunny"
+    edition: 2026
+  evidence:
+  - url: "https://www.crueltyfreeinternational.org/approved-brands/listing/garnier/"
+    note: "Cruelty Free International, approved brands: Garnier"
+  observed: "2026-12-08"
+- id: "leaping-bunny-2026-002"
+  subject: "Q837851"
+  subject_name: "The Body Shop"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "leaping-bunny"
+    edition: 2026
+  evidence:
+  - url: "https://www.crueltyfreeinternational.org/approved-brands/listing/the-body-shop/"
+    note: "Cruelty Free International, approved brands: The Body Shop"
+  observed: "2026-12-08"
+- id: "leaping-bunny-2026-003"
+  subject: "Q7643261"
+  subject_name: "Superdrug"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "leaping-bunny"
+    edition: 2026
+  evidence:
+  - url: "https://www.crueltyfreeinternational.org/approved-brands/listing/superdrug/"
+    note: "Cruelty Free International, approved brands: Superdrug (own-brand products)"
+  observed: "2026-12-08"

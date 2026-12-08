@@ -1,0 +1,68 @@
+# Criterion: cruelty-free brand.
+# Whether the BRAND ITSELF is certified or listed as not testing on animals (Leaping Bunny, PETA), or listed as
+# testing on animals (PETA). Samples in data/claims/cruelty-free/.
+# Scope "brand": these facts are about one brand and its products, so they are NOT propagated. A certified parent
+# says nothing about its other brands, and a certified brand stays certified whoever owns it. What the companies
+# controlling the brand do is the `animal-testing` criterion, shown next to this one: a certified brand owned by a
+# group that tests on animals is green here and red there, and both facts are visible.
+# Absence from the samples is not evidence of anything: "nothing found", never red.
+id: cruelty-free
+name: Cruelty-free brand
+scope: brand
+description: >-
+  Whether this brand is certified or listed as not testing its products and their ingredients on animals,
+  anywhere in the world.
+rules:
+  - match: claim
+    values: [leaping-bunny]
+    outcome: positive
+    reason: approved under the Leaping Bunny programme (Cruelty Free International)
+  - match: claim
+    values: [peta-cruelty-free]
+    activities: [cruelty-free]
+    outcome: positive
+    reason: on PETA's list of cruelty-free companies
+  - match: claim
+    values: [peta-cruelty-free]
+    activities: [tests]
+    outcome: negative
+    reason: on PETA's list of companies that test on animals
+  - match: claim
+    values: [peta-cruelty-free]
+    activities: [regulatory-change]
+    outcome: negative
+    reason: tests on animals where required by law, according to PETA
+glossary:
+  cruelty-free: neither ingredients nor finished products are tested on animals, by the company, its suppliers or
+    third parties (PETA)
+  tests: tests on animals directly, through suppliers or third parties, or sells where the law requires tests (PETA)
+  regulatory-change: '"working for regulatory change": tests on animals only when required by law, works to replace
+    them with non-animal methods (PETA)'
+note: >-
+  The Leaping Bunny directory and PETA's list are included as small samples so far: their sites have the full
+  lists.
+checked: >-
+  Leaping Bunny approved brands (Cruelty Free International) and PETA's cruelty-free list (samples), for this brand.
+translations:
+  it:
+    name: Marchio cruelty-free
+    description: >-
+      Se questo marchio è certificato o elencato come marchio che non testa sugli animali i suoi prodotti e i loro
+      ingredienti, in nessuna parte del mondo.
+    reasons:
+      - approvato dal programma Leaping Bunny (Cruelty Free International)
+      - nell'elenco PETA delle aziende cruelty-free
+      - nell'elenco PETA delle aziende che testano sugli animali
+      - testa sugli animali dove la legge lo impone, secondo PETA
+    glossary:
+      cruelty-free: né gli ingredienti né i prodotti finiti sono testati sugli animali, dall'azienda, dai fornitori o
+        da terzi (PETA)
+      tests: testa sugli animali direttamente, tramite fornitori o terzi, o vende dove la legge impone i test (PETA)
+      regulatory-change: '"lavora per cambiare le norme": testa sugli animali solo dove la legge lo impone, lavora per
+        sostituire i test con metodi senza animali (PETA)'
+    note: >-
+      Per ora l'elenco Leaping Bunny e quello di PETA sono inclusi solo come piccoli campioni: gli elenchi
+      completi sono sui loro siti.
+    checked: >-
+      Marchi approvati Leaping Bunny (Cruelty Free International) ed elenco cruelty-free di PETA (campioni), per
+      questo marchio.

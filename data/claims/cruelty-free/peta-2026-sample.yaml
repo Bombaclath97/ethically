@@ -1,0 +1,308 @@
+# SAMPLE of PETA's cruelty-free list ("PETA's Ultimate Cruelty-Free List", formerly "Beauty Without Bunnies"),
+# https://crueltyfree.peta.org/ - each company's page, as seen on 2026-12-08.
+#
+# A small, hand-picked sample (21 companies and brands), checked one by one: big cosmetics groups and brands
+# sold in Italy, all on Wikidata. Facts only ("PETA lists X as ..."), each with the page as evidence. PETA's
+# list is not openly licensed: it is never imported in bulk or scraped (see README.md in this folder).
+# Codes in `activities`, PETA's own categories:
+#   "cruelty-free"       - neither ingredients nor finished products are tested on animals, by the company,
+#                          its suppliers or third parties;
+#   "regulatory-change"  - "working for regulatory change": tests on animals only when required by law, works
+#                          to replace them and reports all tests to PETA;
+#   "tests"              - "companies that do test on animals" (directly, through suppliers or third parties,
+#                          or by selling where the law requires tests).
+# A company on neither PETA list is NOT in this file: absence says nothing.
+- id: "peta-2026-001"
+  subject: "Q962709"
+  subject_name: "Dove (Unilever)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "cruelty-free"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/dove-unilever/"
+    note: "PETA, cruelty-free companies: Dove (Unilever)"
+  observed: "2026-12-08"
+- id: "peta-2026-002"
+  subject: "Q1585448"
+  subject_name: "LUSH Cosmetics"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "cruelty-free"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/lush/"
+    note: "PETA, cruelty-free companies: LUSH Cosmetics"
+  observed: "2026-12-08"
+- id: "peta-2026-003"
+  subject: "Q837851"
+  subject_name: "The Body Shop"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "cruelty-free"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/the-body-shop-natura-co/"
+    note: "PETA, cruelty-free companies: The Body Shop"
+  observed: "2026-12-08"
+- id: "peta-2026-004"
+  subject: "Q3785130"
+  subject_name: "Herbal Essences"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "cruelty-free"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/herbal-essences/"
+    note: "PETA, cruelty-free companies: Herbal Essences"
+  observed: "2026-12-08"
+- id: "peta-2026-005"
+  subject: "Q157062"
+  subject_name: "Unilever"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "regulatory-change"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/unilever/"
+    note: "PETA, companies working for regulatory change: Unilever"
+  observed: "2026-12-08"
+- id: "peta-2026-006"
+  subject: "Q609466"
+  subject_name: "Colgate-Palmolive Co."
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "regulatory-change"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/colgate-palmolive/"
+    note: "PETA, companies working for regulatory change: Colgate-Palmolive Co."
+  observed: "2026-12-08"
+- id: "peta-2026-007"
+  subject: "Q156077"
+  subject_name: "L'Oréal"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://www.peta.org/faq/is-loreal-cruelty-free/"
+    note: "PETA, companies that do test on animals: L'Oréal"
+  observed: "2026-12-08"
+- id: "peta-2026-008"
+  subject: "Q1351054"
+  subject_name: "Maybelline (L'Oreal)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/maybelline-loreal/"
+    note: "PETA, companies that do test on animals: Maybelline (L'Oreal)"
+  observed: "2026-12-08"
+- id: "peta-2026-009"
+  subject: "Q1541268"
+  subject_name: "Lancôme (L'Oreal)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/lancome-loreal/"
+    note: "PETA, companies that do test on animals: Lancôme (L'Oreal)"
+  observed: "2026-12-08"
+- id: "peta-2026-010"
+  subject: "Q212405"
+  subject_name: "Procter & Gamble"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/procter-gamble/"
+    note: "PETA, companies that do test on animals: Procter & Gamble"
+  observed: "2026-12-08"
+- id: "peta-2026-011"
+  subject: "Q1353013"
+  subject_name: "Pantene (Procter & Gamble)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/pantene-procter-gamble/"
+    note: "PETA, companies that do test on animals: Pantene (Procter & Gamble)"
+  observed: "2026-12-08"
+- id: "peta-2026-012"
+  subject: "Q555900"
+  subject_name: "Head & Shoulders (Procter & Gamble)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/head-shoulders-procter-gamble/"
+    note: "PETA, companies that do test on animals: Head & Shoulders (Procter & Gamble)"
+  observed: "2026-12-08"
+- id: "peta-2026-013"
+  subject: "Q503592"
+  subject_name: "Gillette Co.(Procter & Gamble)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/gillette/"
+    note: "PETA, companies that do test on animals: Gillette Co.(Procter & Gamble)"
+  observed: "2026-12-08"
+- id: "peta-2026-014"
+  subject: "Q201691"
+  subject_name: "Beiersdorf"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/beiersdorf/"
+    note: "PETA, companies that do test on animals: Beiersdorf"
+  observed: "2026-12-08"
+- id: "peta-2026-015"
+  subject: "Q337408"
+  subject_name: "Nivea (Beiersdorf)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/nivea-beiersdorf/"
+    note: "PETA, companies that do test on animals: Nivea (Beiersdorf)"
+  observed: "2026-12-08"
+- id: "peta-2026-016"
+  subject: "Q333718"
+  subject_name: "Johnson & Johnson"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/johnson-johnson/"
+    note: "PETA, companies that do test on animals: Johnson & Johnson"
+  observed: "2026-12-08"
+- id: "peta-2026-017"
+  subject: "Q2451589"
+  subject_name: "Neutrogena (Johnson & Johnson)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/neutrogena-johnson-johnson/"
+    note: "PETA, companies that do test on animals: Neutrogena (Johnson & Johnson)"
+  observed: "2026-12-08"
+- id: "peta-2026-018"
+  subject: "Q1260606"
+  subject_name: "Estée Lauder"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/estee-lauder/"
+    note: "PETA, companies that do test on animals: Estée Lauder"
+  observed: "2026-12-08"
+- id: "peta-2026-019"
+  subject: "Q1104787"
+  subject_name: "Coty Inc."
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/coty/"
+    note: "PETA, companies that do test on animals: Coty Inc."
+  observed: "2026-12-08"
+- id: "peta-2026-020"
+  subject: "Q2254278"
+  subject_name: "Schwarzkopf (Henkel)"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/schwarzkopf-henkel/"
+    note: "PETA, companies that do test on animals: Schwarzkopf (Henkel)"
+  observed: "2026-12-08"
+- id: "peta-2026-021"
+  subject: "Q3683292"
+  subject_name: "Collistar"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "peta-cruelty-free"
+    edition: 2026
+    activities:
+    - "tests"
+  evidence:
+  - url: "https://crueltyfree.peta.org/company/collistar/"
+    note: "PETA, companies that do test on animals: Collistar"
+  observed: "2026-12-08"

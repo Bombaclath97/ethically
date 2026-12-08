@@ -51,6 +51,9 @@
 - { name: Lancôme, category: cosmetics }
 - { name: Collistar, category: cosmetics }
 - { name: Ahava, category: cosmetics }
+- { name: Herbal Essences, category: cosmetics }
+- { name: Schwarzkopf, category: cosmetics }
+- { name: Neutrogena, category: cosmetics }
 
 # --- Clothing ---
 - { name: Zara, category: clothing }
