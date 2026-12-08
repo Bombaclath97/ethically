@@ -14,8 +14,9 @@ android {
             .toInt()
 
     defaultConfig {
-        // The app's identity on devices and stores: never change it after the first release.
-        applicationId = "org.ethically.app"
+        // The app's identity on devices and stores: never change it after the first release. Under the
+        // owner's GitHub namespace (io.github.<user>): no domain to register.
+        applicationId = "io.github.bombaclath97.ethically"
         minSdk =
             libs.versions.android.minSdk
                 .get()
