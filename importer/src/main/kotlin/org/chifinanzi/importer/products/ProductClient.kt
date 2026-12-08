@@ -12,14 +12,18 @@ import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
+private const val HEX = 16
 private const val USER_AGENT = "chifinanzi-importer/0.1 (open source ethical shopping project)"
 
 /**
- * Looks a barcode up on Open Food Facts / Open Beauty Facts / Open Products Facts.
- * Answers are cached on disk ([cacheDir]/products/<db>-<barcode>.json): one request per product, ever.
+ * Looks a barcode up on Open Food Facts / Open Beauty Facts / Open Products Facts, asking also for the
+ * [extraFields] product rules read.
+ * Answers are cached on disk ([cacheDir]/products/<db>-<barcode>[-<fields hash>].json): one request per
+ * product and set of fields, ever.
  */
 class ProductClient(
     cacheDir: Path,
+    private val extraFields: Set<String> = emptySet(),
 ) {
     private val dir = cacheDir.resolve("products")
     private val http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
@@ -36,7 +40,19 @@ class ProductClient(
         base: String,
         barcode: String,
     ): String? {
-        val cached = dir.resolve("$db-$barcode.json")
+        val suffix =
+            if (extraFields.isEmpty()) {
+                ""
+            } else {
+                "-" +
+                    extraFields
+                        .sorted()
+                        .joinToString(",")
+                        .hashCode()
+                        .toUInt()
+                        .toString(HEX)
+            }
+        val cached = dir.resolve("$db-$barcode$suffix.json")
         if (cached.exists()) return cached.readText()
         return download(base, barcode)?.also {
             dir.createDirectories()
@@ -50,7 +66,7 @@ class ProductClient(
     ): String? {
         val request =
             HttpRequest
-                .newBuilder(URI(OpenFacts.url(base, barcode)))
+                .newBuilder(URI(OpenFacts.url(base, barcode, extraFields)))
                 .header("User-Agent", USER_AGENT)
                 .GET()
                 .build()

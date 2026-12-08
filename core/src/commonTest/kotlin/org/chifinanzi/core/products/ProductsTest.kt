@@ -138,6 +138,27 @@ class ProductsTest {
     }
 
     @Test
+    fun `labels the taxonomy does not know match in canonical form`() {
+        assertEquals("en:leaping-bunny", canonicalTag("en:Leaping bunny"))
+        assertEquals("fr:cruelty-free-vegan", canonicalTag("fr:Cruelty free & Vegan"))
+        assertEquals("en:vegan-org", canonicalTag("en:Vegan.org"))
+        assertEquals("d", canonicalTag("d"))
+        // Real Open Beauty Facts labels (Superdrug, 08433862): one rule, one match per label.
+        val p =
+            Product(
+                "08433862",
+                "Hand wash",
+                listOf("Superdrug"),
+                "openbeautyfacts",
+                mapOf("labels_tags" to listOf("en:vegan", "en:Leaping Bunny", "en:leaping-bunny", "en:organic")),
+            )
+        val rule =
+            ProductRule(0, "cruelty-free-label", "labels_tags", setOf("en:leaping-bunny"), Outcome.POSITIVE)
+        assertEquals(listOf("en:Leaping Bunny"), matchProductRules(listOf(rule), p).map { it.value })
+        assertEquals("Leaping Bunny", displayValue("en:Leaping Bunny"))
+    }
+
+    @Test
     fun `nothing resolves means no pick`() {
         val p = Product("1", "Generic", listOf("Unknown"), "openfoodfacts")
         assertNull(BrandPicker.pick(p, List<String>::size) { missing(it) })

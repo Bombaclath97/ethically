@@ -8,6 +8,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import org.chifinanzi.core.AppDatabase
 import org.chifinanzi.core.Outcome
+import org.chifinanzi.core.chainFor
 import org.chifinanzi.core.controlChain
 import org.chifinanzi.core.lightOf
 import org.chifinanzi.core.normalizeName
@@ -29,14 +30,21 @@ class IncompatibleDatabaseException(
     found: String?,
 ) : IllegalStateException("Database schema $found, the app reads ${AppDatabase.SCHEMA_VERSION}")
 
+@Suppress("LongParameterList") // a database row
 private class CriterionRow(
     val id: String,
-    val scope: Scope,
+    /** One of the `AppDatabase.SCOPE_*` values: which companies of the chain count. */
+    val dbScope: String,
+    /** For product criteria: the Open *Facts databases they apply to; null for all. */
+    val databases: Set<String>?,
     val name: LocalizedText,
     val note: LocalizedText?,
     val checked: LocalizedText?,
     val description: LocalizedText?,
-)
+) {
+    /** How the app shows it: about the product, or about the brand and its group. */
+    val scope: Scope get() = if (dbScope == AppDatabase.SCOPE_PRODUCT) Scope.PRODUCT else Scope.GROUP
+}
 
 private class FindingRow(
     val id: Long,
@@ -84,7 +92,12 @@ class DatabaseVerdictRepository(
 
     override suspend fun productCriteria(product: Product): List<CriterionResult> {
         val subject = Company(product.name ?: product.barcode, "")
-        return criteria.filter { it.scope == Scope.PRODUCT }.map { c ->
+        val applicable =
+            criteria.filter { c ->
+                c.scope == Scope.PRODUCT &&
+                    c.databases?.contains(product.source) != false
+            }
+        return applicable.map { c ->
             val rules = productRules.filter { it.criterion == c.id }
             val matches = matchProductRules(rules, product)
             val looked = rules.any { product.facts[it.field].orEmpty().isNotEmpty() }
@@ -133,7 +146,8 @@ class DatabaseVerdictRepository(
             chain = companies,
             criteria =
                 criteria.filter { it.scope == Scope.GROUP }.map { c ->
-                    val mine = findings.filter { it.criterion == c.id }
+                    val judged = chainFor(c.dbScope, chain).toSet()
+                    val mine = findings.filter { it.criterion == c.id && it.entity in judged }
                     CriterionResult(
                         id = c.id,
                         name = c.name,
@@ -149,7 +163,8 @@ class DatabaseVerdictRepository(
                                 )
                             },
                         note = c.note,
-                        checked = c.checked,
+                        // E.g. a criterion on the owners of a brand nobody controls: nothing to look at.
+                        checked = c.checked?.takeIf { judged.isNotEmpty() },
                     )
                 },
             isSample = false,
@@ -169,12 +184,13 @@ class DatabaseVerdictRepository(
             if (!row.isNull(4)) checked.getOrPut(id) { mutableMapOf() }[lang] = row.getText(4)
             descriptions.getOrPut(id) { mutableMapOf() }[lang] = row.getText(5)
         }
-        return query("SELECT id, scope FROM ${AppDatabase.CRITERION} ORDER BY position") {
-            it.getText(0) to it.getText(1)
-        }.map { (id, scope) ->
+        return query("SELECT id, scope, databases FROM ${AppDatabase.CRITERION} ORDER BY position") {
+            Triple(it.getText(0), it.getText(1), if (it.isNull(2)) null else it.getText(2))
+        }.map { (id, scope, databases) ->
             CriterionRow(
                 id = id,
-                scope = if (scope == AppDatabase.SCOPE_PRODUCT) Scope.PRODUCT else Scope.GROUP,
+                dbScope = scope,
+                databases = databases?.split(' ')?.toSet(),
                 name = LocalizedText(names[id].orEmpty()),
                 note = notes[id]?.let(::LocalizedText),
                 checked = checked[id]?.let(::LocalizedText),

@@ -36,6 +36,16 @@ class ChainTest {
     }
 
     @Test
+    fun scopePicksTheCompaniesThatCount() {
+        val chain = listOf(1L, 2L, 3L)
+        assertEquals(chain, chainFor(AppDatabase.SCOPE_GROUP, chain))
+        assertEquals(listOf(1L), chainFor(AppDatabase.SCOPE_BRAND, chain))
+        assertEquals(listOf(2L, 3L), chainFor(AppDatabase.SCOPE_OWNERS, chain))
+        assertEquals(emptyList(), chainFor(AppDatabase.SCOPE_OWNERS, listOf(1L)))
+        assertEquals(emptyList(), chainFor(AppDatabase.SCOPE_PRODUCT, chain))
+    }
+
+    @Test
     fun negativeWins() {
         assertEquals(Outcome.NEGATIVE, lightOf(listOf(Outcome.POSITIVE, Outcome.NEGATIVE)))
         assertEquals(Outcome.POSITIVE, lightOf(listOf(Outcome.POSITIVE)))

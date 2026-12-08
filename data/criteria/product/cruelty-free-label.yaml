@@ -1,0 +1,43 @@
+# Criterion (product): cruelty-free label.
+# Judged by the app on the scanned product: a cruelty-free label or certification on its packaging, as recorded on
+# Open Beauty Facts / Open Products Facts (cosmetics, cleaning products). Only positive: a missing label is not a
+# fault, and the brand's own status is the `cruelty-free` criterion.
+# Many of these labels are not in the Open Food Facts taxonomy and come as typed ("en:Leaping bunny"): the app
+# compares them in canonical form ("en:leaping-bunny").
+id: cruelty-free-label
+name: Cruelty-free label
+scope: product
+databases: [openbeautyfacts, openproductsfacts]
+description: >-
+  A "not tested on animals" label or certification (Leaping Bunny, PETA, One Voice...) on the product.
+rules:
+  - match: product
+    field: labels_tags
+    values:
+      - en:not-tested-on-animals
+      - en:not-animal-tested
+      - en:cruelty-free
+      - pt:cruelty-free
+      - it:cruelty-free
+      - en:leaping-bunny
+      - en:cruelty-free-international
+      - en:humane-cosmetics-standard
+      - en:one-voice
+      - en:peta-approved
+      - en:peta-cruelty-free
+      - en:peta-cruelty-free-and-vegan
+      - fr:cruelty-free-vegan
+      - fr:non-teste-sur-les-animaux
+      - it:non-testato-su-animali
+    outcome: positive
+    reason: cruelty-free label on the product (Open Beauty Facts)
+checked: >-
+  The labels of this product on Open Beauty Facts or Open Products Facts.
+translations:
+  it:
+    name: Etichetta cruelty-free
+    description: >-
+      Un'etichetta o certificazione "non testato sugli animali" (Leaping Bunny, PETA, One Voice...) sul prodotto.
+    reason: etichetta cruelty-free sul prodotto (Open Beauty Facts)
+    checked: >-
+      Le etichette di questo prodotto su Open Beauty Facts o Open Products Facts.

@@ -3,6 +3,9 @@ package org.chifinanzi.importer.criteria
 import com.charleskorn.kaml.Yaml
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.chifinanzi.core.AppDatabase
+import org.chifinanzi.core.chainFor
+import org.chifinanzi.core.products.canonicalTag
 import java.nio.file.Path
 import kotlin.io.path.exists
 import kotlin.io.path.extension
@@ -27,11 +30,26 @@ data class Criterion(
     val note: String? = null,
     /** User-facing texts in other languages, by language code ("it", ...). English is the default. */
     val translations: Map<String, CriterionText> = emptyMap(),
-    /** What is judged: the group controlling the brand (default) or the scanned product itself. */
+    /** What is judged: the group controlling the brand (default), the brand alone, its owners, or the product. */
     val scope: Scope = Scope.GROUP,
     /** The sources looked at, shown when nothing is found ("nothing found" is not "no data"). */
     val checked: String? = null,
+    /**
+     * For product criteria: the Open *Facts databases whose products they apply to (e.g. "openbeautyfacts"),
+     * empty for all. A vegan light on cosmetics need not appear on every food product.
+     */
+    val databases: List<String> = emptyList(),
 ) {
+    init {
+        require(databases.isEmpty() || scope == Scope.PRODUCT) { "$id: databases are for product criteria" }
+        require(rules.all { (it.match == Match.PRODUCT) == (scope == Scope.PRODUCT) }) {
+            "$id: product rules go in product criteria, and only there"
+        }
+    }
+
+    /** The companies of [chain] (the brand first) whose facts count for this criterion. */
+    fun <T> judged(chain: List<T>): List<T> = chainFor(scope.dbName, chain)
+
     /** This criterion with its user-facing texts in [lang], falling back to English field by field. */
     fun localized(lang: String): Criterion {
         val t = translations[lang] ?: return this
@@ -60,13 +78,26 @@ data class CriterionText(
     val checked: String? = null,
 )
 
+/** Which companies of the control chain a criterion looks at; [dbName] is its `AppDatabase.SCOPE_*` value. */
 @Serializable
-enum class Scope {
+enum class Scope(
+    val dbName: String,
+) {
+    /** The brand and every company controlling it: a fact about a controller applies to its brands. */
     @SerialName("group")
-    GROUP,
+    GROUP(AppDatabase.SCOPE_GROUP),
 
+    /** The brand alone, e.g. its certification: a parent's certification says nothing about the brand. */
+    @SerialName("brand")
+    BRAND(AppDatabase.SCOPE_BRAND),
+
+    /** Only the companies controlling the brand, e.g. a parent company's policy. */
+    @SerialName("owners")
+    OWNERS(AppDatabase.SCOPE_OWNERS),
+
+    /** The scanned product itself (product rules, judged by the app). */
     @SerialName("product")
-    PRODUCT,
+    PRODUCT(AppDatabase.SCOPE_PRODUCT),
 }
 
 @Serializable
@@ -92,6 +123,10 @@ data class Rule(
 
     init {
         require((match == Match.PRODUCT) == (field != null)) { "field is for product rules, and they need one" }
+        // The app compares product values in canonical form ("en:Leaping bunny" -> "en:leaping-bunny").
+        require(match != Match.PRODUCT || values.all { it == canonicalTag(it) }) {
+            "product rule values must be canonical tags: $values"
+        }
     }
 }
 
