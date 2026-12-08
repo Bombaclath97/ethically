@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
@@ -23,7 +23,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("org.chifinanzi.importer.MainKt")
+    mainClass.set("io.github.bombaclath97.ethically.importer.MainKt")
 }
 
 tasks.named<JavaExec>("run") {

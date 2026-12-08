@@ -11,7 +11,7 @@ body:
     id: query
     attributes:
       label: Brand or barcode
-      placeholder: e.g. Infasil, 8000036022665
+      placeholder: the brand name, or the barcode under the product
     validations:
       required: true
   - type: textarea

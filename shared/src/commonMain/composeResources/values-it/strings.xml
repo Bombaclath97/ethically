@@ -62,7 +62,7 @@
     <string name="language_desc">L’app segue la lingua del sistema (italiano o inglese).</string>
     <string name="language_button">Scegli la lingua dell’app</string>
     <string name="settings_about">Informazioni</string>
-    <string name="about_text">Ethic Ally è software libero e open source, con licenza GNU AGPL-3.0. Dichiaratamente schierato, ma ogni fatto ha la sua fonte.</string>
+    <string name="about_text">Ethic Ally è software libero e open source, con licenza GNU AGPL-3.0 o successive. Dichiaratamente schierato, ma ogni fatto ha la sua fonte.</string>
     <string name="source_code">Codice sorgente</string>
     <string name="home_intro">Scopri chi controlla un marchio e cosa fa quel gruppo: armi, combustibili fossili, occupazione, diritti umani. Ogni risposta con le sue fonti.</string>
     <string name="scan_cta">Scansiona un codice a barre</string>
@@ -125,7 +125,7 @@
     <string name="info_privacy">Privacy</string>
     <string name="info_privacy_text">Funziona offline. Quando scansioni, a Open Food Facts va solo il codice a barre. Niente account, niente tracciamento.</string>
     <string name="info_licences">Licenze e codice</string>
-    <string name="info_licences_text">App: GNU AGPL-3.0. Dati: CC BY-SA 4.0 e le licenze qui sopra. Font: Bricolage Grotesque, SIL OFL 1.1.</string>
+    <string name="info_licences_text">App: GNU AGPL-3.0 o successive. Dati: CC BY-SA 4.0 e le licenze qui sopra. Font: Bricolage Grotesque, SIL OFL 1.1.</string>
     <string name="report_error">Segnala un dato sbagliato</string>
     <string name="type_code">Scrivi il codice</string>
     <string name="barcode_label">Codice a barre</string>

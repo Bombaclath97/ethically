@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -14,7 +14,7 @@ kotlin {
     jvmToolchain(21)
 
     androidLibrary {
-        namespace = "org.chifinanzi.shared"
+        namespace = "io.github.bombaclath97.ethically.shared"
         compileSdk =
             libs.versions.android.compileSdk
                 .get()
@@ -81,7 +81,7 @@ kotlin {
 }
 
 compose.resources {
-    packageOfResClass = "org.chifinanzi.shared.resources"
+    packageOfResClass = "io.github.bombaclath97.ethically.shared.resources"
     // The platform shells (e.g. the Android scanner) use the shared strings too.
     publicResClass = true
 }
