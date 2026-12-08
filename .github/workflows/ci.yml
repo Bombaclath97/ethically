@@ -28,6 +28,9 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v3
+        with:
+          # The default also installs "tools", which recent SDK repositories no longer have.
+          packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
       - name: Lint, tests, debug build
         run: >-
