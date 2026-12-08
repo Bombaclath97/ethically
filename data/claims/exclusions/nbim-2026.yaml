@@ -10,7 +10,7 @@
 #   - must never be filled by bulk or automated copying of the list (also forbidden by nbim.no/en/disclaimer);
 #   - is excluded from the CC BY-SA 4.0 licence of data/ (see data/README.md).
 # Each entry: category (exclusion), criterion (`activities`: tobacco, coal, nuclear-weapons, human-rights,
-# war-conflict, explained by the criteria glossaries), decision date (`observed`), link to the decision.
+# war-conflict, ethical-norms, explained by the criteria glossaries), decision date (`observed`), link to the decision.
 # Under NBIM's temporary ethical guidelines no new decisions are made, but earlier ones may be revoked:
 # check the list before each release and remove revoked entries.
 
@@ -236,3 +236,113 @@
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
     note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2025-08-25"
+- id: "nbim-2026-015"
+  subject: "Q4568104"
+  subject_name: "Scandinavian Tobacco Group A/S"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "tobacco"
+  evidence:
+  - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2022/decisions-on-observation-and-exclusion3/"
+    note: "Norges Bank Investment Management, exclusion decision"
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2022-09-07"
+- id: "nbim-2026-016"
+  subject: "Q7410186"
+  subject_name: "Hanjaya Mandala Sampoerna Tbk PT"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "tobacco"
+  evidence:
+  - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2022/decisions-on-observation-and-exclusion3/"
+    note: "Norges Bank Investment Management, exclusion decision"
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2022-09-07"
+- id: "nbim-2026-017"
+  subject: "Q140577359"
+  subject_name: "Turning Point Brands Inc"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "tobacco"
+  evidence:
+  - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2024/decisions-on-exclusion3/"
+    note: "Norges Bank Investment Management, exclusion decision"
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2024-09-05"
+- id: "nbim-2026-018"
+  subject: "Q497054"
+  subject_name: "KT&G Corp"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "tobacco"
+  evidence:
+  - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
+    note: "Norges Bank Investment Management, exclusion decision"
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2010-01-19"
+- id: "nbim-2026-019"
+  subject: "Q1553005"
+  subject_name: "Gudang Garam tbk pt"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "tobacco"
+  evidence:
+  - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
+    note: "Norges Bank Investment Management, exclusion decision"
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2010-01-19"
+- id: "nbim-2026-020"
+  subject: "Q1325369"
+  subject_name: "Elbit Systems Ltd"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "ethical-norms"
+  evidence:
+  - url: "https://www.regjeringen.no/en/aktuelt/supplier-of-surveillance-equipment-for-t/id575444/"
+    note: "Norges Bank Investment Management, exclusion decision"
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2009-09-03"
+- id: "nbim-2026-021"
+  subject: "Q3072532"
+  subject_name: "Compagnie de l'Odet SE"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "nbim-exclusions"
+    edition: 2026
+    activities:
+    - "human-rights"
+  evidence:
+  - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
+  observed: "2026-02-26"

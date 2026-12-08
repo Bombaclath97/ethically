@@ -7,7 +7,7 @@ via `activities`).
 
 | File | Source | Entries |
 |---|---|---|
-| `nbim-2026.yaml` | [Norges Bank Investment Management](https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/), list updated 2026-08-11 | 14 |
+| `nbim-2026.yaml` | [Norges Bank Investment Management](https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/), list updated 2026-08-11 | 21 |
 
 ## Terms: references, not a copy
 

@@ -14,11 +14,13 @@ rules:
     activities:
       - human-rights
       - war-conflict
+      - ethical-norms
     outcome: negative
     reason: excluded by Norges Bank Investment Management (Norway's sovereign wealth fund) over human rights
 glossary:
   human-rights: NBIM exclusion criterion "violation of human rights"
   war-conflict: NBIM exclusion criterion "serious violations of individuals' rights in situations of war or conflict"
+  ethical-norms: NBIM exclusion criterion "other particularly serious violations of fundamental ethical norms"
 checked: >-
   Exclusions published by Norges Bank Investment Management (NBIM, selection), for the brand and every company
   controlling it.
@@ -32,5 +34,6 @@ translations:
     glossary:
       human-rights: criterio di esclusione NBIM "violazione dei diritti umani"
       war-conflict: criterio di esclusione NBIM "gravi violazioni dei diritti delle persone in situazioni di guerra o conflitto"
+      ethical-norms: criterio di esclusione NBIM "altre violazioni particolarmente gravi di norme etiche fondamentali"
     checked: >-
       Esclusioni di Norges Bank Investment Management (NBIM, selezione), per il marchio e ogni azienda che lo controlla.
