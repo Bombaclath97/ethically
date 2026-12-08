@@ -24,6 +24,9 @@ class ProfileStore(
     private val file = Path(dir, FILE_NAME)
     private val lock = Mutex()
 
+    /** Whether a profile was ever saved: false on the first launch, before the welcome screens. */
+    suspend fun exists(): Boolean = withContext(Dispatchers.IO) { SystemFileSystem.exists(file) }
+
     /** The saved profile; the default (every criterion on) when none was saved or it cannot be read. */
     suspend fun load(): UserProfile =
         lock.withLock {

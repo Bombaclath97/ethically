@@ -226,7 +226,7 @@ fun InfoScreen(
 }
 
 @Composable
-private fun LegendRow(
+internal fun LegendRow(
     level: LightLevel,
     name: StringResource,
     meaning: StringResource,

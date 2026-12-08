@@ -205,18 +205,19 @@ private fun CriterionChip(
     onClick: () -> Unit,
 ) {
     val level = result.level()
+    // A positive fact (e.g. certified, listed as fur-free) stands out: green chip. "Looked, found nothing" stays
+    // quiet: neutral chip, muted check. The difference is also in the label read out (lightLabel).
+    val positive = level == LightLevel.POSITIVE
+    val background =
+        when {
+            selected -> MaterialTheme.colorScheme.surfaceContainerHighest
+            positive -> level.tone().container
+            else -> Color.White.copy(alpha = CHIP_ALPHA)
+        }
     Row(
         Modifier
-            .background(
-                if (selected) {
-                    MaterialTheme.colorScheme.surfaceContainerHighest
-                } else {
-                    Color.White.copy(
-                        alpha = CHIP_ALPHA,
-                    )
-                },
-                CircleShape,
-            ).selectable(selected = selected, role = Role.Button, onClick = onClick)
+            .background(background, CircleShape)
+            .selectable(selected = selected, role = Role.Button, onClick = onClick)
             .padding(start = 8.dp, end = 12.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -224,7 +225,7 @@ private fun CriterionChip(
         Icon(
             level.glyph,
             contentDescription = lightLabel(level),
-            tint = level.tone().strong,
+            tint = if (positive) level.tone().strong else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(ChipIcon),
         )
         Text(result.name.get(language), style = MaterialTheme.typography.titleSmall)

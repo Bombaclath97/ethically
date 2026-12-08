@@ -41,10 +41,10 @@ import org.jetbrains.compose.resources.stringResource
  */
 private val THEMES: List<Pair<StringResource, Set<String>>> =
     listOf(
-        Res.string.theme_people to setOf("human-rights", "occupation", "weapons", "boycott-calls"),
+        Res.string.theme_people to setOf("human-rights", "forced-labour", "occupation", "weapons", "boycott-calls"),
         Res.string.theme_planet to setOf("fossil-fuels", "green-score", "palm-oil", "labels"),
         Res.string.theme_animals to
-            setOf("animal-testing", "cruelty-free", "cruelty-free-label", "vegan", "tobacco"),
+            setOf("animal-testing", "cruelty-free", "cruelty-free-label", "fur-free", "vegan", "tobacco"),
     )
 
 /**
@@ -61,8 +61,6 @@ fun ProfileSettings(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val known = THEMES.flatMap { it.second }.toSet()
-    val groups = THEMES + (Res.string.theme_other to criteria.map { it.id }.filterNot { it in known }.toSet())
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         BackBar(title = stringResource(Res.string.your_choices), onBack = onBack)
         Column(
@@ -74,17 +72,32 @@ fun ProfileSettings(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            for ((title, ids) in groups) {
-                val inGroup = criteria.filter { it.id in ids }
-                if (inGroup.isEmpty()) continue
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Kicker(stringResource(title))
-                    Block {
-                        inGroup.forEachIndexed { i, c ->
-                            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                            CriterionSwitch(c, profile.isEnabled(c.id, c.optIn), language) {
-                                onChange(profile.with(c.id, it, c.optIn))
-                            }
+            ChoicesList(criteria, profile, language, onChange)
+        }
+    }
+}
+
+/** Every criterion of the data, grouped by theme, with a switch each (also used by the welcome screens). */
+@Composable
+internal fun ChoicesList(
+    criteria: List<CriterionInfo>,
+    profile: UserProfile,
+    language: String,
+    onChange: (UserProfile) -> Unit,
+) {
+    val known = THEMES.flatMap { it.second }.toSet()
+    val groups = THEMES + (Res.string.theme_other to criteria.map { it.id }.filterNot { it in known }.toSet())
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        for ((title, ids) in groups) {
+            val inGroup = criteria.filter { it.id in ids }
+            if (inGroup.isEmpty()) continue
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Kicker(stringResource(title))
+                Block {
+                    inGroup.forEachIndexed { i, c ->
+                        if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        CriterionSwitch(c, profile.isEnabled(c.id, c.optIn), language) {
+                            onChange(profile.with(c.id, it, c.optIn))
                         }
                     }
                 }

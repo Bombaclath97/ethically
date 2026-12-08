@@ -1,5 +1,6 @@
 package org.chifinanzi.shared.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Surface
@@ -36,11 +38,15 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +55,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.chifinanzi.shared.data.EXAMPLES
 import org.chifinanzi.shared.resources.Res
+import org.chifinanzi.shared.resources.add_to_off
 import org.chifinanzi.shared.resources.check
 import org.chifinanzi.shared.resources.home_sources
 import org.chifinanzi.shared.resources.home_tagline
@@ -58,13 +65,18 @@ import org.chifinanzi.shared.resources.offline
 import org.chifinanzi.shared.resources.product_not_found
 import org.chifinanzi.shared.resources.scan_short
 import org.chifinanzi.shared.resources.scan_soon
+import org.chifinanzi.shared.resources.search_by_brand
 import org.chifinanzi.shared.resources.search_placeholder
 import org.chifinanzi.shared.resources.settings
 import org.chifinanzi.shared.resources.try_examples
 import org.chifinanzi.shared.ui.theme.AppIcons
 import org.chifinanzi.shared.ui.theme.Ink
+import org.chifinanzi.shared.ui.theme.Lime
 import org.chifinanzi.shared.ui.theme.VioletRaised
 import org.jetbrains.compose.resources.stringResource
+
+/** Where to get the Open Food Facts app, which adds a product with photos in a minute. */
+private const val OFF_APP_URL = "https://world.openfoodfacts.org/open-food-facts-mobile-app"
 
 private val ScanDisc = 200.dp
 private val ScanHalo = 10.dp
@@ -98,6 +110,7 @@ internal fun HomeScreen(
         }
     }
     var scanInfo by rememberSaveable { mutableStateOf(false) }
+    val searchFocus = remember { FocusRequester() }
     // The scan button sits in the free space; with large fonts the page scrolls instead.
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         Column(
@@ -124,8 +137,11 @@ internal fun HomeScreen(
                 )
             }
             Spacer(Modifier.weight(1f))
-            SearchField(query, onQueryChange, submit)
-            LookupMessage(lookup)
+            SearchField(query, onQueryChange, submit, Modifier.focusRequester(searchFocus))
+            LookupMessage(lookup) {
+                onQueryChange("")
+                searchFocus.requestFocus()
+            }
             Examples(onPick = {
                 onQueryChange(it)
                 onCheck(it)
@@ -167,6 +183,7 @@ private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     submit: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     TextField(
         value = query,
@@ -192,7 +209,7 @@ private fun SearchField(
             ),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { submit() }),
-        modifier = Modifier.fillMaxWidth().heightIn(min = SearchHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = SearchHeight),
     )
 }
 
@@ -221,8 +238,15 @@ private fun Examples(onPick: (String) -> Unit) {
     }
 }
 
+/**
+ * What the last search led to, when it is not a result. For a barcode no database knows: search the brand on
+ * the package instead, or add the product to Open Food Facts (which helps everyone).
+ */
 @Composable
-private fun LookupMessage(lookup: Lookup) {
+private fun LookupMessage(
+    lookup: Lookup,
+    onSearchBrand: () -> Unit,
+) {
     val message =
         when (lookup) {
             Lookup.Searching ->
@@ -232,12 +256,28 @@ private fun LookupMessage(lookup: Lookup) {
             Lookup.Offline -> stringResource(Res.string.offline)
             Lookup.Idle, is Lookup.Found -> return
         }
+    val uriHandler = LocalUriHandler.current
     Surface(
         color = MaterialTheme.colorScheme.primary,
         contentColor = Ink,
         shape = MaterialTheme.shapes.medium,
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Text(message, Modifier.padding(Gap), style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.padding(Gap), verticalArrangement = Arrangement.spacedBy(SmallGap)) {
+            Text(message, style = MaterialTheme.typography.bodyMedium)
+            if (lookup is Lookup.ProductNotFound) {
+                Button(
+                    onClick = onSearchBrand,
+                    colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Lime),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(Res.string.search_by_brand)) }
+                OutlinedButton(
+                    onClick = { uriHandler.openUri(OFF_APP_URL) },
+                    border = BorderStroke(2.dp, Ink),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(Res.string.add_to_off), textAlign = TextAlign.Center) }
+            }
+        }
     }
 }

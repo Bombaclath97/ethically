@@ -38,6 +38,13 @@ import org.chifinanzi.shared.resources.loading
 import org.chifinanzi.shared.ui.theme.ChifinanziTheme
 import org.jetbrains.compose.resources.stringResource
 
+/** What the app needs before showing anything: the data, the user's choices, and whether it is the first launch. */
+private class Loaded(
+    val repository: VerdictRepository,
+    val profile: UserProfile,
+    val firstRun: Boolean,
+)
+
 /**
  * A full-screen barcode scanner, provided by the platform (camera APIs are not multiplatform):
  * calls onResult with the barcode, or onClose when the user gives up.
@@ -81,8 +88,13 @@ fun App(
 ) {
     ChifinanziTheme {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            val loaded by produceState<Pair<VerdictRepository, UserProfile>?>(null) {
-                value = loadRepository() to (profileStore?.load() ?: UserProfile())
+            val loaded by produceState<Loaded?>(null) {
+                value =
+                    Loaded(
+                        loadRepository(),
+                        profileStore?.load() ?: UserProfile(),
+                        firstRun = profileStore?.exists() == false,
+                    )
             }
             val repo = loaded
             if (repo == null) {
@@ -96,7 +108,7 @@ fun App(
                     Text(stringResource(Res.string.loading), style = MaterialTheme.typography.bodyMedium)
                 }
             } else {
-                Main(repo.first, scanner, repo.second, profileStore, appLanguage)
+                Main(repo.repository, scanner, repo.profile, repo.firstRun, profileStore, appLanguage)
             }
         }
     }
@@ -158,9 +170,11 @@ private fun Main(
     repository: VerdictRepository,
     scanner: BarcodeScanner?,
     savedProfile: UserProfile,
+    firstRun: Boolean,
     profileStore: ProfileStore?,
     appLanguage: AppLanguage?,
 ) {
+    var welcome by rememberSaveable { mutableStateOf(firstRun) }
     var query by rememberSaveable { mutableStateOf("") }
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
@@ -172,7 +186,17 @@ private fun Main(
     val scope = rememberCoroutineScope()
     val language = Locale.current.language
     val l = rememberLookup(shown, repository)
+    val save: (UserProfile) -> Unit = { changed ->
+        profile = changed
+        profileStore?.let { store -> scope.launch { store.save(changed) } }
+    }
     when {
+        // Saving at the end marks the welcome as seen, even when no choice was changed.
+        welcome ->
+            WelcomeScreen(criteria, profile, language, onChange = save) {
+                welcome = false
+                save(profile)
+            }
         scanning && scanner != null -> {
             BackTo { scanning = false }
             scanner(
@@ -186,10 +210,7 @@ private fun Main(
         }
         choosing -> {
             BackTo { choosing = false }
-            ChoicesScreen(criteria, profile, language, onBack = { choosing = false }) { changed ->
-                profile = changed
-                profileStore?.let { store -> scope.launch { store.save(changed) } }
-            }
+            ChoicesScreen(criteria, profile, language, onBack = { choosing = false }, onChange = save)
         }
         settings -> {
             BackTo { settings = false }

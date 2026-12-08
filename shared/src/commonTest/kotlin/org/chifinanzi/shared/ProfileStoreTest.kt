@@ -12,6 +12,8 @@ import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ProfileStoreTest {
     private val dir = Path(SystemTemporaryDirectory, "chifinanzi-profile-${Random.nextLong().toULong()}")
@@ -31,6 +33,15 @@ class ProfileStoreTest {
     fun `everything is on until the user chooses`() =
         runTest {
             assertEquals(UserProfile(), ProfileStore(dir.toString()).load())
+        }
+
+    @Test
+    fun `the first launch is the one before anything was saved`() =
+        runTest {
+            val store = ProfileStore(dir.toString())
+            assertFalse(store.exists())
+            store.save(UserProfile())
+            assertTrue(store.exists())
         }
 
     @Test

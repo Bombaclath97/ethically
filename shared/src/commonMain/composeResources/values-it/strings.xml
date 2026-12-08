@@ -18,7 +18,7 @@
     <string name="source">Fonte</string>
     <string name="back">Indietro</string>
     <string name="data_credits">Dati: Wikidata (CC0) e la comunità di Ethic Ally (CC BY-SA 4.0); esclusioni degli investitori: Norges Bank Investment Management; prodotti: Open Food Facts (ODbL). Aggiornati al %1$s.</string>
-    <string name="product_not_found">Il codice %1$s non è ancora su Open Food Facts: aggiungerlo lì aiuta tutti.</string>
+    <string name="product_not_found">Il codice %1$s non è ancora su Open Food Facts. Cerca il marchio scritto sulla confezione, oppure aggiungi il prodotto: ci vuole un minuto e aiuta tutti.</string>
     <string name="offline">Open Food Facts non è raggiungibile: controlla la connessione. La ricerca per marchio funziona offline.</string>
     <string name="unknown_brand">“%1$s” non è ancora su Wikidata, quindi non sappiamo chi lo controlla. Aggiungerlo lì aiuta tutti.</string>
     <string name="product">Prodotto</string>
@@ -133,4 +133,19 @@
         <item quantity="one">%1$d problema</item>
         <item quantity="other">%1$d problemi</item>
     </plurals>
+    <string name="search_by_brand">Cerca per marchio</string>
+    <string name="add_to_off">Aggiungilo con l’app Open Food Facts</string>
+    <string name="onb_next">Avanti</string>
+    <string name="onb_start">Inizia</string>
+    <string name="onb_skip">Salta</string>
+    <string name="onb1_title">Chi c’è dietro quello che compri</string>
+    <string name="onb1_text">Scansiona un prodotto o cerca un marchio: vedi quale gruppo lo controlla e cosa fa quel gruppo.</string>
+    <string name="onb_offline">Funziona offline, sul tuo telefono</string>
+    <string name="onb_sources">Ogni fatto ha il link alla sua fonte</string>
+    <string name="onb_private">Niente account, niente tracciamento</string>
+    <string name="onb2_title">Una luce per ogni prodotto</string>
+    <string name="onb2_text">La luce dipende dalle scelte che accendi. Un problema fuori dalle tue scelte si vede comunque, in giallo.</string>
+    <string name="onb3_title">Cosa conta per te?</string>
+    <string name="onb3_text">Spegni quello che non vuoi considerare. Puoi cambiarlo quando vuoi dalle impostazioni.</string>
+    <string name="onb_page">Pagina %1$d di %2$d</string>
 </resources>

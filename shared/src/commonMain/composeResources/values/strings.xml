@@ -18,7 +18,7 @@
     <string name="source">Source</string>
     <string name="back">Back</string>
     <string name="data_credits">Data: Wikidata (CC0) and the Ethic Ally community (CC BY-SA 4.0); investor exclusions: Norges Bank Investment Management; products: Open Food Facts (ODbL). Updated %1$s.</string>
-    <string name="product_not_found">Barcode %1$s is not on Open Food Facts yet: adding it there helps everyone.</string>
+    <string name="product_not_found">Barcode %1$s is not on Open Food Facts yet. Search the brand written on the package, or add the product: it takes a minute and helps everyone.</string>
     <string name="offline">Could not reach Open Food Facts: check your connection. Searching by brand works offline.</string>
     <string name="unknown_brand">“%1$s” is not on Wikidata yet, so we cannot tell who controls it. Adding it there helps everyone.</string>
     <string name="product">Product</string>
@@ -133,4 +133,19 @@
         <item quantity="one">%1$d problem</item>
         <item quantity="other">%1$d problems</item>
     </plurals>
+    <string name="search_by_brand">Search by brand</string>
+    <string name="add_to_off">Add it with the Open Food Facts app</string>
+    <string name="onb_next">Next</string>
+    <string name="onb_start">Start</string>
+    <string name="onb_skip">Skip</string>
+    <string name="onb1_title">Who is behind what you buy</string>
+    <string name="onb1_text">Scan a product or search a brand: you see which group controls it and what that group does.</string>
+    <string name="onb_offline">Works offline, on your phone</string>
+    <string name="onb_sources">Every fact links to its source</string>
+    <string name="onb_private">No account, no tracking</string>
+    <string name="onb2_title">One light per product</string>
+    <string name="onb2_text">The light depends on the choices you turn on. A problem outside them still shows, in yellow.</string>
+    <string name="onb3_title">What matters to you?</string>
+    <string name="onb3_text">Turn off what you do not want to weigh. You can change it any time in the settings.</string>
+    <string name="onb_page">Page %1$d of %2$d</string>
 </resources>
