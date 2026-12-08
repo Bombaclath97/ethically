@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -51,17 +52,20 @@ internal fun Kicker(
     )
 }
 
-/** The app name: "chi" in bold ink, "finanzi" in serif. */
+/** The app name: "Ethic" in serif, "Ally" in bold ink — read together, "ethically". */
 @Composable
 internal fun Wordmark(modifier: Modifier = Modifier) {
     Text(
         buildAnnotatedString {
+            withStyle(SpanStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)) { append("Ethic") }
             withStyle(SpanStyle(fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)) {
-                append("chi")
+                append("Ally")
             }
-            withStyle(SpanStyle(fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)) { append("finanzi") }
         },
-        modifier.semantics { heading() },
+        modifier.semantics {
+            heading()
+            contentDescription = "Ethic Ally"
+        },
         style = MaterialTheme.typography.titleLarge,
     )
 }

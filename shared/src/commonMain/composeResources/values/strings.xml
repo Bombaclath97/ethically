@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">chifinanzi</string>
+    <string name="app_name">Ethic Ally</string>
     <string name="tagline">Who are you really funding?</string>
     <string name="query_label">Brand or barcode</string>
     <string name="check">Check</string>
@@ -17,7 +17,7 @@
     <string name="why">Why</string>
     <string name="source">Source</string>
     <string name="back">Back</string>
-    <string name="data_credits">Data: Wikidata (CC0) and the chifinanzi community (CC BY-SA 4.0); investor exclusions: Norges Bank Investment Management; products: Open Food Facts (ODbL). Updated %1$s.</string>
+    <string name="data_credits">Data: Wikidata (CC0) and the Ethic Ally community (CC BY-SA 4.0); investor exclusions: Norges Bank Investment Management; products: Open Food Facts (ODbL). Updated %1$s.</string>
     <string name="product_not_found">Barcode %1$s is not on Open Food Facts yet: adding it there helps everyone.</string>
     <string name="offline">Could not reach Open Food Facts: check your connection. Searching by brand works offline.</string>
     <string name="unknown_brand">“%1$s” is not on Wikidata yet, so we cannot tell who controls it. Adding it there helps everyone.</string>
@@ -53,7 +53,7 @@
     <string name="data_updated">Database updated %1$s</string>
     <string name="data_sample">This build has no database: example data only.</string>
     <string name="source_wikidata">Brands and who controls them</string>
-    <string name="source_community_name">chifinanzi community</string>
+    <string name="source_community_name">Ethic Ally community</string>
     <string name="source_community">Criteria and sourced facts not on Wikidata</string>
     <string name="source_nbim">Investor exclusions</string>
     <string name="source_nbim_license">Attributed references</string>
@@ -62,7 +62,7 @@
     <string name="language_desc">The app follows your system language (English or Italian).</string>
     <string name="language_button">Choose the app language</string>
     <string name="settings_about">About</string>
-    <string name="about_text">chifinanzi is free and open-source software under the GNU AGPL-3.0. Openly opinionated, but every fact comes with its source.</string>
+    <string name="about_text">Ethic Ally is free and open-source software under the GNU AGPL-3.0. Openly opinionated, but every fact comes with its source.</string>
     <string name="source_code">Source code</string>
     <string name="home_intro">See who controls a brand and what that group does: weapons, fossil fuels, occupation, human rights. Every answer with its sources.</string>
     <string name="scan_cta">Scan a barcode</string>

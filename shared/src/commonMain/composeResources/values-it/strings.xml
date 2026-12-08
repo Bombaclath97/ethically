@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">chifinanzi</string>
+    <string name="app_name">Ethic Ally</string>
     <string name="tagline">Chi finanzi davvero?</string>
     <string name="query_label">Marchio o codice a barre</string>
     <string name="check">Verifica</string>
@@ -17,7 +17,7 @@
     <string name="why">Perché</string>
     <string name="source">Fonte</string>
     <string name="back">Indietro</string>
-    <string name="data_credits">Dati: Wikidata (CC0) e la comunità di chifinanzi (CC BY-SA 4.0); esclusioni degli investitori: Norges Bank Investment Management; prodotti: Open Food Facts (ODbL). Aggiornati al %1$s.</string>
+    <string name="data_credits">Dati: Wikidata (CC0) e la comunità di Ethic Ally (CC BY-SA 4.0); esclusioni degli investitori: Norges Bank Investment Management; prodotti: Open Food Facts (ODbL). Aggiornati al %1$s.</string>
     <string name="product_not_found">Il codice %1$s non è ancora su Open Food Facts: aggiungerlo lì aiuta tutti.</string>
     <string name="offline">Open Food Facts non è raggiungibile: controlla la connessione. La ricerca per marchio funziona offline.</string>
     <string name="unknown_brand">“%1$s” non è ancora su Wikidata, quindi non sappiamo chi lo controlla. Aggiungerlo lì aiuta tutti.</string>
@@ -53,7 +53,7 @@
     <string name="data_updated">Database aggiornato al %1$s</string>
     <string name="data_sample">Questa build non ha il database: solo dati di esempio.</string>
     <string name="source_wikidata">Marchi e chi li controlla</string>
-    <string name="source_community_name">Comunità di chifinanzi</string>
+    <string name="source_community_name">Comunità di Ethic Ally</string>
     <string name="source_community">Criteri e fatti documentati non presenti su Wikidata</string>
     <string name="source_nbim">Esclusioni degli investitori</string>
     <string name="source_nbim_license">Riferimenti attribuiti</string>
@@ -62,7 +62,7 @@
     <string name="language_desc">L’app segue la lingua del sistema (italiano o inglese).</string>
     <string name="language_button">Scegli la lingua dell’app</string>
     <string name="settings_about">Informazioni</string>
-    <string name="about_text">chifinanzi è software libero e open source, con licenza GNU AGPL-3.0. Dichiaratamente schierato, ma ogni fatto ha la sua fonte.</string>
+    <string name="about_text">Ethic Ally è software libero e open source, con licenza GNU AGPL-3.0. Dichiaratamente schierato, ma ogni fatto ha la sua fonte.</string>
     <string name="source_code">Codice sorgente</string>
     <string name="home_intro">Scopri chi controlla un marchio e cosa fa quel gruppo: armi, combustibili fossili, occupazione, diritti umani. Ogni risposta con le sue fonti.</string>
     <string name="scan_cta">Scansiona un codice a barre</string>

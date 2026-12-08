@@ -1,9 +1,11 @@
-# chifinanzi
+# Ethic Ally
+
+*Read it as "ethically".* (Codename and repository: `chifinanzi`, Italian for "who are you funding?".)
 
 *Scan a product, find out who you are really funding*: wars, occupations, animal testing, environmental destruction.
 
 A FOSS app for Android and iOS (Kotlin Multiplatform), plus an open, community-maintained database of documented
-facts about companies. (*chi finanzi?* is Italian for "who are you funding?")
+facts about companies.
 
 ## How it works
 
