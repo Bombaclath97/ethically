@@ -45,6 +45,7 @@ App:
 ./gradlew :importer:run --args="app-db"              # build the app database (needs the snapshot, see below; ~20 s, ~20 MB)
 ./gradlew :androidApp:installDebug                    # build and install on a running emulator/device
 ./gradlew :shared:jvmTest :core:jvmTest :androidApp:testDebugUnitTest  # app and core tests (no device needed)
+./scripts/check-license-headers.sh                   # every source file carries its SPDX licence header
 ```
 
 The app works **offline**: it ships a SQLite database (`chifinanzi.db`, gitignored) built by `importer app-db`

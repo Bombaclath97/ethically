@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Fix ownership data on Wikidata
+    url: https://www.wikidata.org/
+    about: Who owns a brand comes from Wikidata; fixing it there helps everyone.
+  - name: Add a product to Open Food Facts
+    url: https://world.openfoodfacts.org/open-food-facts-mobile-app
+    about: Barcodes come from Open Food Facts; add missing products with its app.

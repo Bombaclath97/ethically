@@ -1,0 +1,37 @@
+name: Wrong or missing data
+description: A brand shows the wrong owner, a wrong light, or is missing.
+labels: [data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most data comes from Wikidata and Open Food Facts: fixing it there helps everyone (see CONTRIBUTING.md).
+        Tell us what you searched or scanned and what is wrong.
+  - type: input
+    id: query
+    attributes:
+      label: Brand or barcode
+      placeholder: e.g. Infasil, 8000036022665
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: The owner, a criterion's light, a missing brand...
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source for the correct information
+      description: A link (company website, annual report, news article, Wikidata item).
+  - type: dropdown
+    id: upstream
+    attributes:
+      label: Did you already fix it upstream?
+      options:
+        - "No"
+        - Yes, on Wikidata
+        - Yes, on Open Food Facts
+        - Not possible (explain above)
