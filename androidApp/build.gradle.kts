@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 plugins {
     // AGP 9 has Kotlin built in: no separate kotlin-android plugin.
     alias(libs.plugins.android.application)

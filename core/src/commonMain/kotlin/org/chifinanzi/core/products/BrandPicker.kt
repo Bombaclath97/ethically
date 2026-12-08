@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 package org.chifinanzi.core.products
 
 private const val MAX_NAME_WORDS = 3

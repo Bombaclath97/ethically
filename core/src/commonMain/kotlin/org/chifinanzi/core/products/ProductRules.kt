@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 package org.chifinanzi.core.products
 
 import org.chifinanzi.core.Outcome

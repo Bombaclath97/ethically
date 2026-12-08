@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 package org.chifinanzi.shared.model
 
 /** A criterion as the user sees it when choosing which ones matter to them: what it is, not a verdict. */

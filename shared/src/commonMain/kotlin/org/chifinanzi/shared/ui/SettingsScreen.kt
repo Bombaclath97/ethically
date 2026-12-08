@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
+// SPDX-License-Identifier: AGPL-3.0-only
+
 package org.chifinanzi.shared.ui
 
 import androidx.compose.foundation.BorderStroke
@@ -72,7 +75,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Where the code lives. Placeholder until the project has its public home. */
-const val REPO_URL = "https://github.com/Bombaclath97/chifinanzi"
+const val REPO_URL = "https://github.com/Bombaclath97/ethically"
 
 private const val AGPL_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
 private const val WIKIDATA_URL = "https://www.wikidata.org"
