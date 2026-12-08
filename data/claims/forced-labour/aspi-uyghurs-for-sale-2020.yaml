@@ -1,0 +1,386 @@
+# REFERENCES to the companies named in ASPI's report "Uyghurs for sale: 'Re-education', forced labour and
+# surveillance beyond Xinjiang" (Australian Strategic Policy Institute, 1 March 2020; edition of 11 October 2022,
+# with the companies' responses): https://www.aspi.org.au/report/uyghurs-sale
+#
+# Page 5: "ASPI's research has identified 82 foreign and Chinese companies potentially directly or indirectly
+# benefiting from the use of Uyghur workers outside Xinjiang through abusive labour transfer programs as recently
+# as 2019", followed by the list. The appendix (pp. 31-39) names, for each factory, the brands it supplies and the
+# responses ASPI received.
+#
+# A hand-picked selection (30 companies): the clothing, footwear and consumer electronics brands of that list
+# that are on Wikidata and sold in Italy. Each entry: the name as on page 5, the factories the appendix links it to, and the brand's
+# response where the report gives one (codes in `activities`). The report is NOT openly licensed ("no part of it
+# may ... be reproduced ... without prior written permission"): these are references to single facts with their
+# source, never a copy of the list (see README.md). Not under the CC BY-SA licence of data/.
+- id: "aspi-uyghurs-2020-001"
+  subject: "Q3895"
+  subject_name: "Adidas"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+    activities:
+    - "stopped"
+    - "no-direct"
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Huafu Top Dyed Melange Yarn (p. 33): told ASPI it recently stopped using Huafu; Haoyuanpeng Garment Group (p. 35): no direct relationship, investigating"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-002"
+  subject: "Q483915"
+  subject_name: "Nike"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+    activities:
+    - "denied"
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Qingdao Taekwang Shoes (case study, p. 8); Haoyuanpeng (p. 35), Qingdao Jifa and Esquel (p. 39): denied any relationship in a media statement"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-003"
+  subject: "Q157064"
+  subject_name: "Puma"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Huafu (p. 33); Haoyuanpeng (p. 35)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-004"
+  subject: "Q482539"
+  subject_name: "FILA"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: case study (p. 18); Haoyuanpeng (p. 35); Esquel (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-005"
+  subject: "Q188326"
+  subject_name: "H&M"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Huafu (p. 33)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-006"
+  subject: "Q147662"
+  subject_name: "Zara"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+    activities:
+    - "denied"
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Huafu (p. 33); Shandong Zoucheng Guosheng (p. 38): Inditex said it has not engaged it directly nor indirectly"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-007"
+  subject: "Q26070"
+  subject_name: "UNIQLO"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor (p. 33); Qingdao Jifa (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-008"
+  subject: "Q309031"
+  subject_name: "Lacoste"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor and Huafu (p. 33); Esquel (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-009"
+  subject: "Q1068628"
+  subject_name: "Calvin Klein"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Victory City / Nanjing Synergy Textiles (p. 32); Youngor (p. 33); Shandong Zoucheng Guosheng (p. 38); Esquel (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-010"
+  subject: "Q634881"
+  subject_name: "Tommy Hilfiger"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor (p. 33); Shandong Zoucheng Guosheng (p. 38); Esquel (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-011"
+  subject: "Q2121887"
+  subject_name: "Polo Ralph Lauren"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor (p. 33); Shandong Zoucheng Guosheng (p. 38)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-012"
+  subject: "Q420822"
+  subject_name: "Gap"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor (p. 33); Qingdao Jifa (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-013"
+  subject: "Q6077665"
+  subject_name: "Jack & Jones"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor (p. 33); Esquel (p. 39)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-014"
+  subject: "Q1355904"
+  subject_name: "Zegna"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Youngor (p. 33)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-015"
+  subject: "Q2945643"
+  subject_name: "Skechers"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Dongguan Lvzhou Shoes (p. 32)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-016"
+  subject: "Q319344"
+  subject_name: "Abercrombie & Fitch"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+    activities:
+    - "stopped"
+    - "denied"
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Huafu (p. 33): told ASPI it recently stopped using Huafu; Shandong Zoucheng Guosheng (p. 38) and Qingdao Jifa (p. 39): does not believe it uses them"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-017"
+  subject: "Q332477"
+  subject_name: "Victoria's Secret"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+    activities:
+    - "stopped"
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Huafu (p. 33): parent L Brands stopped sourcing from Huafu in January 2020"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-018"
+  subject: "Q312"
+  subject_name: "Apple"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: case study (p. 21); O-Film Technology (p. 32); BOE and Dongguan Yidong (p. 34); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-019"
+  subject: "Q20716"
+  subject_name: "Samsung"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Highbroad Advanced Material and Dongguan Yidong (p. 34)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-020"
+  subject: "Q41187"
+  subject_name: "Sony"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Highbroad and Dongguan Yidong (p. 34); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-021"
+  subject: "Q160120"
+  subject_name: "Huawei"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); BOE and Dongguan Yidong (p. 34); Hefei Bitland and Sichuan Mianyang Jingweida (p. 35); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-022"
+  subject: "Q1636958"
+  subject_name: "Xiaomi"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-023"
+  subject: "Q14799"
+  subject_name: "Lenovo"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Highbroad (p. 34); Hefei Bitland (p. 35)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-024"
+  subject: "Q21404084"
+  subject_name: "HP"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Dongguan Yidong (p. 34); Hefei Bitland and Sichuan Mianyang Jingweida (p. 35); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-025"
+  subject: "Q30873"
+  subject_name: "Dell"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Highbroad (p. 34); Sichuan Mianyang Jingweida (p. 35); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-026"
+  subject: "Q162345"
+  subject_name: "LG"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Highbroad (p. 34)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-027"
+  subject: "Q8093"
+  subject_name: "Nintendo"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Dongguan Yidong (p. 34); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-028"
+  subject: "Q2283"
+  subject_name: "Microsoft"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32); Dongguan Yidong (p. 34); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-029"
+  subject: "Q95"
+  subject_name: "Google"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: Dongguan Yidong (p. 34); Hefei Bitland (p. 35); Foxconn (p. 36)"
+  observed: "2022-10-11"
+- id: "aspi-uyghurs-2020-030"
+  subject: "Q3884"
+  subject_name: "Amazon"
+  subject_match: "name"
+  fact:
+    type: "listed_in"
+    list: "aspi-uyghurs-for-sale"
+    edition: 2020
+  evidence:
+  - url: "https://www.aspi.org.au/report/uyghurs-sale"
+    note: "ASPI, Uyghurs for sale (2020, ed. 11 Oct 2022), list on p. 5; appendix: O-Film Technology (p. 32)"
+  observed: "2022-10-11"

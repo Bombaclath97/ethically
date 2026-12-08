@@ -75,7 +75,9 @@ Strong copyleft everywhere.
 - **Code**: [GNU AGPL-3.0](LICENSE). Whoever uses the code to provide a network service must publish its source too.
 - **Data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribution and share-alike. One exception:
   `data/claims/exclusions/nbim-*.yaml`, references to exclusions published by Norges Bank Investment Management,
-  which are not licensed by NBIM (see [its README](data/claims/exclusions/README.md)).
+  which are not licensed by NBIM (see [its README](data/claims/exclusions/README.md)), and
+  `data/claims/forced-labour/aspi-*.yaml`, references to ASPI's report *Uyghurs for sale*, which is not openly
+  licensed (see [its README](data/claims/forced-labour/README.md)).
 - **Font**: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), SIL Open Font License 1.1
   ([licence](shared/src/commonMain/composeResources/files/licenses/OFL-BricolageGrotesque.txt)), bundled as static
   instances cut from the variable font.
@@ -88,3 +90,5 @@ Upstream sources:
 - Norges Bank Investment Management: individual exclusions referred to (criterion, date, link to the decision) with
   attribution, as NBIM allowed by email; no copy of its list, no automated copying.
 - BDS movement: a small sample of its boycott targets, while we ask about reuse.
+- Fur Free Retailer: a small hand-picked sample of its list, each brand with its page.
+- ASPI, *Uyghurs for sale* (2020): single companies referred to with the report as source; no copy of the report.

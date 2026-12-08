@@ -1,0 +1,46 @@
+# Criterion: forced labour in the supply chain.
+# Whether the brand, or a company controlling it, is named in a report on forced labour in supply chains: so far
+# ASPI's "Uyghurs for sale" (2020). References in data/claims/forced-labour/.
+# Scope "group": a supply chain is the company's, and buying any of its brands finances it.
+# Only negative: absence from the references is not evidence of anything.
+id: forced-labour
+name: Forced labour in the supply chain
+scope: group
+description: >-
+  Whether this brand, or the company controlling it, is named in a report on forced labour in its supply chain.
+rules:
+  - match: claim
+    values: [aspi-uyghurs-for-sale]
+    outcome: negative
+    reason: >-
+      named by ASPI (2020) among 82 companies potentially benefiting, directly or indirectly, from Uyghur workers
+      transferred out of Xinjiang through abusive labour transfer programs
+glossary:
+  stopped: the company says it stopped sourcing from at least one of the factories named (as reported by ASPI)
+  denied: the company denied, or does not believe it has, a relationship with at least one of the factories named
+  no-direct: the company says it has no direct contractual relationship with at least one of the factories named
+note: >-
+  ASPI's research covers 2017-2019; the report notes that no brand was able to rule out a link further down its
+  supply chain. It applies to every kind of product; so far the clothing, footwear and consumer
+  electronics brands named by ASPI are included.
+checked: >-
+  ASPI's "Uyghurs for sale" (2020), for this brand and the companies controlling it.
+translations:
+  it:
+    name: Lavoro forzato nella filiera
+    description: >-
+      Se questo marchio, o l'azienda che lo controlla, è citato in un rapporto sul lavoro forzato nella sua filiera.
+    reasons:
+      - >-
+        citato da ASPI (2020) tra 82 aziende che potrebbero aver beneficiato, direttamente o indirettamente, di
+        lavoratori uiguri trasferiti fuori dallo Xinjiang con programmi di lavoro abusivi
+    glossary:
+      stopped: l'azienda dice di aver smesso di rifornirsi da almeno una delle fabbriche citate (secondo ASPI)
+      denied: l'azienda ha negato, o non crede di avere, rapporti con almeno una delle fabbriche citate
+      no-direct: l'azienda dice di non avere rapporti contrattuali diretti con almeno una delle fabbriche citate
+    note: >-
+      La ricerca di ASPI riguarda il 2017-2019; il rapporto osserva che nessun marchio ha potuto escludere un
+      legame più a monte nella filiera. Vale per ogni tipo di prodotto; per ora sono inclusi i marchi di abbigliamento,
+      calzature ed elettronica citati da ASPI.
+    checked: >-
+      Rapporto "Uyghurs for sale" di ASPI (2020), per questo marchio e le aziende che lo controllano.
