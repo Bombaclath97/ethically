@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the window behind the Compose UI (no white flash at start in dark mode); the UI theme is in shared. -->
+    <style name="Theme.Chifinanzi" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+
+    <color name="window_background">#F8F6F1</color>
+</resources>

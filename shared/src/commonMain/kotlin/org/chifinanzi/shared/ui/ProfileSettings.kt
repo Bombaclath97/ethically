@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +24,8 @@ import org.chifinanzi.shared.model.Scope
 import org.chifinanzi.shared.profile.UserProfile
 import org.chifinanzi.shared.resources.Res
 import org.chifinanzi.shared.resources.back
+import org.chifinanzi.shared.resources.choices_summary
+import org.chifinanzi.shared.resources.choose_criteria
 import org.chifinanzi.shared.resources.profile_group
 import org.chifinanzi.shared.resources.profile_intro
 import org.chifinanzi.shared.resources.profile_product
@@ -98,5 +101,14 @@ private fun CriterionSwitch(
             }
         }
         Switch(checked = enabled, onCheckedChange = null)
+    }
+}
+
+/** The "Your choices" entry of the settings: what it is for, and the way to the full list of criteria. */
+@Composable
+fun YourChoicesEntry(onOpen: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.choices_summary), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = onOpen) { Text(stringResource(Res.string.choose_criteria) + " →") }
     }
 }
