@@ -98,9 +98,11 @@ class SnapshotDb(
         query("SELECT DISTINCT c.entity FROM class c JOIN org_class o ON o.class = c.class") { it.getLong(1) }.toSet()
 
     /** Every entity that is a company or a brand (the resolver's "organization-like"), for bulk work. */
-    fun companiesAndBrands(): Set<Long> =
-        companies() +
-            query("SELECT DISTINCT c.entity FROM class c JOIN brand_class b ON b.class = c.class") { it.getLong(1) }
+    fun companiesAndBrands(): Set<Long> = companies() + brands()
+
+    /** Every entity that is a brand or trademark (or a subclass), for bulk work. */
+    fun brands(): Set<Long> =
+        query("SELECT DISTINCT c.entity FROM class c JOIN brand_class b ON b.class = c.class") { it.getLong(1) }.toSet()
 
     /** Main label of [id] in [lang], then English, then "mul"; null when it has none. */
     fun labelIn(

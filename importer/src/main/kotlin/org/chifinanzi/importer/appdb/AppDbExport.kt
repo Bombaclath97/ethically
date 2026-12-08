@@ -77,12 +77,13 @@ class AppDbExport(
         val candidates = HashSet<Long>(controllers.keys)
         controllers.values.forEach(candidates::addAll)
         findings.forEach { candidates += it.entity }
-        val orgLike = orgLike(candidates)
+        val described = HashSet<Long>()
+        val orgLike = orgLike(candidates, described)
         val kept = kept(controllers, findings, orgLike)
         val keptControllers = controllers.filterKeys { it in kept }
         log("Entities kept: ${kept.size} (of ${candidates.size} in the graph)")
         val (labels, names) = labelsAndNames(kept)
-        val ranked = rank(names, orgLike, degree)
+        val ranked = rank(names, orgLike, described, degree)
         log("Names: ${ranked.size}")
         write(out, kept, labels, ranked, keptControllers, findings)
         return ExportStats(kept.size, ranked.size, keptControllers.values.sumOf { it.size }, findings.size)
@@ -110,14 +111,22 @@ class AppDbExport(
     }
 
     /** Organization-like entities among [candidates]: by class (company, brand) or by description. */
-    private fun orgLike(candidates: Set<Long>): Set<Long> {
+    private fun orgLike(
+        candidates: Set<Long>,
+        /**
+         * Filled with the candidates that are surely businesses: brands, and those whose description reads like
+         * one ("multinational", "brand"...). Other "organizations" include schools and clubs.
+         */
+        described: MutableSet<Long>,
+    ): Set<Long> {
         val orgLike = HashSet<Long>()
         snapshot.companiesAndBrands().filterTo(orgLike) { it in candidates }
+        snapshot.brands().filterTo(described) { it in candidates }
         snapshot.scan("SELECT entity, text FROM description") { rs ->
             val id = rs.getLong(1)
-            if (id in candidates && BUSINESS_WORDS.containsMatchIn(rs.getString(2))) orgLike += id
+            if (id in candidates && BUSINESS_WORDS.containsMatchIn(rs.getString(2))) described += id
         }
-        return orgLike
+        return orgLike + described
     }
 
     /** entity -> the entities controlling it, deduplicated; fills [degree] (edges per entity) on the way. */
@@ -220,12 +229,16 @@ class AppDbExport(
     private fun rank(
         names: List<NameHit>,
         orgLike: Set<Long>,
+        described: Set<Long>,
         degree: Map<Long, Int>,
     ): List<Triple<String, Long, Int>> =
         names.groupBy { it.norm }.flatMap { (norm, hits) ->
             hits
                 .sortedWith(
                     compareByDescending<NameHit> { it.entity in orgLike }
+                        // Some schools and clubs are "organizations" too: brands and business descriptions win
+                        // first (e.g. "Angelini" the group, not the school named after the family).
+                        .thenByDescending { it.entity in described }
                         .thenBy { it.viaAlias }
                         .thenByDescending { degree[it.entity] ?: 0 }
                         .thenBy { it.entity },
