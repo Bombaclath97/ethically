@@ -7,8 +7,20 @@ via `activities`).
 
 | File | Source | Entries |
 |---|---|---|
-| `nbim-2026-sample.yaml` | [NBIM, Norwegian Government Pension Fund Global](https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/), list updated 2026-08-11 | 14 (sample) |
+| `nbim-2026.yaml` | [Norges Bank Investment Management](https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/), list updated 2026-08-11 | 14 |
 
-**A sample, written by hand**: a few companies behind brands people buy and some well-known names, each with
-its decision as evidence. Facts only ("X is excluded, ground Y"). The full list (150+ companies) will be
-imported once NBIM confirms it can be reused; until then, keep this file small.
+## Terms: references, not a copy
+
+**Source: Norges Bank Investment Management (NBIM).** NBIM confirmed by email (December 2026) that its published
+exclusions may be **referred to** (category, criterion, decision date and a link to the decision) with attribution
+to Norges Bank Investment Management. It grants **no licence** to reproduce or use the list itself, and its
+[disclaimer](https://www.nbim.no/en/disclaimer/) forbids systematic or automated copying. Therefore:
+
+- entries are **picked and written by hand**, each with its criterion, date and decision link: companies behind
+  brands people buy, and a few well-known names;
+- the list is **never imported in bulk** or scraped;
+- these files are **not covered by the CC BY-SA 4.0 licence** of `data/`; the app attributes every finding to
+  Norges Bank Investment Management and links the decision.
+
+Under NBIM's temporary ethical guidelines no new exclusions are decided, but earlier ones may be revoked:
+before each release, check the published list and remove revoked entries.

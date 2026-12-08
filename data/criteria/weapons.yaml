@@ -23,12 +23,12 @@ rules:
     activities:
       - nuclear-weapons
     outcome: negative
-    reason: excluded by the Norwegian sovereign wealth fund (NBIM) for producing nuclear weapons
+    reason: excluded by Norges Bank Investment Management (Norway's sovereign wealth fund) for producing nuclear weapons
 glossary:
   nuclear-weapons: NBIM exclusion criterion "production of nuclear weapons"
 checked: >-
-  Wikidata industry (P452) of the brand and of every company controlling it; exclusions of the Norwegian
-  sovereign wealth fund (NBIM, sample).
+  Wikidata industry (P452) of the brand and of every company controlling it; exclusions published by Norges Bank
+  Investment Management (NBIM, selection).
 translations:
   it:
     name: Armi
@@ -36,9 +36,9 @@ translations:
       Il gruppo che controlla questo marchio opera nell'industria degli armamenti o della difesa.
     reasons:
       - settore armamenti o difesa (Wikidata P452)
-      - escluso dal fondo sovrano norvegese (NBIM) perché produce armi nucleari
+      - escluso da Norges Bank Investment Management (fondo sovrano norvegese) perché produce armi nucleari
     glossary:
       nuclear-weapons: criterio di esclusione NBIM "produzione di armi nucleari"
     checked: >-
-      Settore su Wikidata (P452) del marchio e di ogni azienda che lo controlla; esclusioni del fondo sovrano
-      norvegese (NBIM, campione).
+      Settore su Wikidata (P452) del marchio e di ogni azienda che lo controlla; esclusioni di Norges Bank
+      Investment Management (NBIM, selezione).

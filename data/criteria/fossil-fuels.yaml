@@ -37,12 +37,12 @@ rules:
     activities:
       - coal
     outcome: negative
-    reason: excluded by the Norwegian sovereign wealth fund (NBIM) for coal
+    reason: excluded by Norges Bank Investment Management (Norway's sovereign wealth fund) for coal
 glossary:
   coal: NBIM exclusion criterion "production of coal or coal-based energy"
 checked: >-
-  Wikidata industry (P452) of the brand and of every company controlling it; exclusions of the Norwegian
-  sovereign wealth fund (NBIM, sample).
+  Wikidata industry (P452) of the brand and of every company controlling it; exclusions published by Norges Bank
+  Investment Management (NBIM, selection).
 translations:
   it:
     name: Combustibili fossili
@@ -51,9 +51,9 @@ translations:
       gas o carbone.
     reasons:
       - settore petrolio, gas o carbone (Wikidata P452)
-      - escluso dal fondo sovrano norvegese (NBIM) per il carbone
+      - escluso da Norges Bank Investment Management (fondo sovrano norvegese) per il carbone
     glossary:
       coal: criterio di esclusione NBIM "produzione di carbone o di energia da carbone"
     checked: >-
-      Settore su Wikidata (P452) del marchio e di ogni azienda che lo controlla; esclusioni del fondo sovrano
-      norvegese (NBIM, campione).
+      Settore su Wikidata (P452) del marchio e di ogni azienda che lo controlla; esclusioni di Norges Bank
+      Investment Management (NBIM, selezione).

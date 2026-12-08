@@ -1,12 +1,18 @@
-# SAMPLE of the companies excluded from the Norwegian Government Pension Fund Global (NBIM / Norges Bank),
-# as listed on its "Observation and exclusion of companies" page, updated 2026-08-11:
+# References to companies excluded from the Government Pension Fund Global by Norges Bank Investment
+# Management (NBIM), as published on nbim.no ("Observation and exclusion of companies", list updated 2026-08-11):
 # https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/
 #
-# A small, hand-picked sample (14 of 150+ exclusions): companies behind brands people buy, and a few
-# well-known names. Facts only ("X is excluded, criterion Y"), each with the decision as evidence.
-# Used while we ask NBIM about reusing the full list. Codes in `activities`: NBIM's exclusion criterion
-# (tobacco, coal, nuclear-weapons, human-rights, war-conflict), explained by the criteria glossaries.
-# This data is distributed under CC BY-SA 4.0 (see data/LICENSE).
+# Source: Norges Bank Investment Management. NOT a copy of NBIM's list and NOT licensed by NBIM.
+# NBIM confirmed by email (2026-12) that its published exclusions may be referred to (category, criterion,
+# decision date and a link to the decision) with attribution to Norges Bank Investment Management; it grants
+# no licence to reproduce or use the list itself. So this file:
+#   - holds hand-picked references only (companies behind brands people buy, and a few well-known names);
+#   - must never be filled by bulk or automated copying of the list (also forbidden by nbim.no/en/disclaimer);
+#   - is excluded from the CC BY-SA 4.0 licence of data/ (see data/README.md).
+# Each entry: category (exclusion), criterion (`activities`: tobacco, coal, nuclear-weapons, human-rights,
+# war-conflict, explained by the criteria glossaries), decision date (`observed`), link to the decision.
+# Under NBIM's temporary ethical guidelines no new decisions are made, but earlier ones may be revoked:
+# check the list before each release and remove revoked entries.
 
 - id: "nbim-2026-001"
   subject: "Q1852556"
@@ -20,9 +26,9 @@
     - "tobacco"
   evidence:
   - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2010-01-19"
 - id: "nbim-2026-002"
   subject: "Q856411"
@@ -36,9 +42,9 @@
     - "tobacco"
   evidence:
   - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2010-01-19"
 - id: "nbim-2026-003"
   subject: "Q1471161"
@@ -52,9 +58,9 @@
     - "tobacco"
   evidence:
   - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2010-01-19"
 - id: "nbim-2026-004"
   subject: "Q898568"
@@ -68,9 +74,9 @@
     - "tobacco"
   evidence:
   - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2010-01-19"
 - id: "nbim-2026-005"
   subject: "Q445007"
@@ -84,9 +90,9 @@
     - "tobacco"
   evidence:
   - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2010-01-19"
 - id: "nbim-2026-006"
   subject: "Q1655008"
@@ -100,9 +106,9 @@
     - "tobacco"
   evidence:
   - url: "https://www.regjeringen.no/en/aktuelt/Tobacco-producers-excluded-from-Government-Pension-Fund-Global/id591449/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2010-01-19"
 - id: "nbim-2026-007"
   subject: "Q2311"
@@ -116,9 +122,9 @@
     - "nuclear-weapons"
   evidence:
   - url: "https://www.regjeringen.no/no/aktuelt/a_further_eight_companies_excluded/id256695/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2006-01-01"
 - id: "nbim-2026-008"
   subject: "Q66"
@@ -132,9 +138,9 @@
     - "nuclear-weapons"
   evidence:
   - url: "https://www.regjeringen.no/no/aktuelt/exclusions-from-the-government-pension-f/id419804/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2006-01-05"
 - id: "nbim-2026-009"
   subject: "Q739416"
@@ -148,9 +154,9 @@
     - "nuclear-weapons"
   evidence:
   - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2018/decisions-on-exclusion-and-observation-from-the-government-pension-fund-global/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2018-01-16"
 - id: "nbim-2026-010"
   subject: "Q7240"
@@ -164,9 +170,9 @@
     - "nuclear-weapons"
   evidence:
   - url: "https://www.regjeringen.no/en/sub/styrer-rad-utvalg/ethics_council/Recommendations/Recommendations/recommendations-on-cluster-weapons/recommendations-of-may-2nd-and-june-13th/id734050/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2013-08-21"
 - id: "nbim-2026-011"
   subject: "Q169339"
@@ -180,9 +186,9 @@
     - "coal"
   evidence:
   - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2020/exclusion-and-observation-of-coal-companies/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2020-05-13"
 - id: "nbim-2026-012"
   subject: "Q1272525"
@@ -196,9 +202,9 @@
     - "human-rights"
   evidence:
   - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2022/decisions-on-observation-and-exclusion/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2022-03-07"
 - id: "nbim-2026-013"
   subject: "Q444172"
@@ -212,7 +218,7 @@
     - "human-rights"
   evidence:
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2026-02-26"
 - id: "nbim-2026-014"
   subject: "Q459965"
@@ -226,7 +232,7 @@
     - "war-conflict"
   evidence:
   - url: "https://www.nbim.no/en/news-and-insights/the-press/press-releases/2025/decisions-on-exclusion/"
-    note: "Decision"
+    note: "Norges Bank Investment Management, exclusion decision"
   - url: "https://www.nbim.no/en/responsible-investment/ethical-exclusions/exclusion-of-companies/"
-    note: "NBIM exclusion list, updated 2026-08-11"
+    note: "Norges Bank Investment Management, exclusion list (updated 2026-08-11)"
   observed: "2025-08-25"

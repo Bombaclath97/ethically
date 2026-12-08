@@ -17,7 +17,7 @@
     <string name="why">Perché</string>
     <string name="source">Fonte</string>
     <string name="back">Indietro</string>
-    <string name="data_credits">Dati: Wikidata (CC0) e la comunità di chifinanzi, CC BY-SA 4.0. Aggiornati al %1$s.</string>
+    <string name="data_credits">Dati: Wikidata (CC0) e la comunità di chifinanzi (CC BY-SA 4.0); esclusioni degli investitori: Norges Bank Investment Management; prodotti: Open Food Facts (ODbL). Aggiornati al %1$s.</string>
     <string name="product_not_found">Il codice %1$s non è ancora su Open Food Facts: aggiungerlo lì aiuta tutti.</string>
     <string name="offline">Open Food Facts non è raggiungibile: controlla la connessione. La ricerca per marchio funziona offline.</string>
     <string name="unknown_brand">“%1$s” non è ancora su Wikidata, quindi non sappiamo chi lo controlla. Aggiungerlo lì aiuta tutti.</string>

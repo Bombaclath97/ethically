@@ -26,8 +26,8 @@ Facts that are wrong are fixed **at the source** (Wikidata, Wikipedia, Open Food
   - `criteria/`: ethical criteria, English with translations. On the group controlling the brand: `weapons`,
     `fossil-fuels`, `tobacco`, `occupation`, `human-rights`, `boycott-calls`; on the scanned product
     (`criteria/product/`, from Open Food Facts): environmental impact (Green-Score), palm oil, certifications
-  - `claims/`: sourced facts not on Wikidata: the UN database of companies in settlements, and samples of the
-    NBIM exclusions and of the BDS boycott targets
+  - `claims/`: sourced facts not on Wikidata: the UN database of companies in settlements, references to NBIM
+    exclusions, and a sample of the BDS boycott targets
   - `seed/`: test brands
 - `docs/`: guides, e.g. [contributing to Wikidata](docs/contributing-to-wikidata.md)
 
@@ -71,10 +71,15 @@ Importer and data:
 Strong copyleft everywhere.
 
 - **Code**: [GNU AGPL-3.0](LICENSE). Whoever uses the code to provide a network service must publish its source too.
-- **Data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribution and share-alike.
+- **Data** (`data/`): [CC BY-SA 4.0](data/LICENSE). Attribution and share-alike. One exception:
+  `data/claims/exclusions/nbim-*.yaml`, references to exclusions published by Norges Bank Investment Management,
+  which are not licensed by NBIM (see [its README](data/claims/exclusions/README.md)).
 
 Upstream sources:
 - Wikidata: CC0, flows freely into our data;
 - Wikipedia: CC BY-SA 4.0, same license, attributed to the revision used;
 - Open Food Facts / Open Beauty Facts / Open Products Facts: ODbL. Today they are only queried; a copy bundled in the
   app will stay under ODbL.
+- Norges Bank Investment Management: individual exclusions referred to (criterion, date, link to the decision) with
+  attribution, as NBIM allowed by email; no copy of its list, no automated copying.
+- BDS movement: a small sample of its boycott targets, while we ask about reuse.

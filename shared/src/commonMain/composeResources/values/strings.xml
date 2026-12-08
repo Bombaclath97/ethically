@@ -17,7 +17,7 @@
     <string name="why">Why</string>
     <string name="source">Source</string>
     <string name="back">Back</string>
-    <string name="data_credits">Data: Wikidata (CC0) and the chifinanzi community, CC BY-SA 4.0. Updated %1$s.</string>
+    <string name="data_credits">Data: Wikidata (CC0) and the chifinanzi community (CC BY-SA 4.0); investor exclusions: Norges Bank Investment Management; products: Open Food Facts (ODbL). Updated %1$s.</string>
     <string name="product_not_found">Barcode %1$s is not on Open Food Facts yet: adding it there helps everyone.</string>
     <string name="offline">Could not reach Open Food Facts: check your connection. Searching by brand works offline.</string>
     <string name="unknown_brand">“%1$s” is not on Wikidata yet, so we cannot tell who controls it. Adding it there helps everyone.</string>

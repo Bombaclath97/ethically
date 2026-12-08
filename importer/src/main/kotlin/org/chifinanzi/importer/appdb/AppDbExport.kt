@@ -325,7 +325,8 @@ class AppDbExport(
             AppDatabase.Meta.LICENSE to "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
             AppDatabase.Meta.SOURCES to
                 "Wikidata (CC0); chifinanzi data/ (CC BY-SA 4.0), including the UN OHCHR database of business " +
-                "enterprises as transcribed on English Wikipedia (CC BY-SA 4.0)",
+                "enterprises as transcribed on English Wikipedia (CC BY-SA 4.0); references to exclusions by " +
+                "Norges Bank Investment Management (source: NBIM; not licensed, see data/claims/exclusions/README.md)",
         )
 
     private fun <T> insert(
