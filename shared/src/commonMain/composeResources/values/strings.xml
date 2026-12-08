@@ -33,4 +33,16 @@
     <string name="section_group">Who you fund</string>
     <string name="light_none_found">Nothing found</string>
     <string name="checked_label">Checked: %1$s</string>
+    <string name="overall_red">Concerns among your choices</string>
+    <string name="overall_yellow">No concerns among your choices, but something outside them</string>
+    <string name="overall_green">No concerns found</string>
+    <string name="overall_green_hint">We looked for problems and found none: that is not a certification.</string>
+    <string name="overall_no_data">Not enough data</string>
+    <string name="overall_show">Show each criterion</string>
+    <string name="overall_hide">Hide the criteria</string>
+    <string name="outside_choices">Outside your choices</string>
+    <string name="your_choices">Your choices</string>
+    <string name="profile_intro">Choose the criteria that matter to you. The overall light turns red only for these; a concern on the others still shows, in yellow, and every criterion stays one tap away. Your choices stay on this device.</string>
+    <string name="profile_group">On the group controlling the brand</string>
+    <string name="profile_product">On the product</string>
 </resources>

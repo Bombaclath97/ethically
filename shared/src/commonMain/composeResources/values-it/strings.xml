@@ -33,4 +33,16 @@
     <string name="section_group">Chi finanzi</string>
     <string name="light_none_found">Niente trovato</string>
     <string name="checked_label">Controllato: %1$s</string>
+    <string name="overall_red">Problemi tra le tue scelte</string>
+    <string name="overall_yellow">Niente tra le tue scelte, ma qualcosa fuori</string>
+    <string name="overall_green">Nessun problema trovato</string>
+    <string name="overall_green_hint">Abbiamo cercato problemi e non ne abbiamo trovati: non è una certificazione.</string>
+    <string name="overall_no_data">Dati insufficienti</string>
+    <string name="overall_show">Mostra ogni criterio</string>
+    <string name="overall_hide">Nascondi i criteri</string>
+    <string name="outside_choices">Fuori dalle tue scelte</string>
+    <string name="your_choices">Le tue scelte</string>
+    <string name="profile_intro">Scegli i criteri che contano per te. Il semaforo complessivo diventa rosso solo per questi; un problema sugli altri compare comunque, in giallo, e ogni criterio resta a un tocco di distanza. Le tue scelte restano su questo dispositivo.</string>
+    <string name="profile_group">Sul gruppo che controlla il marchio</string>
+    <string name="profile_product">Sul prodotto</string>
 </resources>
