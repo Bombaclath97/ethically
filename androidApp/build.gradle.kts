@@ -28,8 +28,23 @@ android {
             libs.versions.android.targetSdk
                 .get()
                 .toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        // Set by the release workflow from the tag (v1.2.3 -> 1.2.3, code 10203); defaults for local builds.
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("versionName") as String?) ?: "0.1.0-dev"
+    }
+
+    // Release signing from the environment (the release workflow decodes the keystore from a GitHub secret).
+    // Without it, assembleRelease builds an unsigned APK.
+    val keystore = System.getenv("ETHICALLY_KEYSTORE")
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("ETHICALLY_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ETHICALLY_KEY_ALIAS")
+                keyPassword = System.getenv("ETHICALLY_KEY_PASSWORD")
+            }
+        }
     }
 
     buildFeatures { compose = true }
@@ -42,6 +57,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 }

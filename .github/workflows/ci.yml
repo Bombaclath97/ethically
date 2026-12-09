@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 The Ethic Ally contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Every pull request and every push to main: lint, tests, and a debug build of the app (without the
+# database: the app falls back to its fictional samples).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+        with:
+          # The default also installs "tools", which recent SDK repositories no longer have.
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint, tests, debug build
+        run: >-
+          ./gradlew ktlintCheck detekt
+          :core:jvmTest :shared:jvmTest :importer:test :androidApp:testDebugUnitTest
+          :androidApp:assembleDebug
